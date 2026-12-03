@@ -114,7 +114,18 @@ def decrypt_secret(token: str) -> str:
 
 
 def mask_secret(plain: str) -> str:
+    """UI hint that does not leak a secret prefix."""
     s = plain or ""
+    if not s:
+        return ""
     if len(s) <= 8:
-        return "••••" if s else ""
-    return s[:3] + "••••" + s[-4:]
+        return "••••••••"
+    return "••••" + s[-2:]
+
+
+def is_masked_secret(value: str, current_plain: str) -> bool:
+    """True when `value` is only the UI hint for the already-stored key."""
+    hint = (value or "").strip()
+    if not hint or not current_plain:
+        return False
+    return hint == mask_secret(current_plain)

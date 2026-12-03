@@ -103,3 +103,21 @@ class ProviderUrlTests(unittest.TestCase):
         self.assertFalse(r.get("ok"))
         self.assertIn("http", (r.get("error") or "").lower())
         self.assertNotIn("leaked-key", str(r))
+
+
+from ai_crypto import is_masked_secret, mask_secret  # noqa: E402
+
+
+class SecretMaskTests(unittest.TestCase):
+    def test_mask_does_not_leak_the_prefix(self):
+        secret = "sk-test-secret-abcdef"
+        hint = mask_secret(secret)
+        self.assertNotIn("sk-", hint)
+        self.assertNotIn("test", hint)
+        self.assertNotIn("abcdef", hint)
+        self.assertTrue(hint.endswith("ef") or hint.endswith("••••"))
+        self.assertEqual(mask_secret("abcd"), "••••••••")
+        self.assertEqual(mask_secret(""), "")
+        self.assertTrue(is_masked_secret(hint, secret))
+        self.assertFalse(is_masked_secret("sk-new-key-zzzzzzzz", secret))
+        self.assertFalse(is_masked_secret("", secret))
