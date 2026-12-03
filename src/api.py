@@ -644,28 +644,8 @@ class Api:
                 snapshot(prompts_path(), backups_dir(), keep=10, min_interval_s=0)
             except Exception:
                 pass
-            with zipfile.ZipFile(path, "r") as zf:
-                names = zf.namelist()
-                # only allow known data files — never extract arbitrary paths
-                allowed = {"prompts.json", "settings.json", "revisions.json", "fill_history.json",
-                           "prompts.json.bak", "settings.json.bak", "revisions.json.bak",
-                           "fill_history.json.bak"}
-                extracted = []
-                for name in names:
-                    # normalize + reject path traversal
-                    norm = name.replace("\\", "/").lstrip("/")
-                    if ".." in norm.split("/"):
-                        continue
-                    base = norm.split("/")[-1]
-                    if base not in allowed and not (
-                        norm.startswith("backups/") and base.endswith(".json")
-                    ):
-                        continue
-                    target = root / Path(norm)
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    with zf.open(name) as src, open(target, "wb") as dst:
-                        shutil.copyfileobj(src, dst)
-                    extracted.append(norm)
+            from atomic_io import extract_backup_zip
+            extracted = extract_backup_zip(Path(path), root)
             # reload in-memory stores
             self._store.load()
             if self._revisions:

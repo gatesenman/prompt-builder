@@ -14,7 +14,7 @@ from __future__ import annotations
 import json, os, shutil, threading, time
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 _lock = threading.RLock()
 
@@ -121,3 +121,81 @@ def read_json_safe(path: Path, default: Any = None, backups_dir: Path | None = N
             except Exception:
                 continue
     return default, "default"
+
+
+ALLOWED_BACKUP_FILES = {
+    "prompts.json", "settings.json", "revisions.json", "fill_history.json",
+    "prompts.json.bak", "settings.json.bak", "revisions.json.bak",
+    "fill_history.json.bak",
+}
+MAX_BACKUP_FILE_BYTES = 8 * 1024 * 1024
+MAX_BACKUP_TOTAL_BYTES = 32 * 1024 * 1024
+
+
+def safe_backup_target(root: Path, name: str) -> Path | None:
+    """Map a zip member name to a path inside `root`, or None if it is unsafe.
+
+    Rejects absolute paths, Windows drive letters, parent-directory segments,
+    and anything that would resolve outside the data directory. Only known
+    library/settings files and backups/*.json snapshots are allowed.
+    """
+    root = Path(root).resolve()
+    norm = str(name or "").replace("\\", "/")
+    if not norm or norm.startswith("/") or norm.startswith("\\\\"):
+        return None
+    parts = [part for part in norm.split("/") if part and part != "."]
+    if not parts:
+        return None
+    first = parts[0]
+    if first in ("..",) or any(part == ".." for part in parts):
+        return None
+    if len(first) >= 2 and first[1] == ":":
+        return None  # Windows drive or UNC-like "C:"
+    if first.startswith("\\\\") or first.startswith("//"):
+        return None
+    base = parts[-1]
+    allowed_root_file = len(parts) == 1 and base in ALLOWED_BACKUP_FILES
+    allowed_snapshot = len(parts) >= 2 and parts[0] == "backups" and base.endswith(".json")
+    if not allowed_root_file and not allowed_snapshot:
+        return None
+    target = root.joinpath(*parts).resolve()
+    try:
+        target.relative_to(root)
+    except ValueError:
+        return None
+    return target
+
+
+def extract_backup_zip(zip_path: Path, root: Path) -> list[str]:
+    """Extract a PromptBuilder data backup into `root`. Skips unsafe members."""
+    import zipfile
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    extracted: list[str] = []
+    total = 0
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            target = safe_backup_target(root, info.filename)
+            if target is None:
+                continue
+            size = info.file_size
+            if size > MAX_BACKUP_FILE_BYTES or total + size > MAX_BACKUP_TOTAL_BYTES:
+                raise ValueError("备份文件过大，已拒绝解压")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with zf.open(info, "r") as src, open(target, "wb") as dst:
+                remaining = MAX_BACKUP_FILE_BYTES
+                while True:
+                    chunk = src.read(min(65536, remaining + 1))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+                    if remaining < 0:
+                        raise ValueError("备份文件过大，已拒绝解压")
+                    dst.write(chunk)
+                    total += len(chunk)
+                    if total > MAX_BACKUP_TOTAL_BYTES:
+                        raise ValueError("备份文件过大，已拒绝解压")
+            extracted.append(str(target.relative_to(Path(root).resolve())))
+    return extracted
