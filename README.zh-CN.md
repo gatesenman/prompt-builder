@@ -1,0 +1,61 @@
+# PromptBuilder 提示词工作台
+
+[English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
+
+提示词构建与技能管理工作台：编写和组织提示词，导入技能包，并可选用大模型生成或精修。
+
+PromptBuilder 由 Python 后端和 Web 界面组成。版本 **2.12.8** 记录在 `VERSION.txt` 和现有说明中。本仓库不包含现成安装包。
+
+## 界面截图
+
+![提示词编辑器：模板变量与表单字段](docs/screenshots/01-main.png)
+
+*提示词编辑器：模板变量与表单字段*
+
+## 功能特性
+
+- 用于提示词和技能的桌面工作台（详见根目录说明和 `docs/`）。
+- 可通过 `PromptBuilder-skills-import.json` 导入技能包。
+- Python 后端加 Web 界面；Windows 上可用 `启动.bat` 或 `run.py`。
+
+## 运行环境
+
+需要 Python 以及 `requirements.txt` 中的依赖。
+
+## 安装
+
+可从仓库根目录运行（`run.py`、`requirements.txt`、`src/`、`web/`）。本仓库不含现成安装包。
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS:
+source .venv/bin/activate
+pip install -r requirements.txt
+python run.py
+```
+
+Windows 也可双击 `启动.bat`。安装与构建细节见 `docs/INSTALL.md` 和 `docs/BUILD.md`。
+
+## 技术栈
+
+- Python
+- Web UI (`web/`)
+
+## 相关文档
+
+- [安装说明](docs/INSTALL.md)
+- [构建说明](docs/BUILD.md)
+- [更新日志](docs/CHANGELOG.md)
+
+## 贡献
+
+欢迎通过 Issue 和 Pull Request 参与，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。参与时请遵守 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+
+## 安全
+
+请通过 [GitHub Security Advisories](https://github.com/gatesenman/prompt-builder/security/advisories/new) 私下报告安全漏洞，不要在公开 Issue 中报告。详见 [SECURITY.md](SECURITY.md)。
+
+## 许可证
+
+本项目使用 MIT 许可证。详见 [LICENSE](LICENSE) 文件。

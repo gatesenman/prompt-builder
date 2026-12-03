@@ -1,0 +1,61 @@
+# PromptBuilder 提示詞工作檯
+
+[English](README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
+
+提示詞構建與技能管理工作檯：編寫和組織提示詞，匯入技能包，並可選用大模型生成或精修。
+
+PromptBuilder 由 Python 後端和 Web 介面組成。版本 **2.12.8** 記錄在 `VERSION.txt` 和現有說明中。本倉庫不包含現成安裝包。
+
+## 介面截圖
+
+![提示詞編輯器：模板變量與表單字段](docs/screenshots/01-main.png)
+
+*提示詞編輯器：模板變量與表單字段*
+
+## 功能特色
+
+- 用於提示詞和技能的桌面工作檯（詳見根目錄說明和 `docs/`）。
+- 可通過 `PromptBuilder-skills-import.json` 匯入技能包。
+- Python 後端加 Web 介面；Windows 上可用 `啓動.bat` 或 `run.py`。
+
+## 執行環境
+
+需要 Python 以及 `requirements.txt` 中的依賴。
+
+## 安裝
+
+可從倉庫根目錄運行（`run.py`、`requirements.txt`、`src/`、`web/`）。本倉庫不含現成安裝包。
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS:
+source .venv/bin/activate
+pip install -r requirements.txt
+python run.py
+```
+
+Windows 也可雙擊 `啓動.bat`。安裝與構建細節見 `docs/INSTALL.md` 和 `docs/BUILD.md`。
+
+## 技術棧
+
+- Python
+- Web UI (`web/`)
+
+## 相關文件
+
+- [安裝說明](docs/INSTALL.md)
+- [構建說明](docs/BUILD.md)
+- [更新日誌](docs/CHANGELOG.md)
+
+## 貢獻
+
+歡迎透過 Issue 和 Pull Request 參與，詳見 [CONTRIBUTING.md](CONTRIBUTING.md)。安全問題請按 [SECURITY.md](SECURITY.md) 私下回報。參與時請遵守 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+
+## 安全性
+
+請透過 [GitHub Security Advisories](https://github.com/gatesenman/prompt-builder/security/advisories/new) 私下回報安全漏洞，不要在公開 Issue 中回報。詳見 [SECURITY.md](SECURITY.md)。
+
+## 授權條款
+
+本專案使用 MIT 授權條款。詳見 [LICENSE](LICENSE) 檔案。
