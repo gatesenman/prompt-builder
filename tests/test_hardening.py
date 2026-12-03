@@ -81,3 +81,25 @@ class BackupExtractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+from ai_providers import validate_provider_url, _http_json  # noqa: E402
+
+
+class ProviderUrlTests(unittest.TestCase):
+    def test_rejects_non_http_schemes(self):
+        for bad in ("file:///etc/passwd", "ftp://example.com/x", "javascript:alert(1)",
+                    "data:text/plain,hi", "", "example.com/v1", "http:///nohost"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    validate_provider_url(bad)
+        self.assertEqual(validate_provider_url("https://api.openai.com/v1"), "https://api.openai.com/v1")
+        self.assertEqual(validate_provider_url("  http://127.0.0.1:11434/v1 "), "http://127.0.0.1:11434/v1")
+
+    def test_http_helper_does_not_open_file_urls(self):
+        secret = Path(tempfile.mkdtemp()) / "secret.txt"
+        secret.write_text("leaked-key", encoding="utf-8")
+        r = _http_json("GET", secret.as_uri(), {}, None, 2)
+        self.assertFalse(r.get("ok"))
+        self.assertIn("http", (r.get("error") or "").lower())
+        self.assertNotIn("leaked-key", str(r))

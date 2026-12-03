@@ -1,6 +1,6 @@
 """LLM provider presets + OpenAI-compatible / Anthropic / Gemini HTTP clients (stdlib only)."""
 from __future__ import annotations
-import json, ssl, urllib.error, urllib.request
+import json, ssl, urllib.error, urllib.parse, urllib.request
 from typing import Any
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -38,7 +38,27 @@ def list_presets() -> list[dict]:
     return [{k: v for k, v in p.items()} for p in PROVIDER_PRESETS]
 
 
+
+def validate_provider_url(url: str) -> str:
+    """Return a cleaned http(s) URL, or raise ValueError for unsafe schemes."""
+    raw = (url or "").strip()
+    if not raw:
+        raise ValueError("接口地址不能为空")
+    parsed = urllib.parse.urlparse(raw)
+    if parsed.scheme not in ("http", "https"):
+        raise ValueError("接口地址只支持 http 或 https")
+    if not parsed.netloc:
+        raise ValueError("接口地址格式不正确")
+    if parsed.username or parsed.password:
+        raise ValueError("接口地址不能包含用户名或密码")
+    return raw
+
+
 def _http_json(method: str, url: str, headers: dict, body: dict | None, timeout: float) -> dict:
+    try:
+        url = validate_provider_url(url)
+    except ValueError as e:
+        return {"ok": False, "status": 0, "error": str(e)}
     data = None if body is None else json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, method=method)
     for k, v in headers.items():
