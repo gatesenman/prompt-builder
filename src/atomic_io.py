@@ -64,6 +64,10 @@ def write_json_atomic(path: Path, data: Any, backup: bool = True, indent: int | 
             except OSError:
                 pass
             raise last
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
         _fsync_dir(path.parent)
 
 

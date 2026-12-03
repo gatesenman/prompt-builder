@@ -166,3 +166,22 @@ class SaveAiProfileTests(unittest.TestCase):
         from settings_store import load_settings
         row = next(p for p in load_settings()["ai_profiles"] if p["id"] == pid)
         self.assertEqual(self.decrypt_secret(row["api_key_enc"]), "sk-new-secret-bbbbbb")
+
+
+class SecretFileModeTests(unittest.TestCase):
+    def test_json_and_local_key_are_owner_readable_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            os.environ["PROMPTBUILDER_DATA_DIR"] = td
+            self.addCleanup(lambda: os.environ.pop("PROMPTBUILDER_DATA_DIR", None))
+            path = Path(td) / "settings.json"
+            write_json_atomic(path, {"ai_profiles": [{"api_key_enc": "secret"}]})
+            mode = stat.S_IMODE(path.stat().st_mode)
+            self.assertEqual(mode, 0o600)
+            from ai_crypto import encrypt_secret, _key_path
+            encrypt_secret("sk-live-secret-value")
+            key_mode = stat.S_IMODE(_key_path().stat().st_mode)
+            self.assertEqual(key_mode, 0o600)
+            # A world-readable leftover key file is tightened on the next use.
+            os.chmod(_key_path(), 0o644)
+            encrypt_secret("sk-another-secret")
+            self.assertEqual(stat.S_IMODE(_key_path().stat().st_mode), 0o600)

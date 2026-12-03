@@ -15,6 +15,10 @@ def _key_path() -> Path:
 def _local_key() -> bytes:
     p = _key_path()
     if p.exists():
+        try:
+            os.chmod(p, 0o600)
+        except OSError:
+            pass
         return p.read_bytes()
     key = os.urandom(32)
     p.parent.mkdir(parents=True, exist_ok=True)
