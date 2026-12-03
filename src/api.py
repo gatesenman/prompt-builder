@@ -941,7 +941,7 @@ class Api:
     def save_ai_profile(self, profile: dict) -> dict:
         """Create or update a provider profile. Pass api_key to set/replace; omit/empty to keep."""
         import uuid
-        from ai_crypto import encrypt_secret
+        from ai_crypto import decrypt_secret, encrypt_secret, is_masked_secret
         profile = dict(profile or {})
         s = load_settings()
         profiles = list(s.get("ai_profiles") or [])
@@ -951,7 +951,8 @@ class Api:
             pid = "aip-" + uuid.uuid4().hex[:10]
         existing = next((p for p in profiles if p.get("id") == pid), None)
         api_key = profile.get("api_key")
-        if api_key is None or api_key == "":
+        existing_plain = decrypt_secret((existing or {}).get("api_key_enc") or "")
+        if api_key is None or str(api_key).strip() == "" or is_masked_secret(str(api_key), existing_plain):
             enc = (existing or {}).get("api_key_enc") or ""
         else:
             enc = encrypt_secret(str(api_key).strip())

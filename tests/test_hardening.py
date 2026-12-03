@@ -121,3 +121,48 @@ class SecretMaskTests(unittest.TestCase):
         self.assertTrue(is_masked_secret(hint, secret))
         self.assertFalse(is_masked_secret("sk-new-key-zzzzzzzz", secret))
         self.assertFalse(is_masked_secret("", secret))
+
+
+class SaveAiProfileTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        os.environ["PROMPTBUILDER_DATA_DIR"] = str(Path(self._tmp.name) / "data")
+        # stores read the env at call time
+        from prompts_store import PromptStore
+        from api import Api
+        from ai_crypto import decrypt_secret, mask_secret
+        self.decrypt_secret = decrypt_secret
+        self.mask_secret = mask_secret
+        self.api = Api(PromptStore())
+
+    def tearDown(self):
+        os.environ.pop("PROMPTBUILDER_DATA_DIR", None)
+        self._tmp.cleanup()
+
+    def test_saving_the_masked_hint_does_not_replace_the_key(self):
+        secret = "sk-live-secret-value-zzzz"
+        r = self.api.save_ai_profile({
+            "name": "test",
+            "preset": "openai",
+            "kind": "openai",
+            "base_url": "https://api.openai.com/v1",
+            "api_key": secret,
+            "default_model": "gpt-4o-mini",
+        })
+        self.assertTrue(r.get("ok"))
+        pid = r["profile"]["id"]
+        hint = r["profile"]["api_key_masked"]
+        self.assertNotIn("sk-live", hint)
+        r2 = self.api.save_ai_profile({"id": pid, "name": "test", "api_key": hint})
+        self.assertTrue(r2.get("ok"))
+        from settings_store import load_settings
+        row = next(p for p in load_settings()["ai_profiles"] if p["id"] == pid)
+        self.assertEqual(self.decrypt_secret(row["api_key_enc"]), secret)
+
+    def test_a_new_key_still_replaces_the_old_one(self):
+        r = self.api.save_ai_profile({"name": "t", "api_key": "sk-old-secret-aaaaaa"})
+        pid = r["profile"]["id"]
+        self.api.save_ai_profile({"id": pid, "api_key": "sk-new-secret-bbbbbb"})
+        from settings_store import load_settings
+        row = next(p for p in load_settings()["ai_profiles"] if p["id"] == pid)
+        self.assertEqual(self.decrypt_secret(row["api_key_enc"]), "sk-new-secret-bbbbbb")
