@@ -1,8 +1,8 @@
-# PromptBuilder 提示詞工作檯
+# PromptBuilder 提示詞工作臺
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
 
-提示詞構建與技能管理工作檯：編寫和組織提示詞，匯入技能包，並可選用大模型生成或精修。
+提示詞構建與技能管理工作臺：編寫和組織提示詞，匯入技能包，並可選用大模型生成或精修。
 
 PromptBuilder 由 Python 後端和 Web 介面組成。版本 **2.12.8** 記錄在 `VERSION.txt` 和現有說明中。本倉庫不包含現成安裝包。
 
@@ -12,9 +12,13 @@ PromptBuilder 由 Python 後端和 Web 介面組成。版本 **2.12.8** 記錄�
 
 *提示詞編輯器：模板變量與表單字段*
 
+![快速選擇：搜尋並插入已保存的提示詞](docs/screenshots/02-quick-pick.png)
+
+*快速選擇：搜尋並插入已保存的提示詞*
+
 ## 功能特色
 
-- 用於提示詞和技能的桌面工作檯（詳見根目錄說明和 `docs/`）。
+- 用於提示詞和技能的桌面工作臺（詳見根目錄說明和 `docs/`）。
 - 可通過 `PromptBuilder-skills-import.json` 匯入技能包。
 - Python 後端加 Web 介面；Windows 上可用 `啓動.bat` 或 `run.py`。
 

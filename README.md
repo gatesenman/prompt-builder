@@ -12,6 +12,10 @@ PromptBuilder is a Python backend plus a web UI. Version **2.12.8** is recorded 
 
 *Prompt editor with template variables and form fields*
 
+![Quick Pick: search and insert saved prompts](docs/screenshots/02-quick-pick.png)
+
+*Quick Pick: search and insert saved prompts*
+
 ## Features
 
 - Desktop workbench for prompts and skills (see the root README and `docs/`).

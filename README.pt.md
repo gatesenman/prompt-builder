@@ -12,6 +12,10 @@ O PromptBuilder é um backend Python mais uma IU Web. A versão **2.12.8** está
 
 *Editor de prompts com variáveis de modelo e campos de formulário*
 
+![Seleção rápida: pesquisar e inserir prompts guardados](docs/screenshots/02-quick-pick.png)
+
+*Seleção rápida: pesquisar e inserir prompts guardados*
+
 ## Funcionalidades
 
 - Bancada de ambiente de trabalho para pedidos e competências (ver o README raiz e `docs/`).
