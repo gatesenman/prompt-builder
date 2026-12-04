@@ -16,6 +16,10 @@ PromptBuilder ist ein Python-Backend plus eine Web-Oberfläche. Version **2.12.8
 
 *Schnellauswahl: gespeicherte Prompts suchen und einfügen*
 
+![Einstellungsdialog: Aufruf mit //, Position des Popups und ausgeschlossene Programme](docs/screenshots/03-settings.png)
+
+*Einstellungsdialog: Aufruf mit //, Position des Popups und ausgeschlossene Programme*
+
 ## Funktionen
 
 - Desktop-Werkbank für Prompts und Fähigkeiten (siehe das README im Stammverzeichnis und `docs/`).

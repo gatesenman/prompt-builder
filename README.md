@@ -16,6 +16,10 @@ PromptBuilder is a Python backend plus a web UI. Version **2.12.8** is recorded 
 
 *Quick Pick: search and insert saved prompts*
 
+![Settings dialog: // wake-up, popup position, and excluded apps](docs/screenshots/03-settings.png)
+
+*Settings dialog: // wake-up, popup position, and excluded apps*
+
 ## Features
 
 - Desktop workbench for prompts and skills (see the root README and `docs/`).
