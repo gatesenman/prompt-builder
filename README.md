@@ -22,6 +22,9 @@ PromptBuilder is a Python backend plus a web UI. Version **2.13.1** is recorded 
 
 ## 2.13 Prompt library
 
+- **2.13.1**: every bundled prompt is fully bilingual EN+ZH (DeepSeek completed remaining Chinese).
+
+
 - Built-in catalog from **[prompts.chat](https://github.com/f/prompts.chat)** (world's largest open-source prompt library; prompt data CC0), with **EN + ZH** fields. Chinese text where available from [awesome-chatgpt-prompts-zh-CN](https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN) (CC0).
 - **Prompt DB version / online update**: Settings → About → check or update from GitHub (`prompts.csv`).
 - **Categories**: Role › Category › Prompt; create/rename/delete categories; add prompts into a category.

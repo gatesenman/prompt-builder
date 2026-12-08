@@ -22,6 +22,9 @@ PromptBuilder 由 Python 后端和 Web 界面组成。版本 **2.13.1** 记录�
 
 ## 2.13 提示词库
 
+- **2.13.1 全量双语**：内置 prompts.chat 每条均有中英文（`body_zh`/`body_en`）；缺译部分经 DeepSeek 全量补全。
+
+
 - 内置 **[prompts.chat](https://github.com/f/prompts.chat)** 开源提示词（中英双语；提示词数据 CC0）。
 - **检查 / 在线更新提示词库**：设置 → 关于 →「检查提示词库更新」「从 GitHub 更新」。
 - **分类管理**：角色下可新建分类，手动添加或用 **AI 添加提示词**（需在设置中配置 API Key，密钥仅存本机）。
