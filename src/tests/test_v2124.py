@@ -10,13 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 class TestVersion2124(unittest.TestCase):
     def test_version_files(self):
         ver = (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "2.13.0")
+        self.assertEqual(ver, "2.13.1")
         api = (ROOT / "src" / "api.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.13.0"', api)
+        self.assertIn('APP_VERSION = "2.13.1"', api)
         iss = (ROOT / "installer" / "PromptBuilder.iss").read_text(encoding="utf-8")
-        self.assertIn('#define MyAppVersion "2.13.0"', iss)
+        self.assertIn('#define MyAppVersion "2.13.1"', iss)
         setup = (ROOT / "installer" / "setup_main.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.13.0"', setup)
+        self.assertIn('APP_VERSION = "2.13.1"', setup)
 
 
 class TestSyncTitleWidthPixelMeasure(unittest.TestCase):

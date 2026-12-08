@@ -1,4 +1,4 @@
-"""2.13.0 — role system_prompt · lint · compare_revisions · cases CRUD."""
+"""2.13.1 — role system_prompt · lint · compare_revisions · cases CRUD."""
 from __future__ import annotations
 import os
 import sys
@@ -13,18 +13,18 @@ sys.path.insert(0, str(ROOT / "src"))
 class TestVersion2128(unittest.TestCase):
     def test_version_files(self):
         ver = (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "2.13.0")
+        self.assertEqual(ver, "2.13.1")
         api = (ROOT / "src" / "api.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.13.0"', api)
+        self.assertIn('APP_VERSION = "2.13.1"', api)
         for name in ("get_role_system_prompt", "set_role_system_prompt", "list_cases",
                      "save_case", "delete_case", "run_case", "render_prompt", "compare_revisions"):
             self.assertIn(f"def {name}", api)
         iss = (ROOT / "installer" / "PromptBuilder.iss").read_text(encoding="utf-8")
-        self.assertIn('#define MyAppVersion "2.13.0"', iss)
+        self.assertIn('#define MyAppVersion "2.13.1"', iss)
         setup = (ROOT / "installer" / "setup_main.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.13.0"', setup)
+        self.assertIn('APP_VERSION = "2.13.1"', setup)
         cl = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("## 2.13.0", cl)
+        self.assertIn("## 2.13.1", cl)
 
     def test_ui_markers(self):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
@@ -36,7 +36,7 @@ class TestVersion2128(unittest.TestCase):
                   "体检", "含角色设定", "data-rev-check"):
             self.assertIn(m, js)
         css = (ROOT / "web" / "css" / "app.css").read_text(encoding="utf-8")
-        self.assertIn("2.13.0", css)
+        self.assertIn("2.13.1", css)
         self.assertIn("cases-panel", css)
 
 

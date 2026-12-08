@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.13.1 — 全量中英双语内置提示词
+
+- 对 prompts.chat 内置 TEXT 提示词做 **全量** 简体中文翻译（DeepSeek），每条均保留 `body_en`/`name_en` 与 `body_zh`/`name_zh`；不再有仅英文条目。
+- 中文译本优先采用 awesome-chatgpt-prompts-zh-CN（CC0），缺口由 DeepSeek 补全。
+- 在线更新后若仍有缺译条目，会尝试用环境变量 `DEEPSEEK_API_KEY` 自动补译（无 Key 则保留英文并提示）。
+
 ## 2.13.0 — prompts.chat 双语内置库 · 分类 · 在线提示词库更新
 
 - **内置提示词**改为 [prompts.chat](https://github.com/f/prompts.chat)（原 Awesome ChatGPT Prompts，号称全球最大开源提示词库）TEXT 条目；默认中英文双语（`name_zh`/`body_zh` + `name_en`/`body_en`），中文译本参考 [awesome-chatgpt-prompts-zh-CN](https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN)（CC0）。

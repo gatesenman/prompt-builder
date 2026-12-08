@@ -27,7 +27,9 @@ class TestV213(unittest.TestCase):
         self.assertGreater(len(bun["prompts"]), 500)
         self.assertTrue(any(p.get("body_en") for p in bun["prompts"][:50]))
         zh = sum(1 for p in bun["prompts"] if p.get("body_zh"))
-        self.assertGreater(zh, 100)
+        en = sum(1 for p in bun["prompts"] if p.get("body_en"))
+        self.assertEqual(zh, len(bun["prompts"]))
+        self.assertEqual(en, len(bun["prompts"]))
         self.assertTrue(bun.get("source"))
         roles = {r["id"] for r in bun["roles"]}
         self.assertIn("role-pc-dev", roles)

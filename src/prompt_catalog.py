@@ -175,6 +175,14 @@ def apply_remote_update(*, include_zh: bool = True) -> dict:
     except Exception as e:
         return {"ok": False, "error": f"解析提示词库失败：{e}"}
 
+    # Full bilingual: fill any remaining EN-only rows when a translate key is available
+    translate_stats = {}
+    try:
+        from prompt_translate import fill_missing_zh
+        translate_stats = fill_missing_zh(catalog)
+    except Exception as e:  # noqa: BLE001
+        translate_stats = {"ok": False, "message": f"补译跳过：{e}"}
+
     sha = _sha256(en_data)
     version_label = (en_info.get("etag") or sha)[:16].strip('"')
     meta = {
@@ -194,12 +202,18 @@ def apply_remote_update(*, include_zh: bool = True) -> dict:
         json.dumps(catalog, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     save_meta(meta)
+    msg = f"已更新提示词库（{meta['prompt_count']} 条）"
+    if translate_stats.get("filled"):
+        msg += f"；{translate_stats.get('message') or ''}"
+    elif translate_stats.get("remaining"):
+        msg += f"；{translate_stats.get('message') or ''}"
     return {
         "ok": True,
         "meta": meta,
         "prompt_count": meta["prompt_count"],
         "version_label": version_label,
-        "message": f"已更新提示词库（{meta['prompt_count']} 条）",
+        "message": msg,
+        "translate": translate_stats,
     }
 
 

@@ -1,4 +1,4 @@
-/* PromptBuilder 2.13.0 — prompts.chat bilingual · categories · prompt DB sync · AI add
+/* PromptBuilder 2.13.1 — prompts.chat bilingual · categories · prompt DB sync · AI add
    + insert-variable menu, onboarding, F1 help, toasts with undo, settings (theme / admin mode) */
 (() => {
   "use strict";

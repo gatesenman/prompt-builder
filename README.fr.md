@@ -4,7 +4,7 @@
 
 Un banc de travail de construction et de gestion d'invites : rédigez et organisez des invites, importez des paquets de compétences et, facultativement, appelez un LLM pour les générer ou les affiner.
 
-PromptBuilder est un backend Python plus une IU Web. La version **2.13.0** est indiquée dans `VERSION.txt` et dans le README existant. Ce dépôt ne contient pas d'installeurs prêts.
+PromptBuilder est un backend Python plus une IU Web. La version **2.13.1** est indiquée dans `VERSION.txt` et dans le README existant. Ce dépôt ne contient pas d'installeurs prêts.
 
 ## Captures d'écran
 
