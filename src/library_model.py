@@ -10,7 +10,7 @@ from paths import builtins_path
 _BUILTINS_CACHE: dict | None = None
 
 FORMAT_LIBRARY = "promptbuilder-prompts"
-VERSION = 8  # 2.14 vendor›group›prompt + plugins
+VERSION = 9  # 2.15 marketplace 100+ + copyright cleanup
 
 DEFAULT_ROLE_ID = "role-mine"
 DEFAULT_CAT_ID = "cat-mine-uncat"

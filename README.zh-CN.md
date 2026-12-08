@@ -4,7 +4,7 @@
 
 提示词构建与技能管理工作台：以 **厂商 › 分组 › 提示词** 浏览大型中英双语目录，并在应用内 **插件市场** 管理技能包。提示词在 PromptBuilder 内即用即走，相关文件从程序内部插件商店读取——**不会**安装到 IDE 全局 Skills 目录。
 
-版本 **2.14.0** 记录在 `VERSION.txt`。
+版本 **2.15.0** 记录在 `VERSION.txt`。
 
 ## 2.14 新特性
 
@@ -12,7 +12,6 @@
 - **插件市场**全生命周期：安装 / 更新 / 卸载 / 删除 / 启用 / 禁用。
 - 插件**只**进入 PromptBuilder **内部商店**（Windows：`%LOCALAPPDATA%\PromptBuilder\plugins`；其他：`~/.prompt_builder/plugins`）。**不会**写入 `~/.claude/skills`、`.agents/skills` 或项目内 agent 目录。
 - 每条提示词说明：在本软件内使用，并从内部插件目录读取相关文件。
-- 版权：Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## 界面截图
 
@@ -24,9 +23,9 @@
 
 *插件市场 — 安装、更新、禁用、卸载、删除。插件**只**装进 PromptBuilder 内部商店（绝不会写入 `~/.claude`、`.agents` 或项目目录）。*
 
-![设置 → 关于：版本 2.14.0、版权与提示词库状态](docs/screenshots/03-settings.png)
+![设置 → 关于：版本 2.15.0与提示词库状态](docs/screenshots/03-settings.png)
 
-*设置 → 关于 — 应用版本 **2.14.0**、版权说明、数据目录，以及 prompts.chat 库状态（内置约 3469 条）。*
+*设置 → 关于 — 应用版本 **2.15.0**、数据目录，以及 prompts.chat 库状态（内置厂商目录 + 市场 130+ 包）。*
 
 ## 功能特性
 
@@ -36,7 +35,7 @@
 - **AI 添加** — 按描述生成新提示词（在设置 → AI 配置自备 API Key，密钥仅存本机）。
 - **提示词库 / GitHub 更新** — 设置 → 关于可检查或从 GitHub 刷新 prompts.chat 数据库。
 - 桌面工作台：`//` 快速选择、模板变量、Markdown 预览、本地版本历史。
-- 关于页提供版权与版本检查，并可打开 GitHub Releases。
+- 关于页提供版本检查，并可打开 GitHub Releases。
 
 ## 安装
 
@@ -86,7 +85,7 @@ Windows 也可双击 `启动.bat`。详见 [docs/INSTALL.md](docs/INSTALL.md) �
 
 ## 版本检查与更新
 
-- **当前版本**：`VERSION.txt` / 关于对话框（**2.14.0**）。
+- **当前版本**：`VERSION.txt` / 关于对话框（**2.15.0**）。
 - **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在设置 → 关于使用「检查应用更新」。
 - **在线更新**：桌面安装版可从关于页下载最新 Release 安装包；源码运行请 `git pull` 后按需重装依赖。
 - **命令行检查（可选）**：
@@ -98,7 +97,3 @@ curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest |
 ## 更新日志
 
 完整历史见 [docs/CHANGELOG.md](docs/CHANGELOG.md)（含 2.14.0 与更早的 2.13 / 2.12 说明）。
-
-## 版权说明
-
-Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）

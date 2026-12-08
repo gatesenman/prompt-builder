@@ -27,7 +27,7 @@ UPSTREAM_REPO = "https://github.com/f/prompts.chat"
 ZH_CSV = "https://raw.githubusercontent.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN/main/prompts_zh-CN.csv"
 ZH_EN_CSV = "https://raw.githubusercontent.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN/main/prompts.csv"
 ZH_REPO = "https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN"
-USER_AGENT = "PromptBuilder/2.14 (+https://github.com/gatesenman/prompt-builder)"
+USER_AGENT = "PromptBuilder/2.15 (+https://github.com/gatesenman/prompt-builder)"
 TIMEOUT = 60
 
 

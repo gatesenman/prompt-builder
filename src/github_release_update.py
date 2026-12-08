@@ -1,5 +1,4 @@
 """GitHub Releases version check + update helpers.
-Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 """
 from __future__ import annotations
 
@@ -11,7 +10,7 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Any, Optional
 
-COPYRIGHT = "Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）"
+COPYRIGHT = ""  # attribution removed from product surfaces
 OWNER_DEFAULT = "gatesenman"
 
 

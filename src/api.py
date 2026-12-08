@@ -1,4 +1,4 @@
-"""JavaScript bridge for the main window — PromptBuilder 2.14.0 (vendor›group›prompt · plugin marketplace · PromptBuilder-only store)."""
+"""JavaScript bridge for the main window — PromptBuilder 2.15.0 (vendor›group›prompt · plugin marketplace · PromptBuilder-only store)."""
 from __future__ import annotations
 import json, os, re, shutil, zipfile
 from datetime import datetime
@@ -10,7 +10,7 @@ from prompt_syntax import analyze, sample_values, variables_of
 from prompts_store import PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.14.0"
+APP_VERSION = "2.15.0"
 
 # Starter templates the user can dismiss (Markdown + variables only — not a wizard).
 STARTERS = [
@@ -182,12 +182,6 @@ class Api:
             "recovered": self._store.recovered,
             "data_dir": str(data_dir()),
             "log_path": _log_path(),
-            "copyright": {
-                "holder": "gaosichun540",
-                "aka": "ken",
-                "x": "https://x.com/gaosichun540",
-                "notice": "Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）",
-            },
             "prompt_db": catalog_status(bundled_count=len(bun.get("prompts") or [])),
             "builtins_source": bun.get("source") or {},
             "plugins": self.list_plugins(),
@@ -906,7 +900,7 @@ class Api:
 
 
 
-    # ------------------------------------------------------------ plugin marketplace (2.14) — internal store only
+    # ------------------------------------------------------------ plugin marketplace (2.15) — internal store only
     def list_plugins(self) -> dict:
         from plugin_store import ensure_seed_installed, list_plugins
         try:
@@ -954,7 +948,7 @@ class Api:
                 return {"ok": False, "error": str(e)}
 
 
-    # ------------------------------------------------------------ prompt DB + app update (2.14)
+    # ------------------------------------------------------------ prompt DB + app update (2.15)
     def get_prompt_db_status(self) -> dict:
         from prompt_catalog import catalog_status
         from library_model import load_builtins

@@ -4,34 +4,33 @@
 
 Рабочее место для создания и управления промптами. Каталог **Вендор › Группа › Промпт** и встроенный **маркетплейс плагинов**. Файлы читаются только из внутреннего хранилища (не пишутся в глобальные IDE skills).
 
-Версия **2.14.0** в `VERSION.txt`.
+Версия **2.15.0** в `VERSION.txt`.
 
 ## Новое в 2.14
 
 - Встроенный каталог **Вендор › Группа › Промпт** (~**3469** промптов, **9** вендоров: prompts.chat + инженерные skill-пакеты).
 - Жизненный цикл **маркетплейса**: установка / обновление / удаление / удаление файлов / вкл / выкл.
 - Плагины **только** во внутреннее хранилище PromptBuilder (`%LOCALAPPDATA%\PromptBuilder\plugins` или `~/.prompt_builder/plugins`). Никогда в `~/.claude/skills`, `.agents/skills` или agent-папки проекта.
-- Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## Снимки экрана
 
-![Главное окно: Вендор › Группа › Промпт (v2.14.0)](docs/screenshots/01-main.png)
+![Главное окно: Вендор › Группа › Промпт (v2.15.0)](docs/screenshots/01-main.png)
 
-*Главное окно — дерево **Вендор › Группа › Промпт**; заголовок **v2.14.0**.*
+*Главное окно — дерево **Вендор › Группа › Промпт**; заголовок **v2.15.0**.*
 
 ![Маркетплейс плагинов (только внутреннее хранилище)](docs/screenshots/02-plugins.png)
 
 *Маркетплейс — установка / обновление / удаление. Только внутреннее хранилище.*
 
-![Настройки → О программе: 2.14.0](docs/screenshots/03-settings.png)
+![Настройки → О программе: 2.15.0](docs/screenshots/03-settings.png)
 
-*Настройки → О программе — версия **2.14.0**, копирайт и статус БД промптов.*
+*Настройки → О программе — версия **2.15.0**, копирайт и статус БД промптов.*
 
 ## Установка
 
 ### Установщик Windows (рекомендуется)
 
-Скачайте **`PromptBuilder-Setup-2.14.0.exe`** из [Release v2.14.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0).
+Скачайте **`PromptBuilder-Setup-2.15.0.exe`** из [Release v2.15.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.15.0).
 
 ### Запуск из исходников
 
@@ -62,15 +61,10 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.14.0**).
+- **Current**: `VERSION.txt` / About (**2.15.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 
 ```bash
 curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
-
-## Copyright
-
-Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
-

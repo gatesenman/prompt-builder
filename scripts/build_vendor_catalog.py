@@ -346,6 +346,9 @@ def build_skill_vendor(
         "openspec": "OpenSpec",
         "bmad-method": "BMAD-METHOD",
         "100x-engineer-skill": "100x-engineer-skill",
+        "anthropics-skills": "anthropics-skills",
+        "vercel-labs-agent-skills": "vercel-labs-agent-skills",
+        "seb1n-awesome-ai-agent-skills": "seb1n-awesome-ai-agent-skills",
     }
     src = vendors_dir / clone_map[plugin_id]
     if not src.is_dir():

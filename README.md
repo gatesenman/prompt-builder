@@ -4,7 +4,7 @@
 
 A prompt building and management workbench: browse a large bilingual catalog, organize prompts as **Vendor › Group › Prompt**, and manage skill packs through an **in-app plugin marketplace**. Prompts are used inside PromptBuilder and read related files from the app’s internal plugin store — they are never installed into IDE global skill directories.
 
-Version **2.14.0** is recorded in `VERSION.txt`.
+Version **2.15.0** is recorded in `VERSION.txt`.
 
 ## What’s new in 2.14
 
@@ -12,7 +12,6 @@ Version **2.14.0** is recorded in `VERSION.txt`.
 - **Plugin marketplace** lifecycle: install / update / uninstall / delete / enable / disable.
 - Plugins go **only** to PromptBuilder’s internal store (`%LOCALAPPDATA%\PromptBuilder\plugins` on Windows, or `~/.prompt_builder/plugins`). They are **never** written to `~/.claude/skills`, `.agents/skills`, or project agent directories.
 - Each prompt notes in-app use and that related files are read from the internal plugin directory.
-- Copyright: Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## Screenshots
 
@@ -24,9 +23,9 @@ Version **2.14.0** is recorded in `VERSION.txt`.
 
 *Plugin marketplace — install, update, disable, uninstall, and delete. Plugins are installed **only** into PromptBuilder’s internal store (never `~/.claude`, `.agents`, or project trees).*
 
-![Settings → About: version 2.14.0, copyright, and prompt DB status](docs/screenshots/03-settings.png)
+![Settings → About: version 2.15.0 and prompt DB status](docs/screenshots/03-settings.png)
 
-*Settings → About — app version **2.14.0**, copyright notice, data folder, and prompts.chat library status (~3469 bundled entries).*
+*Settings → About — app version **2.15.0**, data folder, and prompts.chat library status (bundled vendor catalog + 130+ marketplace packs).*
 
 ## Features
 
@@ -36,7 +35,6 @@ Version **2.14.0** is recorded in `VERSION.txt`.
 - **AI add** — generate a new prompt from a description (configure your own API key in Settings → AI; keys stay local).
 - **Prompt DB / GitHub update** — Settings → About can check or refresh the prompts.chat database from GitHub.
 - Desktop workbench with `//` Quick Pick, template variables, Markdown preview, and local revisions.
-- Copyright and version check from the About page and GitHub Releases.
 
 ## Installation
 
@@ -86,7 +84,7 @@ This project is licensed under the MIT license. See the [LICENSE](LICENSE) file 
 
 ## Version check and updates
 
-- **Current version**: `VERSION.txt` / About dialog (**2.14.0**).
+- **Current version**: `VERSION.txt` / About dialog (**2.15.0**).
 - **Latest release**: [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest), or **检查应用更新** in Settings → About.
 - **Online update**: desktop builds can download the latest Release installer; for source runs use `git pull` and reinstall deps as needed.
 - **CLI check (optional)**:
@@ -98,7 +96,3 @@ curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest |
 ## Changelog
 
 See [docs/CHANGELOG.md](docs/CHANGELOG.md) for the full history (including 2.14.0 and earlier 2.13 / 2.12 notes).
-
-## Copyright
-
-Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
