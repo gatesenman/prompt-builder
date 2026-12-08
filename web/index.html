@@ -143,6 +143,11 @@
       </div>
       <div class="meta-row" id="metaRow" hidden>
         <div class="meta-block tags-row" id="tagsRow">
+          <span class="meta-label" title="双语显示">语言</span>
+          <div class="seg sm" id="localeToggle" role="group" aria-label="提示词语言">
+            <button type="button" data-loc="zh" class="active">中文</button>
+            <button type="button" data-loc="en">EN</button>
+          </div>
           <span class="meta-label" title="分类标签">标签</span>
           <div class="tags-chips" id="tagsChips"></div>
           <input class="input tags-input" id="tagsInput" placeholder="添加标签" maxlength="32" spellcheck="false" aria-label="添加标签">
@@ -304,6 +309,19 @@
             <div class="row-main">
               <div class="row-label">模型配置</div>
               <div class="row-desc">支持国际（OpenAI / Anthropic / Gemini）、国产（通义、智谱、DeepSeek、Kimi、百川、豆包）与聚合（OpenRouter、SiliconFlow、一API 自定义）。API Key 仅存本机（Windows 使用 DPAPI 加密），不会写入日志。未配置时应用仍可离线使用。</div>
+            <div class="row" style="margin-top:10px">
+              <div class="row-main">
+                <div class="row-label">内置提示词默认语言</div>
+                <div class="row-desc">双语条目可在中文 / English 间切换；无中文译文时显示英文原文。</div>
+              </div>
+              <select id="setPromptLocale" class="sel sm" aria-label="内置提示词语言">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="about-actions" style="margin-top:8px">
+              <button class="btn secondary sm" id="aiCreatePromptBtn" title="用 AI 生成并保存为新提示词"><i class="ic" data-icon="sparkles" data-size="14"></i>AI 添加提示词</button>
+            </div>
             </div>
             <div class="about-actions" style="margin-bottom:8px">
               <button class="btn primary sm" id="aiAddProfile"><i class="ic" data-icon="plus" data-size="14"></i>添加厂商</button>
@@ -332,8 +350,21 @@
             <button class="btn secondary sm" id="aboutOnboarding"><i class="ic" data-icon="sparkles" data-size="14"></i>新手引导</button>
             <button class="btn secondary sm" id="aboutHelp"><i class="ic" data-icon="keyboard" data-size="14"></i>快捷键</button>
             <button class="btn secondary sm" id="aboutData"><i class="ic" data-icon="folder" data-size="14"></i>打开数据文件夹</button>
+            <button class="btn secondary sm" id="aboutCheckApp"><i class="ic" data-icon="download" data-size="14"></i>检查应用更新</button>
           </div>
+          <div class="note" id="aboutCopyright">Copyright © gaosichun540（ken，x.com）</div>
           <div class="note" id="aboutNote">—</div>
+          <div class="row" style="margin-top:12px">
+            <div class="row-main">
+              <div class="row-label">提示词库（prompts.chat）</div>
+              <div class="row-desc" id="promptDbStatus">内置开源提示词库，支持中英双语与在线更新</div>
+            </div>
+          </div>
+          <div class="about-actions" style="margin-top:8px">
+            <button class="btn secondary sm" id="aboutCheckPromptDb"><i class="ic" data-icon="search" data-size="14"></i>检查提示词库更新</button>
+            <button class="btn primary sm" id="aboutUpdatePromptDb"><i class="ic" data-icon="download" data-size="14"></i>从 GitHub 更新</button>
+          </div>
+          <div class="note muted small" id="promptDbAttribution">数据来源：<a href="https://github.com/f/prompts.chat" target="_blank" rel="noopener">f/prompts.chat</a>（CC0）· 中文译本参考 awesome-chatgpt-prompts-zh-CN（CC0）</div>
         </section>
       </div>
     </div>

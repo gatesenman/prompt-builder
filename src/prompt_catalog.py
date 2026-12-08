@@ -1,0 +1,221 @@
+"""Online prompt database sync from GitHub (prompts.chat) + optional ZH companion.
+
+Prompt *app* updates (installer) are separate — see check_app_update in api.py.
+This module only refreshes the built-in prompt catalog.
+"""
+from __future__ import annotations
+
+import csv
+import gzip
+import hashlib
+import io
+import json
+import sys
+import urllib.error
+import urllib.request
+from copy import deepcopy
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from paths import prompt_db_meta_path, prompt_db_path
+
+csv.field_size_limit(min(sys.maxsize, 16 * 1024 * 1024))
+
+UPSTREAM_CSV = "https://raw.githubusercontent.com/f/prompts.chat/main/prompts.csv"
+UPSTREAM_REPO = "https://github.com/f/prompts.chat"
+ZH_CSV = "https://raw.githubusercontent.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN/main/prompts_zh-CN.csv"
+ZH_EN_CSV = "https://raw.githubusercontent.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN/main/prompts.csv"
+ZH_REPO = "https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN"
+USER_AGENT = "PromptBuilder/2.13 (+https://github.com/gatesenman/prompt-builder)"
+TIMEOUT = 60
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+
+
+def _http_get(url: str, *, etag: str = "") -> tuple[bytes, dict]:
+    headers = {"User-Agent": USER_AGENT, "Accept": "text/csv,*/*"}
+    if etag:
+        headers["If-None-Match"] = etag
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            data = resp.read()
+            meta = {
+                "etag": (resp.headers.get("ETag") or "").strip(),
+                "last_modified": (resp.headers.get("Last-Modified") or "").strip(),
+                "status": getattr(resp, "status", 200),
+                "url": url,
+            }
+            return data, meta
+    except urllib.error.HTTPError as e:
+        if e.code == 304:
+            return b"", {"status": 304, "etag": etag, "url": url}
+        raise
+
+
+def load_meta() -> dict:
+    path = prompt_db_meta_path()
+    try:
+        if path.is_file():
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                return raw
+    except Exception:
+        pass
+    return {}
+
+
+def save_meta(meta: dict) -> None:
+    prompt_db_meta_path().write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def load_overlay() -> dict | None:
+    path = prompt_db_path()
+    try:
+        if not path.is_file():
+            return None
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else None
+    except Exception:
+        return None
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def check_remote(meta: dict | None = None) -> dict:
+    """HEAD-ish check via GET with If-None-Match. Returns status for UI."""
+    meta = meta or load_meta()
+    etag = str(meta.get("etag") or "")
+    try:
+        data, info = _http_get(UPSTREAM_CSV, etag=etag)
+    except Exception as e:
+        return {"ok": False, "error": f"无法连接 GitHub：{e}", "update_available": False}
+    if info.get("status") == 304:
+        return {
+            "ok": True,
+            "update_available": False,
+            "etag": etag,
+            "version_label": meta.get("version_label") or meta.get("content_sha256", "")[:12],
+            "prompt_count": meta.get("prompt_count"),
+            "updated_at": meta.get("updated_at"),
+            "source": UPSTREAM_REPO,
+            "message": "提示词库已是最新",
+        }
+    sha = _sha256(data)
+    local = str(meta.get("content_sha256") or "")
+    available = bool(sha and sha != local)
+    # quick count
+    try:
+        rows = list(csv.DictReader(io.StringIO(data.decode("utf-8", errors="replace"))))
+        remote_count = sum(1 for r in rows if (r.get("type") or "TEXT").upper() == "TEXT")
+    except Exception:
+        remote_count = None
+    return {
+        "ok": True,
+        "update_available": available or not local,
+        "etag": info.get("etag") or "",
+        "last_modified": info.get("last_modified") or "",
+        "content_sha256": sha,
+        "remote_prompt_count": remote_count,
+        "local_prompt_count": meta.get("prompt_count"),
+        "version_label": (info.get("etag") or sha)[:16],
+        "source": UPSTREAM_REPO,
+        "message": "发现提示词库更新" if (available or not local) else "提示词库已是最新",
+        "_bytes": len(data),
+    }
+
+
+def _build_from_csv_bytes(en_bytes: bytes, zh_en_bytes: bytes | None, zh_bytes: bytes | None) -> dict:
+    from prompts_chat_import import build
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        td_path = Path(td)
+        en_p = td_path / "en.csv"
+        zh_en_p = td_path / "zh_en.csv"
+        zh_p = td_path / "zh.csv"
+        en_p.write_bytes(en_bytes)
+        if zh_en_bytes:
+            zh_en_p.write_bytes(zh_en_bytes)
+        else:
+            zh_en_p.write_text("act,prompt,for_devs,type,contributor\n", encoding="utf-8")
+        if zh_bytes:
+            zh_p.write_bytes(zh_bytes)
+        else:
+            zh_p.write_text("行动,提示\n", encoding="utf-8")
+        return build(en_p, zh_en_p, zh_p)
+
+
+def apply_remote_update(*, include_zh: bool = True) -> dict:
+    """Download upstream CSV (+ optional ZH), rebuild catalog, write overlay + meta."""
+    try:
+        en_data, en_info = _http_get(UPSTREAM_CSV)
+    except Exception as e:
+        return {"ok": False, "error": f"下载 prompts.csv 失败：{e}"}
+    if not en_data:
+        return {"ok": False, "error": "远程内容为空"}
+    zh_en = zh = None
+    if include_zh:
+        try:
+            zh_en, _ = _http_get(ZH_EN_CSV)
+        except Exception:
+            zh_en = None
+        try:
+            zh, _ = _http_get(ZH_CSV)
+        except Exception:
+            zh = None
+    try:
+        catalog = _build_from_csv_bytes(en_data, zh_en, zh)
+    except Exception as e:
+        return {"ok": False, "error": f"解析提示词库失败：{e}"}
+
+    sha = _sha256(en_data)
+    version_label = (en_info.get("etag") or sha)[:16].strip('"')
+    meta = {
+        "source": UPSTREAM_REPO,
+        "data_file": "prompts.csv",
+        "zh_companion": ZH_REPO if zh else "",
+        "etag": en_info.get("etag") or "",
+        "last_modified": en_info.get("last_modified") or "",
+        "content_sha256": sha,
+        "version_label": version_label,
+        "prompt_count": len(catalog.get("prompts") or []),
+        "updated_at": _now(),
+        "license": "CC0-1.0 (prompt data)",
+    }
+    # Persist compact overlay (same shape as builtins)
+    prompt_db_path().write_text(
+        json.dumps(catalog, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    save_meta(meta)
+    return {
+        "ok": True,
+        "meta": meta,
+        "prompt_count": meta["prompt_count"],
+        "version_label": version_label,
+        "message": f"已更新提示词库（{meta['prompt_count']} 条）",
+    }
+
+
+def catalog_status(bundled_count: int = 0) -> dict:
+    meta = load_meta()
+    overlay = load_overlay()
+    active = "overlay" if overlay else "bundled"
+    count = len((overlay or {}).get("prompts") or []) if overlay else bundled_count
+    return {
+        "active": active,
+        "prompt_count": count,
+        "version_label": meta.get("version_label") or ("bundled" if active == "bundled" else ""),
+        "updated_at": meta.get("updated_at") or "",
+        "etag": meta.get("etag") or "",
+        "content_sha256": meta.get("content_sha256") or "",
+        "source": meta.get("source") or UPSTREAM_REPO,
+        "zh_companion": meta.get("zh_companion") or ZH_REPO,
+        "license": meta.get("license") or "CC0-1.0",
+    }

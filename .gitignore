@@ -16,3 +16,4 @@ __pycache__/
 coverage/
 !.env.example
 !.env.example.*
+data/builtins.json

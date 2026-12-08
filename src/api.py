@@ -1,4 +1,4 @@
-"""JavaScript bridge for the main window — PromptBuilder 2.12.8 (role system prompt · lint · diff · cases)."""
+"""JavaScript bridge for the main window — PromptBuilder 2.13.0 (prompts.chat bilingual · prompt DB sync · categories)."""
 from __future__ import annotations
 import json, os, re, shutil, zipfile
 from datetime import datetime
@@ -10,7 +10,7 @@ from prompt_syntax import analyze, sample_values, variables_of
 from prompts_store import PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.12.8"
+APP_VERSION = "2.13.0"
 
 # Starter templates the user can dismiss (Markdown + variables only — not a wizard).
 STARTERS = [
@@ -160,6 +160,9 @@ class Api:
         from settings_store import ONBOARDING_VERSION
         settings = self.get_settings()
         sort = settings.get("library_sort") or "recent"
+        from prompt_catalog import catalog_status
+        from library_model import load_builtins
+        bun = load_builtins()
         return {
             "onboarding": int(settings.get("onboarding") or 0) < ONBOARDING_VERSION,
             "version": APP_VERSION,
@@ -174,6 +177,14 @@ class Api:
             "recovered": self._store.recovered,
             "data_dir": str(data_dir()),
             "log_path": _log_path(),
+            "copyright": {
+                "holder": "gaosichun540",
+                "aka": "ken",
+                "x": "https://x.com/ken",
+                "notice": "Copyright © gaosichun540（ken，x.com）",
+            },
+            "prompt_db": catalog_status(bundled_count=len(bun.get("prompts") or [])),
+            "builtins_source": bun.get("source") or {},
         }
 
     # ------------------------------------------------------------ prompts
@@ -878,6 +889,19 @@ class Api:
         save_settings({"onboarding": ONBOARDING_VERSION})
         return {"ok": True}
 
+    
+    def open_external(self, url: str = "") -> dict:
+        """Open an https URL in the system browser."""
+        import webbrowser
+        u = str(url or "").strip()
+        if not (u.startswith("https://") or u.startswith("http://")):
+            return {"ok": False, "error": "仅允许 http(s) 链接"}
+        try:
+            webbrowser.open(u)
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
     def open_data_dir(self) -> dict:
         try:
             os.startfile(str(data_dir()))  # type: ignore[attr-defined]
@@ -894,7 +918,137 @@ class Api:
         return {"mode": "off"}
 
 
+
+    # ------------------------------------------------------------ prompt DB + app update (2.13)
+    def get_prompt_db_status(self) -> dict:
+        from prompt_catalog import catalog_status
+        from library_model import load_builtins
+        bun = load_builtins()
+        st = catalog_status(bundled_count=len(bun.get("prompts") or []))
+        st["builtins_source"] = bun.get("source") or {}
+        st["ok"] = True
+        return st
+
+    def check_prompt_db_update(self) -> dict:
+        """Check GitHub prompts.chat for a newer prompts.csv (does not download full body unless needed)."""
+        from prompt_catalog import check_remote, load_meta
+        return check_remote(load_meta())
+
+    def update_prompt_db(self, include_zh: bool = True) -> dict:
+        """Download prompts.chat CSV (+ ZH companion) and rebuild local prompt DB overlay, then remesh builtins."""
+        from prompt_catalog import apply_remote_update
+        r = apply_remote_update(include_zh=bool(include_zh))
+        if not r.get("ok"):
+            return r
+        # Remerge builtins from overlay into the live store
+        try:
+            import library_model as _lm
+            _lm._BUILTINS_CACHE = None
+            changed = self._store._merge_builtins()
+            self._store._normalize_prompt_placement()
+            if changed:
+                self._store.save()
+        except Exception as e:
+            return {"ok": False, "error": f"提示词库已下载，但合并失败：{e}", "meta": r.get("meta")}
+        sort = load_settings().get("library_sort") or "recent"
+        return {
+            **r,
+            "tree": self._store.tree(""),
+            "prompts": self._store.list(sort=sort),
+            "prompt_db": self.get_prompt_db_status(),
+        }
+
+    def check_app_update(self) -> dict:
+        """Compare APP_VERSION with latest GitHub release tag (app installer update, not prompt DB)."""
+        import json
+        import urllib.request
+        url = "https://api.github.com/repos/gatesenman/prompt-builder/releases/latest"
+        req = urllib.request.Request(url, headers={
+            "User-Agent": f"PromptBuilder/{APP_VERSION}",
+            "Accept": "application/vnd.github+json",
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except Exception as e:
+            return {"ok": False, "error": f"无法检查应用更新：{e}", "update_available": False,
+                    "current": APP_VERSION}
+        tag = str(data.get("tag_name") or "").lstrip("vV")
+        html = data.get("html_url") or "https://github.com/gatesenman/prompt-builder/releases"
+        available = bool(tag) and tag != APP_VERSION
+        return {
+            "ok": True,
+            "update_available": available,
+            "current": APP_VERSION,
+            "latest": tag or APP_VERSION,
+            "release_url": html,
+            "name": data.get("name") or "",
+            "message": f"发现新版本 {tag}" if available else "已是最新版本",
+        }
+
+    def set_prompt_locale(self, locale: str = "zh") -> dict:
+        locale = (locale or "zh").strip().lower()
+        if locale not in ("zh", "en"):
+            return {"ok": False, "error": "locale 仅支持 zh / en"}
+        save_settings({"prompt_locale": locale})
+        return {"ok": True, "settings": self.get_settings()}
+
+    def prompt_localized(self, prompt_id: str, locale: str = "") -> dict:
+        """Return a prompt with name/body switched to zh or en when bilingual fields exist."""
+        p = self._store.get(prompt_id)
+        if not p:
+            return {"ok": False, "error": "未找到提示词"}
+        loc = (locale or load_settings().get("prompt_locale") or "zh").strip().lower()
+        out = dict(p)
+        if loc == "en":
+            if out.get("name_en"):
+                out["name"] = out["name_en"]
+            if out.get("body_en"):
+                out["body"] = out["body_en"]
+        else:
+            if out.get("name_zh"):
+                out["name"] = out["name_zh"]
+            if out.get("body_zh"):
+                out["body"] = out["body_zh"]
+            elif out.get("body_en") and not out.get("body"):
+                out["body"] = out["body_en"]
+        out["display_locale"] = loc
+        return {"ok": True, "prompt": out}
+
+    def ai_create_prompt(self, goal: str, audience: str = "", extra: str = "",
+                         profile_id: str = "", model: str = "",
+                         role_id: str = "", category_id: str = "",
+                         name: str = "") -> dict:
+        """Generate a prompt with AI and save it as a new user prompt (optional category)."""
+        from ai_service import run_generate
+        targets = self._ai_targets(profile_id, model)
+        if not targets:
+            return {"ok": False, "error": "请先在设置中配置至少一个 AI 模型，并填入 API Key"}
+        r = run_generate(targets[0], goal, audience, extra)
+        if not r.get("ok"):
+            return r
+        body = (r.get("text") or "").strip()
+        if not body:
+            return {"ok": False, "error": "AI 未返回内容"}
+        title = (name or "").strip() or (goal.strip().splitlines()[0][:40] if goal.strip() else "AI 生成的提示词")
+        kwargs = {}
+        if role_id:
+            kwargs["role_id"] = role_id
+        if category_id:
+            kwargs["category_id"] = category_id
+        p = self._store.create(title, body, **kwargs)
+        # tag as AI-created
+        try:
+            tags = list(p.get("tags") or [])
+            if "AI生成" not in tags:
+                tags.append("AI生成")
+            p = self._store.set_tags(p["id"], tags) or p
+        except Exception:
+            pass
+        return {"ok": True, "prompt": p, "text": body, "model": r.get("model"), "profile_id": r.get("profile_id")}
+
     # ------------------------------------------------------------ AI workshop (2.11)
+
     def _public_ai_profiles(self, profiles: list | None = None) -> list:
         from ai_crypto import decrypt_secret, mask_secret
         out = []

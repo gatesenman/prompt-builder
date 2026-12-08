@@ -20,6 +20,14 @@ PromptBuilder is a Python backend plus a web UI. Version **2.12.8** is recorded 
 
 *Settings dialog: // wake-up, popup position, and excluded apps*
 
+## 2.13 Prompt library
+
+- Built-in catalog from **[prompts.chat](https://github.com/f/prompts.chat)** (world's largest open-source prompt library; prompt data CC0), with **EN + ZH** fields. Chinese text where available from [awesome-chatgpt-prompts-zh-CN](https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN) (CC0).
+- **Prompt DB version / online update**: Settings → About → check or update from GitHub (`prompts.csv`).
+- **Categories**: Role › Category › Prompt; create/rename/delete categories; add prompts into a category.
+- **AI add**: generate a new prompt from a description (configure your own API key in Settings → AI; keys stay local).
+- **Copyright**: gaosichun540 (ken, x.com).
+
 ## Features
 
 - Desktop workbench for prompts and skills (see the root README and `docs/`).

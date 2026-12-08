@@ -31,11 +31,11 @@
   };
   function ensureExpandedDefaults() {
     if (!S.tree || !S.tree.roles) return;
-    // first visit: expand 我的提示 + first few roles
+    // first visit: only expand 我的提示 (prompts.chat roles are large)
     const keys = Object.keys(S.expanded);
     if (keys.length) return;
-    S.tree.roles.forEach((r, i) => {
-      if (r.id === "role-mine" || i < 2) S.expanded[r.id] = true;
+    S.tree.roles.forEach((r) => {
+      if (r.id === "role-mine") S.expanded[r.id] = true;
     });
   }
 
@@ -222,30 +222,54 @@
       const r = $(".rename", el); if (r) { r.focus(); r.select(); }
       return;
     }
-    // Tree mode — 2.10 flat: 角色 › 提示
+    // Tree mode — 2.13: 角色 › 分类 › 提示
     let html = "";
     let idx = 0;
     const nav = [];
     (S.tree.roles || []).forEach((role) => {
       const open = !!S.expanded[role.id];
       const rIcon = iconKey(role.icon);
-      const prompts = (role.prompts && role.prompts.length)
+      const cats = role.categories || [];
+      const flatPrompts = (role.prompts && role.prompts.length)
         ? role.prompts
-        : (role.categories || []).flatMap((c) => c.prompts || []);
+        : cats.flatMap((c) => c.prompts || []);
+      const canManageCat = !role.builtin;
       html += `<div class="tree-role${open ? " open" : ""}" role="treeitem" aria-expanded="${open}" data-role-id="${esc(role.id)}" id="role-${esc(role.id)}">
         <div class="tree-row role-row" data-toggle-role="${esc(role.id)}" data-role-id="${esc(role.id)}" draggable="true" data-pb-drag="role" tabindex="-1">
           <span class="twisty">${I(open ? "chevDown" : "chevRight", 14)}</span>
           <span class="tree-ico">${I(rIcon, 15)}</span>
           <span class="tree-label">${esc(role.name)}</span>
-          <span class="badge">${role.count != null ? role.count : prompts.length}</span>
+          <span class="badge">${role.count != null ? role.count : flatPrompts.length}</span>
           ${role.builtin ? `<span class="sys-badge">系统</span>` : ""}
-          <span class="tree-acts"><button tabindex="-1" data-role-act="sysprompt" data-role-id="${esc(role.id)}" title="系统提示">${I("file", 12)}</button>${role.builtin ? "" : `<button tabindex="-1" data-role-act="rename" data-role-id="${esc(role.id)}" title="重命名">${I("edit", 12)}</button><button tabindex="-1" data-role-act="delete" data-role-id="${esc(role.id)}" title="删除角色">${I("trash", 12)}</button>`}<button tabindex="-1" data-role-act="add" data-role-id="${esc(role.id)}" title="在此新建提示词">${I("plus", 12)}</button></span>
+          <span class="tree-acts"><button tabindex="-1" data-role-act="sysprompt" data-role-id="${esc(role.id)}" title="系统提示">${I("file", 12)}</button>${role.builtin ? "" : `<button tabindex="-1" data-role-act="rename" data-role-id="${esc(role.id)}" title="重命名">${I("edit", 12)}</button><button tabindex="-1" data-role-act="delete" data-role-id="${esc(role.id)}" title="删除角色">${I("trash", 12)}</button>`}${canManageCat ? `<button tabindex="-1" data-role-act="addcat" data-role-id="${esc(role.id)}" title="新建分类">${I("folder", 12)}</button>` : ""}<button tabindex="-1" data-role-act="add" data-role-id="${esc(role.id)}" title="在此新建提示词">${I("plus", 12)}</button></span>
         </div>`;
       if (open) {
-        prompts.forEach((p) => {
-          nav.push(p);
-          html += promptRowHTML(p, idx++, 1);
-        });
+        if (cats.length) {
+          cats.forEach((cat) => {
+            const cOpen = S.expanded[cat.id] !== false; // default open when role open
+            const cPrompts = cat.prompts || [];
+            html += `<div class="tree-cat${cOpen ? " open" : ""}" data-cat-id="${esc(cat.id)}">
+              <div class="tree-row cat-row" data-toggle-cat="${esc(cat.id)}" data-cat-id="${esc(cat.id)}" data-role-id="${esc(role.id)}" tabindex="-1">
+                <span class="twisty">${I(cOpen ? "chevDown" : "chevRight", 12)}</span>
+                <span class="tree-ico">${I("folder", 13)}</span>
+                <span class="tree-label">${esc(cat.name)}</span>
+                <span class="badge">${cat.count != null ? cat.count : cPrompts.length}</span>
+                <span class="tree-acts">${(!cat.builtin && !cat.system) ? `<button tabindex="-1" data-cat-act="rename" data-cat-id="${esc(cat.id)}" title="重命名分类">${I("edit", 12)}</button><button tabindex="-1" data-cat-act="delete" data-cat-id="${esc(cat.id)}" title="删除分类">${I("trash", 12)}</button>` : ""}<button tabindex="-1" data-cat-act="add" data-cat-id="${esc(cat.id)}" data-role-id="${esc(role.id)}" title="在此分类新建">${I("plus", 12)}</button></span>
+              </div>`;
+            if (cOpen) {
+              cPrompts.forEach((p) => {
+                nav.push(p);
+                html += promptRowHTML(p, idx++, 2);
+              });
+            }
+            html += `</div>`;
+          });
+        } else {
+          flatPrompts.forEach((p) => {
+            nav.push(p);
+            html += promptRowHTML(p, idx++, 1);
+          });
+        }
       }
       html += `</div>`;
     });
@@ -277,9 +301,18 @@
     if (!roleName || roleName === "我的提示") { box.hidden = true; return; }
     $("#crumbRole").textContent = roleName;
     const catEl = $("#crumbCat");
-    if (catEl) { catEl.textContent = ""; catEl.hidden = true; }
     const sep = box.querySelector(".crumb-sep");
-    if (sep) sep.hidden = true;
+    const catName = (b.category && b.category.name) || "";
+    const hideCat = !catName || catName === "未分类" || catName === "默认" || catName === "全部";
+    if (catEl) {
+      if (!hideCat) {
+        catEl.textContent = catName; catEl.hidden = false;
+        if (sep) sep.hidden = false;
+      } else {
+        catEl.textContent = ""; catEl.hidden = true;
+        if (sep) sep.hidden = true;
+      }
+    }
     box.hidden = false;
   }
   $("#list").addEventListener("click", async (e) => {
@@ -294,21 +327,35 @@
     if (roleAct) {
       e.stopPropagation();
       const id = roleAct.dataset.roleId, act = roleAct.dataset.roleAct;
-      if (act === "add") { S.activeRole = id; S.activeCat = ""; return newPrompt(); }
+      if (act === "add") { S.activeRole = id; return newPrompt(); }
+      if (act === "addcat") { return addCategory(id); }
       if (act === "rename") return renameRole(id);
       if (act === "delete") return deleteRole(id);
       if (act === "sysprompt") return openRoleSysPrompt(id);
       return;
     }
-    // 2.10: categories are not user-facing; ignore legacy cat act nodes if any
-    if (e.target.closest("[data-cat-act]")) { e.stopPropagation(); return; }
+    const catAct = e.target.closest("[data-cat-act]");
+    if (catAct) {
+      e.stopPropagation();
+      const cid = catAct.dataset.catId, act = catAct.dataset.catAct, rid = catAct.dataset.roleId || "";
+      if (act === "add") { S.activeRole = rid; S.activeCat = cid; return newPrompt(); }
+      if (act === "rename") return renameCategory(cid);
+      if (act === "delete") return deleteCategory(cid);
+      return;
+    }
     const tr = e.target.closest("[data-toggle-role]");
     if (tr && !e.target.closest(".tree-acts")) {
       const id = tr.dataset.toggleRole;
       S.expanded[id] = !S.expanded[id];
       renderList(); return;
     }
-    // 2.10: no category toggle
+    const tc = e.target.closest("[data-toggle-cat]");
+    if (tc && !e.target.closest(".tree-acts")) {
+      const id = tc.dataset.toggleCat;
+      S.expanded[id] = !(S.expanded[id] !== false);
+      if (tc.dataset.roleId) S.expanded[tc.dataset.roleId] = true;
+      renderList(); return;
+    }
 
     const item = e.target.closest(".item"); if (!item || e.target.classList.contains("rename")) return;
     const act = e.target.closest("[data-act]")?.dataset.act;
@@ -531,11 +578,11 @@
   }
   async function newPrompt() {
     await flushSave();
-    const p = await call("create_prompt", "", null, S.activeRole || "", "");
+    const p = await call("create_prompt", "", null, S.activeRole || "", S.activeCat || "");
     if (!p) return;
     S.query = ""; $("#search").value = "";
     if (S.activeRole) S.expanded[S.activeRole] = true;
-    if (S.activeRole) S.expanded[S.activeRole] = true;
+    if (S.activeCat) S.expanded[S.activeCat] = true;
     await refreshList(); await openPrompt(p.id);
     title.focus(); title.select();
   }
@@ -651,10 +698,17 @@
   async function openPrompt(id) {
     if (S.cur && S.cur.id === id) return;
     await flushSave();
-    const p = await call("get_prompt", id);
+    let p = await call("get_prompt", id);
     if (!p) { toast("提示词不存在", { type: "error" }); return refreshList(); }
+    const loc = (S.settings && S.settings.prompt_locale) || "zh";
+    if (p.builtin && (p.body_en || p.body_zh || p.name_en || p.name_zh)) {
+      const locp = await call("prompt_localized", id, loc);
+      if (locp && locp.ok && locp.prompt) p = { ...p, ...locp.prompt };
+    }
     S.cur = {
       id: p.id, name: p.name, body: p.body,
+      name_en: p.name_en || "", name_zh: p.name_zh || "",
+      body_en: p.body_en || "", body_zh: p.body_zh || "",
       test_values: p.test_values || {}, last_values: p.last_values || {},
       tags: p.tags || [], keywords: p.keywords || [], summary: p.summary || "",
       favorite: !!p.favorite, pinned: !!p.pinned,
@@ -662,9 +716,10 @@
       role_id: p.role_id || "", category_id: p.category_id || "",
       archived: !!p.archived, last_ai_run: p.last_ai_run || null,
       cases: Array.isArray(p.cases) ? p.cases : [],
+      source: p.source || "",
     };
     if (p.role_id) { S.activeRole = p.role_id; S.expanded[p.role_id] = true; }
-    if (p.role_id) { S.activeRole = p.role_id; S.expanded[p.role_id] = true; }
+    if (p.category_id) { S.activeCat = p.category_id; S.expanded[p.category_id] = true; }
     const hasTest = Object.keys(S.cur.test_values).length > 0;
     S.values = { ...(hasTest ? S.cur.test_values : S.cur.last_values) }; S.valuesDirty = false; S.varSig = "";
     S.fromLast = !hasTest && Object.keys(S.cur.last_values).length > 0;
@@ -3268,6 +3323,92 @@
   });
   window.addEventListener("beforeunload", () => { flushSave(); });
 
+
+  // ---------------------------------------------------------------- prompt DB / locale / AI add (2.13)
+  function renderPromptDbStatus(st) {
+    const el = $("#promptDbStatus");
+    if (!el) return;
+    const ver = st.version_label || "bundled";
+    const n = st.prompt_count != null ? st.prompt_count : "—";
+    const active = st.active === "overlay" ? "已在线更新" : "内置包";
+    const at = st.updated_at ? ` · ${st.updated_at}` : "";
+    el.textContent = `${active} · ${n} 条 · 版本 ${ver}${at}`;
+  }
+  function syncLocaleToggle(loc) {
+    const box = $("#localeToggle");
+    if (!box) return;
+    $$("[data-loc]", box).forEach((btn) => btn.classList.toggle("active", btn.dataset.loc === loc));
+  }
+  async function applyPromptLocale(loc) {
+    const r = await call("set_prompt_locale", loc);
+    if (!r || !r.ok) return toast((r && r.error) || "无法切换语言", { type: "warn" });
+    S.settings = r.settings || S.settings;
+    syncLocaleToggle(loc);
+    const spl = $("#setPromptLocale"); if (spl) spl.value = loc;
+    if (S.cur && S.cur.id) {
+      const locp = await call("prompt_localized", S.cur.id, loc);
+      if (locp && locp.ok && locp.prompt && S.cur.builtin) {
+        const p = locp.prompt;
+        title.value = p.name || "";
+        editor.value = p.body || "";
+        updateGutter(); updateEditorHL(); runAnalyze.flush(); updateMdLive();
+        const st = $("#saveState"); if (st) { st.className = "save-state"; st.textContent = loc === "en" ? "内置 · EN" : "内置 · 中文"; }
+      }
+    }
+    toast(loc === "en" ? "已切换为英文显示" : "已切换为中文显示");
+  }
+  async function checkPromptDbUpdate() {
+    toast("正在检查提示词库…", { type: "info", ms: 2000 });
+    const r = await call("check_prompt_db_update");
+    if (!r || !r.ok) return toast((r && r.error) || "检查失败", { type: "error" });
+    toast(r.message || (r.update_available ? "发现更新" : "已是最新"), { type: "info", ms: 4000 });
+  }
+  async function updatePromptDb() {
+    if (!(await confirmDialog({ title: "从 GitHub 更新提示词库？", message: "将下载 prompts.chat 的 prompts.csv（及中文译本），并刷新内置库。需要网络。", ok: "更新" }))) return;
+    toast("正在下载并构建提示词库…", { type: "info", ms: 5000 });
+    const r = await call("update_prompt_db", true);
+    if (!r || !r.ok) return toast((r && r.error) || "更新失败", { type: "error" });
+    if (r.tree) S.tree = r.tree;
+    if (r.prompts) S.list = r.prompts;
+    renderPromptDbStatus(r.prompt_db || {});
+    renderList();
+    toast(r.message || "提示词库已更新", { type: "info", ms: 5000 });
+  }
+  async function checkAppUpdate() {
+    const r = await call("check_app_update");
+    if (!r || !r.ok) return toast((r && r.error) || "检查失败", { type: "error" });
+    if (r.update_available) {
+      const go = await confirmDialog({ title: "发现新版本 " + (r.latest || ""), message: `当前 ${r.current}，最新 ${r.latest}。打开 Releases 页面？`, ok: "打开" });
+      if (go && r.release_url) {
+        try { await call("open_external", r.release_url); } catch (e) { try { window.open(r.release_url, "_blank"); } catch (e2) {} }
+      }
+    } else toast(r.message || "已是最新版本");
+  }
+  async function aiCreatePromptFlow() {
+    const goal = prompt("描述你想要的提示词（AI 将生成完整模板，可含 {{变量}}）", "");
+    if (!goal || !goal.trim()) return;
+    toast("AI 生成中…", { type: "info", ms: 3000 });
+    const r = await call("ai_create_prompt", goal.trim(), "", "", "", "", S.activeRole || "", S.activeCat || "", "");
+    if (!r || !r.ok) return toast((r && r.error) || "生成失败", { type: "error" });
+    if (S.activeRole) S.expanded[S.activeRole] = true;
+    if (S.activeCat) S.expanded[S.activeCat] = true;
+    await refreshList();
+    if (r.prompt && r.prompt.id) await openPrompt(r.prompt.id);
+    toast("已用 AI 新建提示词");
+  }
+  function bindPromptDbUI() {
+    const a1 = $("#aboutCheckPromptDb"); if (a1) a1.onclick = () => checkPromptDbUpdate();
+    const a2 = $("#aboutUpdatePromptDb"); if (a2) a2.onclick = () => updatePromptDb();
+    const a3 = $("#aboutCheckApp"); if (a3) a3.onclick = () => checkAppUpdate();
+    const a4 = $("#aiCreatePromptBtn"); if (a4) a4.onclick = () => aiCreatePromptFlow();
+    const spl = $("#setPromptLocale");
+    if (spl) spl.onchange = () => applyPromptLocale(spl.value);
+  }
+  document.addEventListener("click", (e) => {
+    const locBtn = e.target.closest("#localeToggle [data-loc]");
+    if (locBtn) { e.preventDefault(); applyPromptLocale(locBtn.dataset.loc); }
+  });
+
   // ---------------------------------------------------------------- boot
   async function boot() {
     window.PBIcons.fill();
@@ -3289,6 +3430,14 @@
     $("#ver").textContent = `v${b.version}`;
     $("#aboutVer").textContent = `版本 ${b.version}`;
     document.title = "提示词 Builder";
+    const copy = (b.copyright && b.copyright.notice) || "Copyright © gaosichun540（ken，x.com）";
+    const ac = $("#aboutCopyright"); if (ac) ac.textContent = copy;
+    renderPromptDbStatus(b.prompt_db || {});
+    syncLocaleToggle((b.settings && b.settings.prompt_locale) || "zh");
+    {
+      const spl = $("#setPromptLocale");
+      if (spl) spl.value = (b.settings && b.settings.prompt_locale) || "zh";
+    }
     $("#aboutNote").innerHTML = `数据目录：${esc(b.data_dir)}<br>自动备份：${esc(b.data_dir)}\\backups（最近 10 份）` + (b.log_path ? `<br>日志：${esc(b.log_path)}` : "");
     quickPill(b.quick);
     setTab("form");
@@ -3301,6 +3450,7 @@
     const m = b.migration;
     if (m && m.migrated) toast(`已从旧版本迁移 ${m.imported} 个提示词（原数据已备份到 legacy-2.x）`, { type: "info", ms: 5000 });
     else if (b.recovered) toast(b.recovered === "default" ? "提示词库文件损坏且没有可用备份，已保留损坏文件副本" : "提示词库文件损坏，已从自动备份恢复（损坏文件已另存）", { type: "warn", ms: 8000 });
+    bindPromptDbUI();
     if (b.onboarding) setTimeout(openOnboarding, 250);
     setInterval(refreshQuick, 15000);
   }

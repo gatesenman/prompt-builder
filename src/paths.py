@@ -47,11 +47,28 @@ def examples_path() -> Path:
 
 
 def builtins_path() -> Path:
-    """Bundled developer role library (roles / categories / prompts)."""
+    """Bundled prompt library (roles / categories / prompts). Prefer .gz when present."""
     return _first_existing(
         resource_dir() / "data" / "builtins.json",
         app_root() / "data" / "builtins.json",
     )
+
+
+def builtins_gz_path() -> Path:
+    """Gzipped prompts.chat builtins (preferred ship format as of 2.13)."""
+    return _first_existing(
+        resource_dir() / "data" / "builtins.json.gz",
+        app_root() / "data" / "builtins.json.gz",
+    )
+
+
+def prompt_db_path() -> Path:
+    """User-writable online prompt DB (full catalog synced from GitHub)."""
+    return data_dir() / "prompt_db.json"
+
+
+def prompt_db_meta_path() -> Path:
+    return data_dir() / "prompt_db_meta.json"
 
 
 def prompts_path() -> Path:
