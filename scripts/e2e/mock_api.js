@@ -91,7 +91,7 @@
   const api = {
     get_bootstrap() {
       return {
-        onboarding: false, version: "2.13.0", settings, prompts: listAll(), tree: tree(),
+        onboarding: false, version: "2.13.1", settings, prompts: listAll(), tree: tree(),
         tags: ["办公","写作"], starters: [], stats: { prompts: 2 },
         quick: { installed: false }, migration: null, recovered: false,
         data_dir: "/tmp/pb-e2e", log_path: "/tmp/pb-e2e.log"
