@@ -1,3 +1,4 @@
+from github_release_update import check_for_update, COPYRIGHT
 """System tray icon: open the main window, pause the "//" trigger, quit; notifications."""
 from __future__ import annotations
 import threading
@@ -31,7 +32,13 @@ class TrayApp:
                     items.append(pystray.MenuItem(
                         "暂停 // 唤醒", lambda: self.on_toggle(not self.is_enabled()),
                         checked=lambda _item: not self.is_enabled()))
-                items += [pystray.Menu.SEPARATOR, pystray.MenuItem("退出", lambda: self._quit())]
+                items += [
+                    pystray.Menu.SEPARATOR,
+                    pystray.MenuItem("检查更新…", lambda: self._check_update()),
+                    pystray.MenuItem("关于", lambda: self._about()),
+                    pystray.Menu.SEPARATOR,
+                    pystray.MenuItem("退出", lambda: self._quit()),
+                ]
                 tip = TOOLTIP + ("（管理员）" if self.admin else "")
                 self._icon = pystray.Icon("PromptBuilder", image, tip, pystray.Menu(*items))
                 self._icon.run()
