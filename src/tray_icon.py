@@ -70,3 +70,29 @@ class TrayApp:
                 self._icon.stop()
         except Exception:
             pass
+
+    def _check_update(self) -> None:
+        try:
+            import webbrowser
+            from pathlib import Path
+            ver = "0.0.0"
+            try:
+                from paths import app_version
+                ver = str(app_version())
+            except Exception:
+                try:
+                    ver = (Path(__file__).resolve().parents[1] / "VERSION.txt").read_text(encoding="utf-8").strip() or ver
+                except Exception:
+                    pass
+            info = check_for_update("prompt-builder", str(ver))
+            self.notify(info.message, title="提示词 Builder 更新")
+            if info.available and info.download_url:
+                webbrowser.open(info.download_url)
+            elif info.release_url:
+                webbrowser.open(info.release_url)
+        except Exception as e:
+            self.notify("检查更新失败：" + str(e), title="提示词 Builder")
+
+    def _about(self) -> None:
+        self.notify(COPYRIGHT + "\nhttps://github.com/gatesenman/prompt-builder", title="关于 提示词 Builder")
+
