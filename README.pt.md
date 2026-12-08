@@ -4,34 +4,33 @@
 
 Bancada para criar e gerir prompts. Catálogo **Fornecedor › Grupo › Prompt** e **mercado de plugins** integrado. Ficheiros lidos apenas do armazenamento interno (nunca escritos em skills globais do IDE).
 
-Versão **2.14.0** em `VERSION.txt`.
+Versão **2.15.0** em `VERSION.txt`.
 
 ## Novidades 2.14
 
 - Catálogo **Fornecedor › Grupo › Prompt** (~**3469** prompts, **9** fornecedores: prompts.chat + packs de skills de engenharia).
 - Ciclo de vida do **mercado de plugins**: instalar / atualizar / desinstalar / eliminar / ativar / desativar.
 - Plugins **apenas** no armazenamento interno do PromptBuilder (`%LOCALAPPDATA%\PromptBuilder\plugins` ou `~/.prompt_builder/plugins`). Nunca em `~/.claude/skills`, `.agents/skills` ou pastas agent do projeto.
-- Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## Capturas de ecrã
 
-![Janela principal: Fornecedor › Grupo › Prompt (v2.14.0)](docs/screenshots/01-main.png)
+![Janela principal: Fornecedor › Grupo › Prompt (v2.15.0)](docs/screenshots/01-main.png)
 
-*Janela principal — árvore **Fornecedor › Grupo › Prompt**; barra de título **v2.14.0**.*
+*Janela principal — árvore **Fornecedor › Grupo › Prompt**; barra de título **v2.15.0**.*
 
 ![Mercado de plugins (só armazenamento interno)](docs/screenshots/02-plugins.png)
 
 *Mercado de plugins — instalar / atualizar / desinstalar. Só armazenamento interno.*
 
-![Definições → Acerca de: 2.14.0](docs/screenshots/03-settings.png)
+![Definições → Acerca de: 2.15.0](docs/screenshots/03-settings.png)
 
-*Definições → Acerca de — versão **2.14.0**, copyright e estado da BD de prompts.*
+*Definições → Acerca de — versão **2.15.0**, estado da BD de prompts.*
 
 ## Instalação
 
 ### Instalador Windows (recomendado)
 
-Descarregue **`PromptBuilder-Setup-2.14.0.exe`** a partir do [Release v2.14.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0).
+Descarregue **`PromptBuilder-Setup-2.15.0.exe`** a partir do [Release v2.15.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.15.0).
 
 ### Executar a partir do código-fonte
 
@@ -62,15 +61,10 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.14.0**).
+- **Current**: `VERSION.txt` / About (**2.15.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 
 ```bash
 curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
-
-## Copyright
-
-Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
-

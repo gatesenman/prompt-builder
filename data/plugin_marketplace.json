@@ -1,7 +1,7 @@
 {
   "format": "promptbuilder-plugin-marketplace",
-  "version": 1,
-  "note": "Plugins install only into PromptBuilder's internal store. Never into ~/.claude, .agents, or project trees.",
+  "version": 2,
+  "note": "Plugins install only into PromptBuilder's internal store. Never into ~/.claude, .agents, or project trees. Marketplace lists 100+ public skill/prompt packs; most are install-on-demand (builtin:false).",
   "plugins": [
     {
       "id": "prompts-chat",
@@ -26,7 +26,9 @@
       "repo_name": "skills",
       "license": "MIT",
       "kind": "skills",
-      "skills_roots": ["skills"],
+      "skills_roots": [
+        "skills"
+      ],
       "builtin": true,
       "description": "Skills for Real Engineers from Matt Pocock.",
       "description_zh": "Matt Pocock 的实战工程 Skills。"
@@ -40,7 +42,9 @@
       "repo_name": "superpowers",
       "license": "MIT",
       "kind": "skills",
-      "skills_roots": ["skills"],
+      "skills_roots": [
+        "skills"
+      ],
       "builtin": true,
       "description": "Agentic skills framework and software development methodology.",
       "description_zh": "智能体 Skills 框架与软件开发方法论。"
@@ -54,7 +58,9 @@
       "repo_name": "ponytail",
       "license": "MIT",
       "kind": "skills",
-      "skills_roots": ["skills"],
+      "skills_roots": [
+        "skills"
+      ],
       "builtin": true,
       "description": "Makes your AI agent think like the laziest senior dev.",
       "description_zh": "让 AI 代理像最懒的高级工程师一样思考。"
@@ -68,7 +74,9 @@
       "repo_name": "agent-skills",
       "license": "MIT",
       "kind": "skills",
-      "skills_roots": ["skills"],
+      "skills_roots": [
+        "skills"
+      ],
       "builtin": true,
       "description": "Production-grade engineering skills for AI coding agents.",
       "description_zh": "面向 AI 编程代理的生产级工程 Skills。"
@@ -82,7 +90,9 @@
       "repo_name": "gstack",
       "license": "MIT",
       "kind": "skills",
-      "skills_roots": ["."],
+      "skills_roots": [
+        "."
+      ],
       "layout": "gstack-toplevel",
       "builtin": true,
       "description": "Ship agent-written code you can trust: review, QA, guards, evidence-carrying PRs.",
@@ -97,7 +107,9 @@
       "repo_name": "OpenSpec",
       "license": "MIT",
       "kind": "skills",
-      "skills_roots": ["skills"],
+      "skills_roots": [
+        "skills"
+      ],
       "builtin": true,
       "description": "Spec-driven development (SDD) for AI coding assistants.",
       "description_zh": "面向 AI 编程助手的规格驱动开发（SDD）。"
@@ -111,7 +123,9 @@
       "repo_name": "BMAD-METHOD",
       "license": "SEE LICENSE",
       "kind": "skills",
-      "skills_roots": ["skills"],
+      "skills_roots": [
+        "skills"
+      ],
       "builtin": true,
       "description": "Breakthrough Method for Agile AI-Driven Development.",
       "description_zh": "敏捷 AI 驱动开发的突破性方法（BMAD）。"
@@ -125,10 +139,2178 @@
       "repo_name": "100x-engineer-skill",
       "license": "MIT",
       "kind": "skills",
-      "skills_roots": ["skills"],
+      "skills_roots": [
+        "skills"
+      ],
       "builtin": true,
       "description": "Turn prompts into formally verified, production-ready code.",
       "description_zh": "把提示词变成可形式化验证、可上线的代码。"
+    },
+    {
+      "id": "anthropics-skills",
+      "name": "anthropics/skills",
+      "name_zh": "Anthropic 官方 Skills",
+      "repo": "https://github.com/anthropics/skills",
+      "owner": "anthropics",
+      "repo_name": "skills",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": true,
+      "description": "Public repository for Agent Skills",
+      "description_zh": "Anthropic 官方 Agent Skills（文档、设计、开发工作流等）。"
+    },
+    {
+      "id": "vercel-labs-agent-skills",
+      "name": "vercel-labs/agent-skills",
+      "name_zh": "Vercel Agent Skills",
+      "repo": "https://github.com/vercel-labs/agent-skills",
+      "owner": "vercel-labs",
+      "repo_name": "agent-skills",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": true,
+      "description": "Vercel's official collection of agent skills",
+      "description_zh": "Vercel 官方 Agent Skills（React/Next 最佳实践、部署等）。"
+    },
+    {
+      "id": "composio-awesome-claude-skills",
+      "name": "ComposioHQ/awesome-claude-skills",
+      "name_zh": "Awesome Claude Skills",
+      "repo": "https://github.com/ComposioHQ/awesome-claude-skills",
+      "owner": "ComposioHQ",
+      "repo_name": "awesome-claude-skills",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A curated list of awesome Claude Skills, resources, and tools for customizing Claude AI workflows",
+      "description_zh": "大规模可安装 Claude / Agent Skills 合集（市场按需安装）。"
+    },
+    {
+      "id": "sickn33-agentic-awesome-skills",
+      "name": "sickn33/agentic-awesome-skills",
+      "name_zh": "Agentic Awesome Skills",
+      "repo": "https://github.com/sickn33/agentic-awesome-skills",
+      "owner": "sickn33",
+      "repo_name": "agentic-awesome-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "3,000+ reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI. AAS Core adds local catalog discovery, agent-owned selection and plan preview. CLI, MCP and plugins.",
+      "description_zh": "3000+ 可复用 AI Agent Skills（CLI/MCP；市场按需安装）。"
+    },
+    {
+      "id": "alirezarezvani-claude-skills",
+      "name": "alirezarezvani/claude-skills",
+      "name_zh": "Alireza Claude Skills",
+      "repo": "https://github.com/alirezarezvani/claude-skills",
+      "owner": "alirezarezvani",
+      "repo_name": "claude-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "410 Claude Code skills & agent skills & plugins (120+ Agents, custom commands, 410+ skills, customizable references, scripts)for Claude Code, Codex, Gemini CLI, Cursor, and 8 more coding agents — engineering, marketing, product, compliance, C-level advisory, research, business op",
+      "description_zh": "400+ Claude Code / 多代理 Skills 与插件。"
+    },
+    {
+      "id": "seb1n-awesome-ai-agent-skills",
+      "name": "seb1n/awesome-ai-agent-skills",
+      "name_zh": "Awesome AI Agent Skills",
+      "repo": "https://github.com/seb1n/awesome-ai-agent-skills",
+      "owner": "seb1n",
+      "repo_name": "awesome-ai-agent-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": true,
+      "description": "103 ready-to-use AI agent skills for Claude Code, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot, Windsurf, and other Agent Skills-compatible tools. Complete SKILL.md workflows—not a link directory.",
+      "description_zh": "103 个完整 SKILL.md 工作流（非纯链接目录）。"
+    },
+    {
+      "id": "github-awesome-copilot",
+      "name": "github/awesome-copilot",
+      "name_zh": "Awesome GitHub Copilot",
+      "repo": "https://github.com/github/awesome-copilot",
+      "owner": "github",
+      "repo_name": "awesome-copilot",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "agents"
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Community-contributed instructions, agents, skills, and configurations to help you make the most of GitHub Copilot.",
+      "description_zh": "社区贡献的 Copilot agents / skills / 指令。"
+    },
+    {
+      "id": "ui-ux-pro-max-skill",
+      "name": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "name_zh": "UI/UX Pro Max Skill",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "owner": "nextlevelbuilder",
+      "repo_name": "ui-ux-pro-max-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.",
+      "description_zh": "跨平台专业 UI/UX 设计智能 Skill。"
+    },
+    {
+      "id": "remotion-skills",
+      "name": "remotion-dev/skills",
+      "name_zh": "Remotion Skills",
+      "repo": "https://github.com/remotion-dev/skills",
+      "owner": "remotion-dev",
+      "repo_name": "skills",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Agent Skills",
+      "description_zh": "Remotion 官方视频/动效相关 Agent Skills。"
+    },
+    {
+      "id": "microsoft-skills",
+      "name": "microsoft/skills",
+      "name_zh": "Microsoft Skills",
+      "repo": "https://github.com/microsoft/skills",
+      "owner": "microsoft",
+      "repo_name": "skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Skills, MCP servers, Custom Agents, Agents.md for SDKs to ground Coding Agents",
+      "description_zh": "微软面向编码代理的 Skills / MCP / Agents。"
+    },
+    {
+      "id": "wshobson-agents",
+      "name": "wshobson/agents",
+      "name_zh": "wshobson/agents",
+      "repo": "https://github.com/wshobson/agents",
+      "owner": "wshobson",
+      "repo_name": "agents",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Plugins, agents, skills, and commands for Claude Code, Codex CLI, Cursor, OpenCode, Antigravity CLI, GitHub Copilot, and Pi, written once in Markdown and adapted to each tool by generators with validation and evals.",
+      "description_zh": "一次编写、多工具适配的 agents / skills / commands。"
+    },
+    {
+      "id": "trailofbits-skills",
+      "name": "trailofbits/skills",
+      "name_zh": "Trail of Bits Skills",
+      "repo": "https://github.com/trailofbits/skills",
+      "owner": "trailofbits",
+      "repo_name": "skills",
+      "license": "CC-BY-SA-4.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Trail of Bits skills for security research, vulnerability detection, and audit workflows",
+      "description_zh": "安全研究、漏洞检测与审计工作流 Skills。"
+    },
+    {
+      "id": "leonxlnx-taste-skill",
+      "name": "Leonxlnx/taste-skill",
+      "name_zh": "Taste Skill",
+      "repo": "https://github.com/Leonxlnx/taste-skill",
+      "owner": "Leonxlnx",
+      "repo_name": "taste-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
+      "description_zh": "给编码代理「品味」：艺术指导与浏览器检查。"
+    },
+    {
+      "id": "pbakaus-impeccable",
+      "name": "pbakaus/impeccable",
+      "name_zh": "Impeccable",
+      "repo": "https://github.com/pbakaus/impeccable",
+      "owner": "pbakaus",
+      "repo_name": "impeccable",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.",
+      "description_zh": "高质量前端/设计向 Agent Skills。"
+    },
+    {
+      "id": "vercel-labs-skills",
+      "name": "vercel-labs/skills",
+      "name_zh": "Vercel Labs Skills",
+      "repo": "https://github.com/vercel-labs/skills",
+      "owner": "vercel-labs",
+      "repo_name": "skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The open agent skills tool - npx skills",
+      "description_zh": "Vercel Labs 技能包。"
+    },
+    {
+      "id": "anthropics-claude-plugins-official",
+      "name": "anthropics/claude-plugins-official",
+      "name_zh": "Claude Plugins Official",
+      "repo": "https://github.com/anthropics/claude-plugins-official",
+      "owner": "anthropics",
+      "repo_name": "claude-plugins-official",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Official, Anthropic-managed directory of high quality Claude Code Plugins.",
+      "description_zh": "Anthropic 官方高质量 Claude Code 插件目录。"
+    },
+    {
+      "id": "affaan-m-ecc",
+      "name": "affaan-m/ECC",
+      "name_zh": "affaan-m/ECC",
+      "repo": "https://github.com/affaan-m/ECC",
+      "owner": "affaan-m",
+      "repo_name": "ECC",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.",
+      "description_zh": "affaan-m/ECC 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "stablyai-orca",
+      "name": "stablyai/orca",
+      "name_zh": "stablyai/orca",
+      "repo": "https://github.com/stablyai/orca",
+      "owner": "stablyai",
+      "repo_name": "orca",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remote runtime.",
+      "description_zh": "stablyai/orca 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "juliusbrussee-caveman",
+      "name": "JuliusBrussee/caveman",
+      "name_zh": "JuliusBrussee/caveman",
+      "repo": "https://github.com/JuliusBrussee/caveman",
+      "owner": "JuliusBrussee",
+      "repo_name": "caveman",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "why use many token when few token do trick. Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable.",
+      "description_zh": "JuliusBrussee/caveman 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "mvanhorn-last30days-skill",
+      "name": "mvanhorn/last30days-skill",
+      "name_zh": "mvanhorn/last30days-skill",
+      "repo": "https://github.com/mvanhorn/last30days-skill",
+      "owner": "mvanhorn",
+      "repo_name": "last30days-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The #1 agentic social search engine. AI agent skill that researches any topic across Reddit, X, YouTube, TikTok, HN, Polymarket & 15+ sources.",
+      "description_zh": "mvanhorn/last30days-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "career-ops-hq-career-ops",
+      "name": "career-ops-hq/career-ops",
+      "name_zh": "career-ops-hq/career-ops",
+      "repo": "https://github.com/career-ops-hq/career-ops",
+      "owner": "career-ops-hq",
+      "repo_name": "career-ops",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Open-source AI job search agent and job finder: scan job boards, score each job 1-5 against your CV before you apply, tailor an ATS-friendly resume and cover letter, get interview prep and an application tracker. It helps you fill in each application; you press Submit. Runs local",
+      "description_zh": "career-ops-hq/career-ops 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "cathrynlavery-diagram-design",
+      "name": "cathrynlavery/diagram-design",
+      "name_zh": "cathrynlavery/diagram-design",
+      "repo": "https://github.com/cathrynlavery/diagram-design",
+      "owner": "cathrynlavery",
+      "repo_name": "diagram-design",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Editorial diagram design for Claude Code, Codex, GitHub Copilot, Cursor, Factory Droid, Qoder, and Pi. 54 diagram types. Self-contained HTML + SVG. No shadows. No Mermaid slop.",
+      "description_zh": "cathrynlavery/diagram-design 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "heygen-com-hyperframes",
+      "name": "heygen-com/hyperframes",
+      "name_zh": "heygen-com/hyperframes",
+      "repo": "https://github.com/heygen-com/hyperframes",
+      "owner": "heygen-com",
+      "repo_name": "hyperframes",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code, Codex or the free Studio app. Write HTML, render MP4. By HeyGen.",
+      "description_zh": "heygen-com/hyperframes 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "tt-a1i-archify",
+      "name": "tt-a1i/archify",
+      "name_zh": "tt-a1i/archify",
+      "repo": "https://github.com/tt-a1i/archify",
+      "owner": "tt-a1i",
+      "repo_name": "archify",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Turn any idea, plan, or codebase into an interactive diagram or one-page answer: 10 diagram types, Architecture Diagnosis, Story video and PR walkthroughs. An Agent Skill for Claude Code, Codex, Cursor and more.",
+      "description_zh": "tt-a1i/archify 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "nexu-io-open-design",
+      "name": "nexu-io/open-design",
+      "name_zh": "nexu-io/open-design",
+      "repo": "https://github.com/nexu-io/open-design",
+      "owner": "nexu-io",
+      "repo_name": "open-design",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The 1st Collaborative AI Design Agent Workspace. Local-first and open source. Create motion, prototypes, websites, apps, dashboards, presentations, images, and videos with your team and AI agents. Share work, exchange feedback, and iterate together in one workspace.",
+      "description_zh": "nexu-io/open-design 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "paperclipai-paperclip",
+      "name": "paperclipai/paperclip",
+      "name_zh": "paperclipai/paperclip",
+      "repo": "https://github.com/paperclipai/paperclip",
+      "owner": "paperclipai",
+      "repo_name": "paperclip",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The open-source app everyone uses to manage agents at work",
+      "description_zh": "paperclipai/paperclip 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "thedotmack-claude-mem",
+      "name": "thedotmack/claude-mem",
+      "name_zh": "thedotmack/claude-mem",
+      "repo": "https://github.com/thedotmack/claude-mem",
+      "owner": "thedotmack",
+      "repo_name": "claude-mem",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Persistent Context Across Sessions for Every Agent –  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
+      "description_zh": "thedotmack/claude-mem 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "egonex-ai-understand-anything",
+      "name": "Egonex-AI/Understand-Anything",
+      "name_zh": "Egonex-AI/Understand-Anything",
+      "repo": "https://github.com/Egonex-AI/Understand-Anything",
+      "owner": "Egonex-AI",
+      "repo_name": "Understand-Anything",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Graphs that teach > graphs that impress. Turn any code into an interactive knowledge graph you can explore, search, and ask questions about. Works with Claude Code, Codex, Cursor, Copilot, Gemini CLI, and more.",
+      "description_zh": "Egonex-AI/Understand-Anything 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "blader-humanizer",
+      "name": "blader/humanizer",
+      "name_zh": "blader/humanizer",
+      "repo": "https://github.com/blader/humanizer",
+      "owner": "blader",
+      "repo_name": "humanizer",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Agent skill that removes signs of AI-generated writing from text",
+      "description_zh": "blader/humanizer 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "code-yeongyu-oh-my-openagent",
+      "name": "code-yeongyu/oh-my-openagent",
+      "name_zh": "code-yeongyu/oh-my-openagent",
+      "repo": "https://github.com/code-yeongyu/oh-my-openagent",
+      "owner": "code-yeongyu",
+      "repo_name": "oh-my-openagent",
+      "license": "see repo",
+      "kind": "prompts",
+      "default_group": "Community",
+      "builtin": false,
+      "description": "OmO: Just type \"mass ulw\" keyword with your prompt. Now you are the master of graph engineering.",
+      "description_zh": "code-yeongyu/oh-my-openagent 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "ayghri-i-have-adhd",
+      "name": "ayghri/i-have-adhd",
+      "name_zh": "ayghri/i-have-adhd",
+      "repo": "https://github.com/ayghri/i-have-adhd",
+      "owner": "ayghri",
+      "repo_name": "i-have-adhd",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A skill to stop your coding agent from burying the answer. ADHD-friendly output.",
+      "description_zh": "ayghri/i-have-adhd 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "coreyhaines31-marketingskills",
+      "name": "coreyhaines31/marketingskills",
+      "name_zh": "coreyhaines31/marketingskills",
+      "repo": "https://github.com/coreyhaines31/marketingskills",
+      "owner": "coreyhaines31",
+      "repo_name": "marketingskills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Marketing skills for Claude Code and AI agents. CRO, copywriting, SEO, analytics, and growth engineering.",
+      "description_zh": "coreyhaines31/marketingskills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "emilkowalski-skills",
+      "name": "emilkowalski/skills",
+      "name_zh": "emilkowalski/skills",
+      "repo": "https://github.com/emilkowalski/skills",
+      "owner": "emilkowalski",
+      "repo_name": "skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Skills for Designers and Engineers.",
+      "description_zh": "emilkowalski/skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "k-dense-ai-scientific-agent-skills",
+      "name": "K-Dense-AI/scientific-agent-skills",
+      "name_zh": "K-Dense-AI/scientific-agent-skills",
+      "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
+      "owner": "K-Dense-AI",
+      "repo_name": "scientific-agent-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Turn any AI agent into an AI Scientist. The #1 Agent Skills library for science, used by 250,000+ scientists worldwide. 177 ready-to-use validated skills plus 100+ scientific databases covering biology, chemistry, medicine, and drug discovery. Compatible with Cursor, Claude Code,",
+      "description_zh": "K-Dense-AI/scientific-agent-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "hesreallyhim-awesome-claude-code",
+      "name": "hesreallyhim/awesome-claude-code",
+      "name_zh": "hesreallyhim/awesome-claude-code",
+      "repo": "https://github.com/hesreallyhim/awesome-claude-code",
+      "owner": "hesreallyhim",
+      "repo_name": "awesome-claude-code",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A hand-picked collection of the finest of resources for the most awesome of agents, Claude Code, the undisputed champion of coding companions, from the unstoppable team at Anthropic PBC (no affiliation). A delectable showcase of top tier skills, ambidextrous agents, scintillating",
+      "description_zh": "hesreallyhim/awesome-claude-code 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "alibaba-open-code-review",
+      "name": "alibaba/open-code-review",
+      "name_zh": "alibaba/open-code-review",
+      "repo": "https://github.com/alibaba/open-code-review",
+      "owner": "alibaba",
+      "repo_name": "open-code-review",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+      "description_zh": "alibaba/open-code-review 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "obsidianmd-obsidian-skills",
+      "name": "obsidianmd/obsidian-skills",
+      "name_zh": "obsidianmd/obsidian-skills",
+      "repo": "https://github.com/obsidianmd/obsidian-skills",
+      "owner": "obsidianmd",
+      "repo_name": "obsidian-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Teach your agent to use Obsidian and open formats including Markdown, Bases, JSON Canvas.",
+      "description_zh": "obsidianmd/obsidian-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "cherryhq-cherry-studio",
+      "name": "CherryHQ/cherry-studio",
+      "name_zh": "CherryHQ/cherry-studio",
+      "repo": "https://github.com/CherryHQ/cherry-studio",
+      "owner": "CherryHQ",
+      "repo_name": "cherry-studio",
+      "license": "AGPL-3.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Your AI workspace for models, agents, and productivity.",
+      "description_zh": "CherryHQ/cherry-studio 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "voltagent-awesome-openclaw-skills",
+      "name": "VoltAgent/awesome-openclaw-skills",
+      "name_zh": "VoltAgent/awesome-openclaw-skills",
+      "repo": "https://github.com/VoltAgent/awesome-openclaw-skills",
+      "owner": "VoltAgent",
+      "repo_name": "awesome-openclaw-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The awesome collection of OpenClaw skills. 5,400+ skills filtered and categorized from the official OpenClaw Skills Registry.🦞",
+      "description_zh": "VoltAgent/awesome-openclaw-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "reactive-resume-reactive-resume",
+      "name": "reactive-resume/reactive-resume",
+      "name_zh": "reactive-resume/reactive-resume",
+      "repo": "https://github.com/reactive-resume/reactive-resume",
+      "owner": "reactive-resume",
+      "repo_name": "reactive-resume",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A one-of-a-kind resume builder that keeps your privacy in mind. Completely secure, customizable, portable, open-source and free forever. Try it out today!",
+      "description_zh": "reactive-resume/reactive-resume 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "alchaincyf-nuwa-skill",
+      "name": "alchaincyf/nuwa-skill",
+      "name_zh": "alchaincyf/nuwa-skill",
+      "repo": "https://github.com/alchaincyf/nuwa-skill",
+      "owner": "alchaincyf",
+      "repo_name": "nuwa-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "你想蒸馏的下一个员工，何必是同事。蒸馏任何人的思维方式——心智模型、决策启发式、表达DNA。Distill how anyone thinks.",
+      "description_zh": "alchaincyf/nuwa-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "virgiliojr94-book-to-skill",
+      "name": "virgiliojr94/book-to-skill",
+      "name_zh": "virgiliojr94/book-to-skill",
+      "repo": "https://github.com/virgiliojr94/book-to-skill",
+      "owner": "virgiliojr94",
+      "repo_name": "book-to-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Turn books and documents into structured, on-demand Agent Skills — ready to study, reference, and apply knowledge across AI agents.",
+      "description_zh": "virgiliojr94/book-to-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "voltagent-awesome-agent-skills",
+      "name": "VoltAgent/awesome-agent-skills",
+      "name_zh": "VoltAgent/awesome-agent-skills",
+      "repo": "https://github.com/VoltAgent/awesome-agent-skills",
+      "owner": "VoltAgent",
+      "repo_name": "awesome-agent-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A curated collection of 1000+ agent skills from official dev teams and the community, compatible with Claude Code, Codex, Gemini CLI, Cursor, and more.",
+      "description_zh": "VoltAgent/awesome-agent-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "elementalsouls-claude-bughunter",
+      "name": "elementalsouls/Claude-BugHunter",
+      "name_zh": "elementalsouls/Claude-BugHunter",
+      "repo": "https://github.com/elementalsouls/Claude-BugHunter",
+      "owner": "elementalsouls",
+      "repo_name": "Claude-BugHunter",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A Claude Code skill bundle for bug hunting and external red-team work - 85 skills, 16 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
+      "description_zh": "elementalsouls/Claude-BugHunter 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "davila7-claude-code-templates",
+      "name": "davila7/claude-code-templates",
+      "name_zh": "davila7/claude-code-templates",
+      "repo": "https://github.com/davila7/claude-code-templates",
+      "owner": "davila7",
+      "repo_name": "claude-code-templates",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Open-source registry and CLI for Claude Code components: agents, commands, skills, hooks, MCPs, settings and mods",
+      "description_zh": "davila7/claude-code-templates 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "topoteretes-cognee",
+      "name": "topoteretes/cognee",
+      "name_zh": "topoteretes/cognee",
+      "repo": "https://github.com/topoteretes/cognee",
+      "owner": "topoteretes",
+      "repo_name": "cognee",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Cognee is the open-source AI memory platform for agents. Give your AI agents persistent long-term memory with small models for free",
+      "description_zh": "topoteretes/cognee 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "googleworkspace-cli",
+      "name": "googleworkspace/cli",
+      "name_zh": "googleworkspace/cli",
+      "repo": "https://github.com/googleworkspace/cli",
+      "owner": "googleworkspace",
+      "repo_name": "cli",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Community CLI for Google Workspace APIs.",
+      "description_zh": "googleworkspace/cli 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "alchaincyf-huashu-design",
+      "name": "alchaincyf/huashu-design",
+      "name_zh": "alchaincyf/huashu-design",
+      "repo": "https://github.com/alchaincyf/huashu-design",
+      "owner": "alchaincyf",
+      "repo_name": "huashu-design",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Huashu Design 3.4 · 在 agent 里打一句话，拿回能交付的设计：网页 / App 原型 / App Store 宣传图 / 小红书图文 / 可编辑 PPTX / 动画 / 信息图 · 六个候选挑三个方向 · 92 种带样张的风格库 · 该是图的地方放真图 · HTML-native design skill for Claude Code, Codex, Cursor & any agent",
+      "description_zh": "alchaincyf/huashu-design 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "nanocoai-nanoclaw",
+      "name": "nanocoai/nanoclaw",
+      "name_zh": "nanocoai/nanoclaw",
+      "repo": "https://github.com/nanocoai/nanoclaw",
+      "owner": "nanocoai",
+      "repo_name": "nanoclaw",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Your own always-on AI assistant: self-hosted, open source, lightweight. Each agent runs in its own container on your machine, on the harness you choose (Claude Code, Codex, Cursor, OpenCode). Talk to it from Slack, WhatsApp, Telegram, Discord and more.",
+      "description_zh": "nanocoai/nanoclaw 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "nvidia-skillspector",
+      "name": "NVIDIA/SkillSpector",
+      "name_zh": "NVIDIA/SkillSpector",
+      "repo": "https://github.com/NVIDIA/SkillSpector",
+      "owner": "NVIDIA",
+      "repo_name": "SkillSpector",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Security scanner for AI agent skills. Detect vulnerabilities, malicious patterns, security risks, prompt injection, data exfiltration, and supply-chain risks in Claude Code, Codex, and MCP skills before you install them.",
+      "description_zh": "NVIDIA/SkillSpector 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "yikart-aitoearn",
+      "name": "yikart/AiToEarn",
+      "name_zh": "yikart/AiToEarn",
+      "repo": "https://github.com/yikart/AiToEarn",
+      "owner": "yikart",
+      "repo_name": "AiToEarn",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Let's use AI to Earn!",
+      "description_zh": "yikart/AiToEarn 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "phuryn-pm-skills",
+      "name": "phuryn/pm-skills",
+      "name_zh": "phuryn/pm-skills",
+      "repo": "https://github.com/phuryn/pm-skills",
+      "owner": "phuryn",
+      "repo_name": "pm-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "PM Skills Marketplace: 100+ agentic skills, commands, and plugins — from discovery to strategy, execution, launch, and growth.",
+      "description_zh": "phuryn/pm-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "othmanadi-planning-with-files",
+      "name": "OthmanAdi/planning-with-files",
+      "name_zh": "OthmanAdi/planning-with-files",
+      "repo": "https://github.com/OthmanAdi/planning-with-files",
+      "owner": "OthmanAdi",
+      "repo_name": "planning-with-files",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Persistent file-based planning for AI coding agents and long-running tasks. Crash-proof markdown plans, session recovery after /clear and compaction, per-turn re-injection against context rot, deterministic completion gate. Manus-style. Install from npm, the Claude Code plugin ma",
+      "description_zh": "OthmanAdi/planning-with-files 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "jimliu-baoyu-skills",
+      "name": "JimLiu/baoyu-skills",
+      "name_zh": "JimLiu/baoyu-skills",
+      "repo": "https://github.com/JimLiu/baoyu-skills",
+      "owner": "JimLiu",
+      "repo_name": "baoyu-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Agent skills / prompts pack from JimLiu/baoyu-skills.",
+      "description_zh": "JimLiu/baoyu-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "agentskills-agentskills",
+      "name": "agentskills/agentskills",
+      "name_zh": "agentskills/agentskills",
+      "repo": "https://github.com/agentskills/agentskills",
+      "owner": "agentskills",
+      "repo_name": "agentskills",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Specification and documentation for Agent Skills",
+      "description_zh": "agentskills/agentskills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "titanwings-distilly",
+      "name": "titanwings/distilly",
+      "name_zh": "titanwings/distilly",
+      "repo": "https://github.com/titanwings/distilly",
+      "owner": "titanwings",
+      "repo_name": "distilly",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Distilly — Distill how they think into reusable Skills for any Agent or Bot. Formerly Colleague Skill（原同事 Skill）.",
+      "description_zh": "titanwings/distilly 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "lemomo-ai-lemo-opuscar",
+      "name": "lemomo-ai/lemo-opuscar",
+      "name_zh": "lemomo-ai/lemo-opuscar",
+      "repo": "https://github.com/lemomo-ai/lemo-opuscar",
+      "owner": "lemomo-ai",
+      "repo_name": "lemo-opuscar",
+      "license": "see repo",
+      "kind": "prompts",
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A toolbox of film styles made in code for Claude Code: 99 ready to use, and your own. Each style is a style prompt plus a demo film made entirely in code by Claude Opus 5.5, with no video model. By Lemomo. · 一套用代码做片的风格工具箱：99 种现成风格，也能做出你自己的",
+      "description_zh": "lemomo-ai/lemo-opuscar 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "citrolabs-ego-lite",
+      "name": "citrolabs/ego-lite",
+      "name_zh": "citrolabs/ego-lite",
+      "repo": "https://github.com/citrolabs/ego-lite",
+      "owner": "citrolabs",
+      "repo_name": "ego-lite",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The fastest browser for AI agents to run browser automation, built for sharing your logged-in browser state with your AI agents, like Codex or Claude Code, without disturbing you. Zero cost, zero config.",
+      "description_zh": "citrolabs/ego-lite 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "google-elephant-goldfish-model",
+      "name": "google/elephant-goldfish-model",
+      "name_zh": "google/elephant-goldfish-model",
+      "repo": "https://github.com/google/elephant-goldfish-model",
+      "owner": "google",
+      "repo_name": "elephant-goldfish-model",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Open-source plugin for designing and reviewing software with agents",
+      "description_zh": "google/elephant-goldfish-model 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "pascalorg-editor",
+      "name": "pascalorg/editor",
+      "name_zh": "pascalorg/editor",
+      "repo": "https://github.com/pascalorg/editor",
+      "owner": "pascalorg",
+      "repo_name": "editor",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Open-source 3D architecture software for AECO, scan-to-BIM. Agent-friendly, browser-first, MCP, CLI.",
+      "description_zh": "pascalorg/editor 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "vincentwei1021-video-shotcraft",
+      "name": "Vincentwei1021/video-shotcraft",
+      "name_zh": "Vincentwei1021/video-shotcraft",
+      "repo": "https://github.com/Vincentwei1021/video-shotcraft",
+      "owner": "Vincentwei1021",
+      "repo_name": "video-shotcraft",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "AI video skill for Claude Code & Codex — cinematic, editable product promos with Remotion: 124 shot recipe cards, 150 motion previews, beat sync, sound design, Motion Workbench & JianYing (CapCut CN) export.",
+      "description_zh": "Vincentwei1021/video-shotcraft 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "latent-spaces-brag",
+      "name": "latent-spaces/brag",
+      "name_zh": "latent-spaces/brag",
+      "repo": "https://github.com/latent-spaces/brag",
+      "owner": "latent-spaces",
+      "repo_name": "brag",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "You built it. Now brag. Turn the project you just created into a short, shareable launch video with one command.",
+      "description_zh": "latent-spaces/brag 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "kkkkhazix-khazix-skills",
+      "name": "KKKKhazix/khazix-skills",
+      "name_zh": "KKKKhazix/khazix-skills",
+      "repo": "https://github.com/KKKKhazix/khazix-skills",
+      "owner": "KKKKhazix",
+      "repo_name": "khazix-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "数字生命卡兹克开源的 AI Skills 合集 | Agent Skills: leader（帮你定义目标）, neat-freak 洁癖, hv-analysis, khazix-writer & more — Claude Code, Codex & 40+ agents",
+      "description_zh": "KKKKhazix/khazix-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "eclipse-theia-theia",
+      "name": "eclipse-theia/theia",
+      "name_zh": "eclipse-theia/theia",
+      "repo": "https://github.com/eclipse-theia/theia",
+      "owner": "eclipse-theia",
+      "repo_name": "theia",
+      "license": "EPL-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Eclipse Theia is an open-source platform for building custom IDEs and tools for browser and desktop. It includes Theia AI, the vendor-neutral AI harness platform, and powers the AI-native Theia IDE.",
+      "description_zh": "eclipse-theia/theia 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "teng-lin-notebooklm-py",
+      "name": "teng-lin/notebooklm-py",
+      "name_zh": "teng-lin/notebooklm-py",
+      "repo": "https://github.com/teng-lin/notebooklm-py",
+      "owner": "teng-lin",
+      "repo_name": "notebooklm-py",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Unofficial Python API and agentic skill for Google Gemini Notebook. Full programmatic access to Gemini Notebook's features—including capabilities the web UI doesn't expose—via Python, CLI, and AI agents like Claude Code, Codex, and OpenClaw.",
+      "description_zh": "teng-lin/notebooklm-py 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "microsoft-skillopt",
+      "name": "microsoft/SkillOpt",
+      "name_zh": "microsoft/SkillOpt",
+      "repo": "https://github.com/microsoft/SkillOpt",
+      "owner": "microsoft",
+      "repo_name": "SkillOpt",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "SkillOpt is a text-space optimizer that trains reusable natural-language skills for frozen LLM agents through trajectory-driven edits, validation-gated updates, and deployable best_skill.md artifacts.",
+      "description_zh": "microsoft/SkillOpt 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "nexu-io-openmotion",
+      "name": "nexu-io/openmotion",
+      "name_zh": "nexu-io/openmotion",
+      "repo": "https://github.com/nexu-io/openmotion",
+      "owner": "nexu-io",
+      "repo_name": "openmotion",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The open-source Claude Motion & CapCut alternative. Turn a reference video into editable motion graphics with your brand kit. Export MP4s for YouTube, YouTube Shorts, Instagram Reels, and TikTok. A full-stack agentic video studio with 300+ Motion.md guides and support for 22 agen",
+      "description_zh": "nexu-io/openmotion 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "dreammis-social-auto-upload",
+      "name": "dreammis/social-auto-upload",
+      "name_zh": "dreammis/social-auto-upload",
+      "repo": "https://github.com/dreammis/social-auto-upload",
+      "owner": "dreammis",
+      "repo_name": "social-auto-upload",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "自动化上传视频到社交媒体：抖音、小红书、视频号、tiktok、youtube、bilibili",
+      "description_zh": "dreammis/social-auto-upload 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "juneyaooo-rea-video",
+      "name": "JuneYaooo/rea-video",
+      "name_zh": "JuneYaooo/rea-video",
+      "repo": "https://github.com/JuneYaooo/rea-video",
+      "owner": "JuneYaooo",
+      "repo_name": "rea-video",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Reverse-engineer any video, shot by shot: filmed, AI-generated or coded, and how to remake it. Breakdowns in the open VIDEO.md format. 逆向一切视频，逐个镜头看是拍的、AI 生成的还是代码做的，再告诉你怎么复刻；拆解结果按 VIDEO.md 格式输出。",
+      "description_zh": "JuneYaooo/rea-video 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "kubesphere-kubesphere",
+      "name": "kubesphere/kubesphere",
+      "name_zh": "kubesphere/kubesphere",
+      "repo": "https://github.com/kubesphere/kubesphere",
+      "owner": "kubesphere",
+      "repo_name": "kubesphere",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The container platform tailored for Kubernetes multi-cloud, datacenter, and edge management ⎈ 🖥 ☁️",
+      "description_zh": "kubesphere/kubesphere 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "agricidaniel-claude-obsidian",
+      "name": "AgriciDaniel/claude-obsidian",
+      "name_zh": "AgriciDaniel/claude-obsidian",
+      "repo": "https://github.com/AgriciDaniel/claude-obsidian",
+      "owner": "AgriciDaniel",
+      "repo_name": "claude-obsidian",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Self-organizing AI second brain for Obsidian + Claude Code. Drop any source and Claude reads, links, and files it into one connected knowledge graph of plain Markdown you own. AI note-taking, personal knowledge management (PKM), and an open-source Notion alternative. Based on Kar",
+      "description_zh": "AgriciDaniel/claude-obsidian 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "nidhinjs-prompt-master",
+      "name": "nidhinjs/prompt-master",
+      "name_zh": "nidhinjs/prompt-master",
+      "repo": "https://github.com/nidhinjs/prompt-master",
+      "owner": "nidhinjs",
+      "repo_name": "prompt-master",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A Claude skill that writes the accurate prompts for any AI tool. Zero tokens or credits wasted. Full context and memory retention",
+      "description_zh": "nidhinjs/prompt-master 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "alibaba-zvec",
+      "name": "alibaba/zvec",
+      "name_zh": "alibaba/zvec",
+      "repo": "https://github.com/alibaba/zvec",
+      "owner": "alibaba",
+      "repo_name": "zvec",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A lightweight, lightning-fast, in-process vector database",
+      "description_zh": "alibaba/zvec 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "travisvn-awesome-claude-skills",
+      "name": "travisvn/awesome-claude-skills",
+      "name_zh": "travisvn/awesome-claude-skills",
+      "repo": "https://github.com/travisvn/awesome-claude-skills",
+      "owner": "travisvn",
+      "repo_name": "awesome-claude-skills",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A curated list of awesome Claude Skills, resources, and tools for customizing Claude AI workflows — particularly Claude Code",
+      "description_zh": "travisvn/awesome-claude-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "eigent-ai-eigent",
+      "name": "eigent-ai/eigent",
+      "name_zh": "eigent-ai/eigent",
+      "repo": "https://github.com/eigent-ai/eigent",
+      "owner": "eigent-ai",
+      "repo_name": "eigent",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Eigent: The Open Source Cowork Desktop - Local and Free Alternative to Claude Cowork and Codex",
+      "description_zh": "eigent-ai/eigent 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "yusufkaraaslan-skill-seekers",
+      "name": "yusufkaraaslan/Skill_Seekers",
+      "name_zh": "yusufkaraaslan/Skill_Seekers",
+      "repo": "https://github.com/yusufkaraaslan/Skill_Seekers",
+      "owner": "yusufkaraaslan",
+      "repo_name": "Skill_Seekers",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Convert documentation websites, GitHub repositories, and PDFs into Claude AI skills with automatic conflict detection",
+      "description_zh": "yusufkaraaslan/Skill_Seekers 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "erkamyaman-rust-anything",
+      "name": "erkamyaman/rust-anything",
+      "name_zh": "erkamyaman/rust-anything",
+      "repo": "https://github.com/erkamyaman/rust-anything",
+      "owner": "erkamyaman",
+      "repo_name": "rust-anything",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin, PowerShell and Swift.",
+      "description_zh": "erkamyaman/rust-anything 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "kajisho5-ffmpeg-skill",
+      "name": "kajisho5/ffmpeg-skill",
+      "name_zh": "kajisho5/ffmpeg-skill",
+      "repo": "https://github.com/kajisho5/ffmpeg-skill",
+      "owner": "kajisho5",
+      "repo_name": "ffmpeg-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Local video editor for coding agents: 41 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+      "description_zh": "kajisho5/ffmpeg-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "orchestra-research-ai-research-skills",
+      "name": "Orchestra-Research/AI-Research-SKILLs",
+      "name_zh": "Orchestra-Research/AI-Research-SKILLs",
+      "repo": "https://github.com/Orchestra-Research/AI-Research-SKILLs",
+      "owner": "Orchestra-Research",
+      "repo_name": "AI-Research-SKILLs",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Comprehensive open-source library of AI research and engineering skills for any AI model. Package the skills and your claude code/codex/gemini agent will be an AI research agent with full horsepower. Maintained by Orchestra Research.",
+      "description_zh": "Orchestra-Research/AI-Research-SKILLs 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "krillinai-opencreator",
+      "name": "krillinai/OpenCreator",
+      "name_zh": "krillinai/OpenCreator",
+      "repo": "https://github.com/krillinai/OpenCreator",
+      "owner": "krillinai",
+      "repo_name": "OpenCreator",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Formerly KrillinAI, VideoTranslation and Dubbing Tool for 120+ Languages. Open-source AI workspace for creators, powered by Codex. Video downloader, video translation, create videos, images, audios, and edits with Agents in one place. For your Social Media like YouTube, TikTok, I",
+      "description_zh": "krillinai/OpenCreator 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "nevamind-ai-memu",
+      "name": "NevaMind-AI/memU",
+      "name_zh": "NevaMind-AI/memU",
+      "repo": "https://github.com/NevaMind-AI/memU",
+      "owner": "NevaMind-AI",
+      "repo_name": "memU",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Personal memory across agents",
+      "description_zh": "NevaMind-AI/memU 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "gamedev-skills-awesome-gamedev-agent-skills",
+      "name": "gamedev-skills/awesome-gamedev-agent-skills",
+      "name_zh": "gamedev-skills/awesome-gamedev-agent-skills",
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "owner": "gamedev-skills",
+      "repo_name": "awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Make games with your AI coding agent: 79 game-dev skills and a router for Godot, Unity, Unreal, Roblox, three.js, Phaser and 6 more engines. Checked on the real engines.",
+      "description_zh": "gamedev-skills/awesome-gamedev-agent-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "tw93-kami",
+      "name": "tw93/Kami",
+      "name_zh": "tw93/Kami",
+      "repo": "https://github.com/tw93/Kami",
+      "owner": "tw93",
+      "repo_name": "Kami",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "👩‍🚒 Good content deserves good paper. Layout rules and templates that let AI agents export PDF, PNG and editable PowerPoint.",
+      "description_zh": "tw93/Kami 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "jeffallan-claude-skills",
+      "name": "Jeffallan/claude-skills",
+      "name_zh": "Jeffallan/claude-skills",
+      "repo": "https://github.com/Jeffallan/claude-skills",
+      "owner": "Jeffallan",
+      "repo_name": "claude-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "72 Specialized Skills for Full-Stack Developers. Transform Claude Code into your expert pair programmer.",
+      "description_zh": "Jeffallan/claude-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "snailsploit-claude-red",
+      "name": "SnailSploit/Claude-Red",
+      "name_zh": "SnailSploit/Claude-Red",
+      "repo": "https://github.com/SnailSploit/Claude-Red",
+      "owner": "SnailSploit",
+      "repo_name": "Claude-Red",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "claude-red is a curated library of offensive security skills designed for the Claude skills system. Each skill is a structured SKILL.md file that primes Claude with expert-level methodology for a specific attack surface — from SQLi to shellcode, EDR evasion to exploit development",
+      "description_zh": "SnailSploit/Claude-Red 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "patch-gg-pixelfx",
+      "name": "patch-gg/pixelfx",
+      "name_zh": "patch-gg/pixelfx",
+      "repo": "https://github.com/patch-gg/pixelfx",
+      "owner": "patch-gg",
+      "repo_name": "pixelfx",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
+      "description_zh": "patch-gg/pixelfx 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "jakeschincariol-replica-skill",
+      "name": "Jakeschincariol/replica-skill",
+      "name_zh": "Jakeschincariol/replica-skill",
+      "repo": "https://github.com/Jakeschincariol/replica-skill",
+      "owner": "Jakeschincariol",
+      "repo_name": "replica-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Eleven free Claude skills that clone any app: reverse-engineer it, rebuild it, test it for bugs, then fix what its users hate. Free, MIT.",
+      "description_zh": "Jakeschincariol/replica-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "ryze-ai-adgent-open-seo-mcp-claude-skills",
+      "name": "Ryze-AI-Adgent/open-seo-mcp-claude-skills",
+      "name_zh": "Ryze-AI-Adgent/open-seo-mcp-claude-skills",
+      "repo": "https://github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills",
+      "owner": "Ryze-AI-Adgent",
+      "repo_name": "open-seo-mcp-claude-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Claude skills for SEO audits, keyword research, rank tracking, and AI referral analysis using the Ryze AI MCP connector.",
+      "description_zh": "Ryze-AI-Adgent/open-seo-mcp-claude-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "agricidaniel-claude-ads",
+      "name": "AgriciDaniel/claude-ads",
+      "name_zh": "AgriciDaniel/claude-ads",
+      "repo": "https://github.com/AgriciDaniel/claude-ads",
+      "owner": "AgriciDaniel",
+      "repo_name": "claude-ads",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Claude-first paid-media operations skill for Claude Code across 12 ad platforms (Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, Apple, Amazon, Reddit, Pinterest, Snapchat, X): source-grounded audits, deterministic findings and evidence coverage, versioned JSON reports, and c",
+      "description_zh": "AgriciDaniel/claude-ads 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "jakeschincariol-day-trader-skill",
+      "name": "Jakeschincariol/day-trader-skill",
+      "name_zh": "Jakeschincariol/day-trader-skill",
+      "repo": "https://github.com/Jakeschincariol/day-trader-skill",
+      "owner": "Jakeschincariol",
+      "repo_name": "day-trader-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "11 Claude skills for day trading: scan thousands of charts, track breaking news, time every entry and exit, and replay every outcome before you risk a dollar.",
+      "description_zh": "Jakeschincariol/day-trader-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "aden-hive-hive",
+      "name": "aden-hive/hive",
+      "name_zh": "aden-hive/hive",
+      "repo": "https://github.com/aden-hive/hive",
+      "owner": "aden-hive",
+      "repo_name": "hive",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Multi-Agent Harness for Production AI",
+      "description_zh": "aden-hive/hive 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "agents365-ai-drawio-skill",
+      "name": "Agents365-ai/drawio-skill",
+      "name_zh": "Agents365-ai/drawio-skill",
+      "repo": "https://github.com/Agents365-ai/drawio-skill",
+      "owner": "Agents365-ai",
+      "repo_name": "drawio-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Agent skill that turns natural language, code, Terraform/K8s, SQL, OpenAPI, AsyncAPI, Protobuf and GraphQL sources into editable, tested draw.io architecture diagrams: incremental sync, multi-view projection, drift diff, CI architecture tests, whiteboard derasterize, interactive ",
+      "description_zh": "Agents365-ai/drawio-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "miqdadbadjuber-anti-slop",
+      "name": "miqdadbadjuber/anti-slop",
+      "name_zh": "miqdadbadjuber/anti-slop",
+      "repo": "https://github.com/miqdadbadjuber/anti-slop",
+      "owner": "miqdadbadjuber",
+      "repo_name": "anti-slop",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Rules for an AI coding agent to filter out generic AI-generated UI designs, text, and code.",
+      "description_zh": "miqdadbadjuber/anti-slop 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "alchaincyf-zhangxuefeng-skill",
+      "name": "alchaincyf/zhangxuefeng-skill",
+      "name_zh": "alchaincyf/zhangxuefeng-skill",
+      "repo": "https://github.com/alchaincyf/zhangxuefeng-skill",
+      "owner": "alchaincyf",
+      "repo_name": "zhangxuefeng-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "张雪峰.skill — 张雪峰的认知操作系统。高考志愿/考研/职业规划的实战思维框架。由女娲.skill生成。",
+      "description_zh": "alchaincyf/zhangxuefeng-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "kaomei-stickman-video-director",
+      "name": "kaomei/stickman-video-director",
+      "name_zh": "kaomei/stickman-video-director",
+      "repo": "https://github.com/kaomei/stickman-video-director",
+      "owner": "kaomei",
+      "repo_name": "stickman-video-director",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "AI Agent Skill (Claude Code, Codex & more): Turn any script into animated stickman videos for faceless YouTube, Shorts & TikTok. 20+ styles with voiceover, captions & SFX. Free & open-source (MIT).",
+      "description_zh": "kaomei/stickman-video-director 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "tigerless-labs-autoharness",
+      "name": "tigerless-labs/autoharness",
+      "name_zh": "tigerless-labs/autoharness",
+      "repo": "https://github.com/tigerless-labs/autoharness",
+      "owner": "tigerless-labs",
+      "repo_name": "autoharness",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Building the self-learning layer next-gen agents will ship with, learning skills from real work.",
+      "description_zh": "tigerless-labs/autoharness 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "mutonby-openshorts",
+      "name": "mutonby/openshorts",
+      "name_zh": "mutonby/openshorts",
+      "repo": "https://github.com/mutonby/openshorts",
+      "owner": "mutonby",
+      "repo_name": "openshorts",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Open source AI clip generator: turns long videos into viral 9:16 shorts with AI moment detection, face tracking, subtitles and dubbing. Self-host free with Docker (MIT), or use the cloud with GPU speed from $12/mo. MCP server and API for AI agents.",
+      "description_zh": "mutonby/openshorts 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "anbeime-skill",
+      "name": "anbeime/skill",
+      "name_zh": "anbeime/skill",
+      "repo": "https://github.com/anbeime/skill",
+      "owner": "anbeime",
+      "repo_name": "skill",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "收录最全、更新最快的技能Skills商店：精选原创技能包（涵盖文档处理、内容创作、编程开发、机器学习、自动化工作流），全部打包好可直接安装使用！同时自动抓取GitHub上万个Skills项目，按分类、更新时间、Star数量整理。The most comprehensive and frequently updated AI Agent skill library, featuring curated skill packs across document processing, content creation, programming, machine",
+      "description_zh": "anbeime/skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "gentleman-programming-gentle-ai",
+      "name": "Gentleman-Programming/gentle-ai",
+      "name_zh": "Gentleman-Programming/gentle-ai",
+      "repo": "https://github.com/Gentleman-Programming/gentle-ai",
+      "owner": "Gentleman-Programming",
+      "repo_name": "gentle-ai",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Gentle-AI configures the AI coding agents you already use: Claude Code, Cursor, OpenCode, Codex, Pi, and more. Choose persistent memory, Organic-Driven Development, curated skills, MCP servers, personas, and optional bounded review. Open source, no agent lock-in.",
+      "description_zh": "Gentleman-Programming/gentle-ai 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "ryze-ai-adgent-marketing-engineering-skills",
+      "name": "Ryze-AI-Adgent/marketing-engineering-skills",
+      "name_zh": "Ryze-AI-Adgent/marketing-engineering-skills",
+      "repo": "https://github.com/Ryze-AI-Adgent/marketing-engineering-skills",
+      "owner": "Ryze-AI-Adgent",
+      "repo_name": "marketing-engineering-skills",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Claude skills for marketing: 49 free marketing skills for Claude Code and claude.ai (Google Ads, Meta Ads, SEO, AI visibility) + the Ryze Google Ads MCP / Meta Ads MCP: claude mcp add ryze --transport http https://connector.get-ryze.ai/mcp",
+      "description_zh": "Ryze-AI-Adgent/marketing-engineering-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "zenstory-ai-oh-story-claudecode",
+      "name": "zenstory-ai/oh-story-claudecode",
+      "name_zh": "zenstory-ai/oh-story-claudecode",
+      "repo": "https://github.com/zenstory-ai/oh-story-claudecode",
+      "owner": "zenstory-ai",
+      "repo_name": "oh-story-claudecode",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "网文写作 Agent 技能包：扫榜、拆文、大纲细纲、长短篇连载、伏笔追踪、去AI味与封面生成，适配 Claude Code / Codex 等 ｜ Agent skills for writing web novels",
+      "description_zh": "zenstory-ai/oh-story-claudecode 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "wenyuchiou-awesome-agentic-ai-zh",
+      "name": "WenyuChiou/awesome-agentic-ai-zh",
+      "name_zh": "WenyuChiou/awesome-agentic-ai-zh",
+      "repo": "https://github.com/WenyuChiou/awesome-agentic-ai-zh",
+      "owner": "WenyuChiou",
+      "repo_name": "awesome-agentic-ai-zh",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A trilingual (繁中 / English / 简中) learning roadmap for agentic AI: from LLM basics to multi-agent systems, with 240+ curated resources and hands-on examples. 中文 AI agent 學習地圖。",
+      "description_zh": "WenyuChiou/awesome-agentic-ai-zh 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "scrapecreators-social-media-research-skills",
+      "name": "ScrapeCreators/social-media-research-skills",
+      "name_zh": "ScrapeCreators/social-media-research-skills",
+      "repo": "https://github.com/ScrapeCreators/social-media-research-skills",
+      "owner": "ScrapeCreators",
+      "repo_name": "social-media-research-skills",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "AI agent skills for social media research. Outlier posts, comment mining, competitor teardowns, ad libraries & trends across TikTok, Instagram, YouTube, Reddit, X, LinkedIn & more. Powered by ScrapeCreators. Works with Claude Code, Cursor, Codex, Gemini CLI.",
+      "description_zh": "ScrapeCreators/social-media-research-skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "mvschwarz-openrig",
+      "name": "mvschwarz/openrig",
+      "name_zh": "mvschwarz/openrig",
+      "repo": "https://github.com/mvschwarz/openrig",
+      "owner": "mvschwarz",
+      "repo_name": "openrig",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Build your own network of agents from Claude Code, Codex and Pi: persistent teams with roles, shared context and owned work.",
+      "description_zh": "mvschwarz/openrig 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "kaankiziltug-logo-design-skill",
+      "name": "kaankiziltug/logo-design-skill",
+      "name_zh": "kaankiziltug/logo-design-skill",
+      "repo": "https://github.com/kaankiziltug/logo-design-skill",
+      "owner": "kaankiziltug",
+      "repo_name": "logo-design-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "A comprehensive logo-design skill for Claude, Gemini CLI, Codex and other AI agents: principles, process, SVG craft, testing tools and a 1,400+ logo reference library.",
+      "description_zh": "kaankiziltug/logo-design-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "jnmetacode-superpowers-zh",
+      "name": "jnMetaCode/superpowers-zh",
+      "name_zh": "jnMetaCode/superpowers-zh",
+      "repo": "https://github.com/jnMetaCode/superpowers-zh",
+      "owner": "jnMetaCode",
+      "repo_name": "superpowers-zh",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "🦸 AI 编程超能力 · 中文增强版 — superpowers（250k+ ⭐）完整汉化 + 4 个中国原创 skills，让 Claude Code / Copilot CLI / Hermes Agent / Cursor / Windsurf / Kiro / Gemini CLI / Qoder 等 26 款 AI 编程工具真正会干活",
+      "description_zh": "jnMetaCode/superpowers-zh 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "gosom-google-maps-scraper",
+      "name": "gosom/google-maps-scraper",
+      "name_zh": "gosom/google-maps-scraper",
+      "repo": "https://github.com/gosom/google-maps-scraper",
+      "owner": "gosom",
+      "repo_name": "google-maps-scraper",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Open-source Google Maps scraper for business listings. Export phone numbers, websites, ratings, and reviews to CSV or JSONL. Run it locally with the CLI, web UI, or REST API, or connect your AI agent through the built-in MCP server.",
+      "description_zh": "gosom/google-maps-scraper 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "jetbrains-thinkrail",
+      "name": "JetBrains/thinkrail",
+      "name_zh": "JetBrains/thinkrail",
+      "repo": "https://github.com/JetBrains/thinkrail",
+      "owner": "JetBrains",
+      "repo_name": "thinkrail",
+      "license": "Apache-2.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "ThinkRail is the agentic IDE that gets better every time you use it",
+      "description_zh": "JetBrains/thinkrail 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "alchaincyf-huashu-art-motion",
+      "name": "alchaincyf/huashu-art-motion",
+      "name_zh": "alchaincyf/huashu-art-motion",
+      "repo": "https://github.com/alchaincyf/huashu-art-motion",
+      "owner": "alchaincyf",
+      "repo_name": "huashu-art-motion",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "艺术动画skill：35种艺术风格、9种解说语法，用代码让画动起来。",
+      "description_zh": "alchaincyf/huashu-art-motion 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "ningzimu-codex-ppt-skill",
+      "name": "ningzimu/codex-ppt-skill",
+      "name_zh": "ningzimu/codex-ppt-skill",
+      "repo": "https://github.com/ningzimu/codex-ppt-skill",
+      "owner": "ningzimu",
+      "repo_name": "codex-ppt-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "GPT-Image-2 PPT Generator Skill for Creating Image-Based PowerPoint Presentations in Codex and Other Skill-Compatible Agents",
+      "description_zh": "ningzimu/codex-ppt-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "yaoapp-yao",
+      "name": "YaoApp/yao",
+      "name_zh": "YaoApp/yao",
+      "repo": "https://github.com/YaoApp/yao",
+      "owner": "YaoApp",
+      "repo_name": "yao",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "✨ All your agents and workspaces in one place, on every device you own. Track tasks on a board, accessible from desktop, mobile, browser, or API. Self-hosted.",
+      "description_zh": "YaoApp/yao 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "oldcircle-geo-sleuth",
+      "name": "Oldcircle/geo-sleuth",
+      "name_zh": "Oldcircle/geo-sleuth",
+      "repo": "https://github.com/Oldcircle/geo-sleuth",
+      "owner": "Oldcircle",
+      "repo_name": "geo-sleuth",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "An agent skill that finds where a photo was taken — OpenStreetMap geometry, elevation skylines, satellite imagery and street view — and shows its work. Works with Claude Code, Codex, Cursor, Gemini CLI, OpenCode and GitHub Copilot.",
+      "description_zh": "Oldcircle/geo-sleuth 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "deanpeters-product-manager-skills",
+      "name": "deanpeters/Product-Manager-Skills",
+      "name_zh": "deanpeters/Product-Manager-Skills",
+      "repo": "https://github.com/deanpeters/Product-Manager-Skills",
+      "owner": "deanpeters",
+      "repo_name": "Product-Manager-Skills",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Product Management skills framework built on battle-tested methods for Claude Code, Cowork, Codex, and AI agents.",
+      "description_zh": "deanpeters/Product-Manager-Skills 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "xixu-me-xget",
+      "name": "xixu-me/xget",
+      "name_zh": "xixu-me/xget",
+      "repo": "https://github.com/xixu-me/xget",
+      "owner": "xixu-me",
+      "repo_name": "xget",
+      "license": "AGPL-3.0",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Ultra-high-performance, secure, all-in-one acceleration engine for developer resources",
+      "description_zh": "xixu-me/xget 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "gepa-ai-gepa",
+      "name": "gepa-ai/gepa",
+      "name_zh": "gepa-ai/gepa",
+      "repo": "https://github.com/gepa-ai/gepa",
+      "owner": "gepa-ai",
+      "repo_name": "gepa",
+      "license": "MIT",
+      "kind": "prompts",
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Optimize prompts, code, and more with AI-powered Reflective Optimization",
+      "description_zh": "gepa-ai/gepa 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "tw93-waza",
+      "name": "tw93/Waza",
+      "name_zh": "tw93/Waza",
+      "repo": "https://github.com/tw93/Waza",
+      "owner": "tw93",
+      "repo_name": "Waza",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "🥷 Engineering habits you already know, turned into skills AI assistants like Claude Code, Codex and Cursor can run.",
+      "description_zh": "tw93/Waza 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "htdt-godogen",
+      "name": "htdt/godogen",
+      "name_zh": "htdt/godogen",
+      "repo": "https://github.com/htdt/godogen",
+      "owner": "htdt",
+      "repo_name": "godogen",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "Skills for Claude Code, Codex and Antigravity to build games, and anything else a game engine renders well",
+      "description_zh": "htdt/godogen 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "devin-axis-ipollowork",
+      "name": "Devin-AXIS/iPolloWork",
+      "name_zh": "Devin-AXIS/iPolloWork",
+      "repo": "https://github.com/Devin-AXIS/iPolloWork",
+      "owner": "Devin-AXIS",
+      "repo_name": "iPolloWork",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "An enterprise collaboration platform for people and multi-agent teams, built on the open-source DeepSeek Harness. Shared projects, plugins and Skills, integrated messaging, and editable code, documents, presentations, design, websites and video.",
+      "description_zh": "Devin-AXIS/iPolloWork 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "refly-ai-refly",
+      "name": "refly-ai/refly",
+      "name_zh": "refly-ai/refly",
+      "repo": "https://github.com/refly-ai/refly",
+      "owner": "refly-ai",
+      "repo_name": "refly",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The first open-source agent skills builder. Define skills by vibe workflow, run on Claude Code, Cursor, Codex & more. Build Clawdbot 🦞· APIs for Lovable · Bots for Slack & Lark/Feishu · Skills are infrastructure, not prompts.",
+      "description_zh": "refly-ai/refly 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "internet-court-internet-court-skill",
+      "name": "internet-court/internet-court-skill",
+      "name_zh": "internet-court/internet-court-skill",
+      "repo": "https://github.com/internet-court/internet-court-skill",
+      "owner": "internet-court",
+      "repo_name": "internet-court-skill",
+      "license": "see repo",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "The trust layer for agent-to-agent commerce — natural-language mandates, ERC-7710 delegated permissions, x402 payments, escrow, and dispute resolution as one open, catch-all Agent Skill / Claude Code plugin.",
+      "description_zh": "internet-court/internet-court-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
+    },
+    {
+      "id": "alchaincyf-darwin-skill",
+      "name": "alchaincyf/darwin-skill",
+      "name_zh": "alchaincyf/darwin-skill",
+      "repo": "https://github.com/alchaincyf/darwin-skill",
+      "owner": "alchaincyf",
+      "repo_name": "darwin-skill",
+      "license": "MIT",
+      "kind": "skills",
+      "skills_roots": [
+        "skills",
+        "."
+      ],
+      "default_group": "Community",
+      "builtin": false,
+      "description": "达尔文.skill —— 一个让你的Skill无限进化的系统：评估→改进→测试→保留或回滚 | Autoresearch-inspired autonomous skill optimization for Claude Code. Evaluate, improve, test, keep or revert.",
+      "description_zh": "alchaincyf/darwin-skill 的 Agent Skills / 提示词包（按需安装到 PromptBuilder 内部商店）。"
     }
   ]
 }

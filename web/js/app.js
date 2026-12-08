@@ -3529,8 +3529,7 @@
     $("#ver").textContent = `v${b.version}`;
     $("#aboutVer").textContent = `版本 ${b.version}`;
     document.title = "提示词 Builder";
-    const copy = (b.copyright && b.copyright.notice) || "Copyright © gaosichun540（ken，x.com）";
-    const ac = $("#aboutCopyright"); if (ac) ac.textContent = copy;
+    const ac = $("#aboutCopyright"); if (ac) { ac.textContent = ""; ac.hidden = true; }
     renderPromptDbStatus(b.prompt_db || {});
     syncLocaleToggle((b.settings && b.settings.prompt_locale) || "zh");
     {

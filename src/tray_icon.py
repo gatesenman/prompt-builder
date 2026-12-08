@@ -94,5 +94,5 @@ class TrayApp:
             self.notify("检查更新失败：" + str(e), title="提示词 Builder")
 
     def _about(self) -> None:
-        self.notify(COPYRIGHT + "\nhttps://github.com/gatesenman/prompt-builder", title="关于 提示词 Builder")
+        self.notify("https://github.com/gatesenman/prompt-builder", title="关于 提示词 Builder")
 

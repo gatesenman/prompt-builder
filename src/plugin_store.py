@@ -28,7 +28,7 @@ from paths import (
     plugins_state_path,
 )
 
-USER_AGENT = "PromptBuilder/2.14 (+https://github.com/gatesenman/prompt-builder)"
+USER_AGENT = "PromptBuilder/2.15 (+https://github.com/gatesenman/prompt-builder)"
 FORBIDDEN_INSTALL_HINTS = (
     "~/.claude",
     ".claude/skills",

@@ -1,12 +1,19 @@
 # Changelog
 
+## 2.15.0 — 插件市场百包扩容 · 去掉 README/关于页 Copyright 署名
+
+- **插件市场**扩至 **130+** 个可安装包（skills.sh / GitHub `topic:agent-skills` / VoltAgent 列表等交叉去重）；绝大多数 `builtin: false`，按需从 GitHub zipball 装进内部商店。
+- 新增内置（`builtin: true`）：`anthropics/skills`、`vercel-labs/agent-skills`、`seb1n/awesome-ai-agent-skills`（与原有 9 家一并编入目录）。
+- 仍只安装到 PromptBuilder 内部插件目录，不写入全局 IDE agent 路径。
+- 文档与产品界面：**移除** README（多语言）与设置→关于中的 Copyright / 版权说明署名行；`LICENSE` 文件未改。
+- 版本 **2.15.0**。
+
 ## 2.14.0 — 厂商 › 分组 › 提示词 · 内部插件市场
 
 - 内置目录改为 **厂商 › 分组 › 提示词**（约 3469 条 / 9 家厂商：prompts.chat + gstack、mattpocock/skills、BMAD-METHOD、addyosmani/agent-skills、superpowers、OpenSpec、100x-engineer-skill、ponytail）。
 - **插件市场**全生命周期：安装 / 更新 / 卸载 / 删除 / 启用 / 禁用；插件只进入 PromptBuilder 内部商店（`%LOCALAPPDATA%/PromptBuilder/plugins` 或 `~/.prompt_builder/plugins`），不写入 `~/.claude/skills`、`.agents/skills` 或项目 agent 目录。
 - 提示词在应用内即用即走，相关文件从内部插件目录读取。
 - 文档：README（多语言）与 `docs/screenshots/` 更新为 2.14 真实界面（主树 / 插件市场 / 关于）；修正插件市场遮罩样式（`.modal-back` / `.modal.lg`）。
-- 版权：Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）。
 - Windows 安装包：`PromptBuilder-Setup-2.14.0.exe`（见 GitHub Release）。
 
 ## 2.13.1 — 全量中英双语内置提示词
@@ -22,7 +29,6 @@
 - **应用更新检查**：关于页可检查 GitHub Releases（与提示词库更新相互独立）。
 - **分类**：恢复 角色 › 分类 › 提示 树；支持新建/重命名/删除分类，新建提示词可落在当前分类。
 - **AI 添加提示词**：设置 → AI 模型 或 AI 工作室可按描述生成并保存为新提示词（需自备 API Key）；也可在 AI 工作室「新建提示词」。
-- **版权说明**：关于页署名为 gaosichun540（ken，x.com）。
 - 内置包以 `data/builtins.json.gz` 分发；schema v7。
 
 ## 2.12.8 — 角色系统提示 · 提示词体检 · 版本对比 · 黄金用例
