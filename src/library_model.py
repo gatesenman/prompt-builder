@@ -1,4 +1,4 @@
-"""Role › Prompt tree helpers (library schema v6; categories kept for storage/migration only)."""
+"""Role › Category › Prompt tree helpers (library schema v7; bilingual prompts.chat builtins)."""
 from __future__ import annotations
 import json, uuid
 from copy import deepcopy
@@ -7,8 +7,10 @@ from typing import Any
 
 from paths import builtins_path
 
+_BUILTINS_CACHE: dict | None = None
+
 FORMAT_LIBRARY = "promptbuilder-prompts"
-VERSION = 6
+VERSION = 7  # 2.13 bilingual prompts.chat + categories
 
 DEFAULT_ROLE_ID = "role-mine"
 DEFAULT_CAT_ID = "cat-mine-uncat"
@@ -84,16 +86,57 @@ def _clean_category(item: dict, *, fallback_order: int = 0) -> dict | None:
     }
 
 
-def load_builtins() -> dict:
-    """Load bundled developer suite. Returns {roles, categories, prompts}."""
-    path = builtins_path()
-    empty = {"roles": [], "categories": [], "prompts": []}
+def _read_builtins_raw() -> dict | None:
+    """Prefer online overlay, then gzipped bundle, then plain JSON."""
+    global _BUILTINS_CACHE
+    # Overlay changes invalidate; bundled stays cached
     try:
-        if not path.is_file():
-            return empty
-        raw = json.loads(path.read_text(encoding="utf-8-sig"))
+        from paths import prompt_db_path, builtins_gz_path
+        overlay = prompt_db_path()
+        if overlay.is_file():
+            raw = json.loads(overlay.read_text(encoding="utf-8-sig"))
+            if isinstance(raw, dict) and raw.get("prompts"):
+                return raw
     except Exception:
-        return empty
+        pass
+    try:
+        from paths import builtins_gz_path
+        import gzip
+        gz = builtins_gz_path()
+        if gz.is_file():
+            with gzip.open(gz, "rt", encoding="utf-8-sig") as f:
+                raw = json.load(f)
+            if isinstance(raw, dict):
+                return raw
+    except Exception:
+        pass
+    try:
+        path = builtins_path()
+        if path.is_file():
+            raw = json.loads(path.read_text(encoding="utf-8-sig"))
+            if isinstance(raw, dict):
+                return raw
+    except Exception:
+        pass
+    return None
+
+
+def load_builtins() -> dict:
+    """Load prompts.chat (or legacy) builtins. Returns {roles, categories, prompts, source}."""
+    global _BUILTINS_CACHE
+    empty = {"roles": [], "categories": [], "prompts": [], "source": {}}
+    # Cache key: overlay mtime or 'bundled'
+    try:
+        from paths import prompt_db_path
+        ov = prompt_db_path()
+        import os as _os
+        _lim = _os.environ.get("PROMPTBUILDER_BUILTINS_LIMIT") or "0"
+        key = (("overlay", ov.stat().st_mtime_ns) if ov.is_file() else ("bundled", 0)) + (_lim,)
+    except Exception:
+        key = ("bundled", 0)
+    if _BUILTINS_CACHE and _BUILTINS_CACHE.get("_key") == key:
+        return {k: v for k, v in _BUILTINS_CACHE.items() if k != "_key"}
+    raw = _read_builtins_raw()
     if not isinstance(raw, dict):
         return empty
     roles, cats, prompts = [], [], []
@@ -102,6 +145,8 @@ def load_builtins() -> dict:
         if c:
             c["builtin"] = True
             c["system"] = True
+            if r.get("name_en"):
+                c["name_en"] = str(r.get("name_en") or "")[:80]
             roles.append(c)
     for i, c in enumerate(raw.get("categories") or []):
         cc = _clean_category(c, fallback_order=(i + 1) * 10)
@@ -112,7 +157,24 @@ def load_builtins() -> dict:
     for p in raw.get("prompts") or []:
         if isinstance(p, dict):
             prompts.append(p)  # cleaned later by store._clean_prompt
-    return {"roles": roles, "categories": cats, "prompts": prompts}
+    # Tests / constrained runs can cap bundled size
+    try:
+        import os
+        lim = int(os.environ.get("PROMPTBUILDER_BUILTINS_LIMIT") or "0")
+    except ValueError:
+        lim = 0
+    if lim > 0:
+        prompts = prompts[:lim]
+    out = {
+        "roles": roles,
+        "categories": cats,
+        "prompts": prompts,
+        "source": raw.get("source") if isinstance(raw.get("source"), dict) else {},
+        "version": raw.get("version"),
+        "note": raw.get("note") or "",
+    }
+    _BUILTINS_CACHE = {**out, "_key": key}
+    return out
 
 
 def ensure_defaults(roles: list[dict], categories: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -148,34 +210,71 @@ def sort_categories(cats: list[dict]) -> list[dict]:
 
 def tree_payload(roles: list[dict], categories: list[dict], prompt_summaries: list[dict],
                  *, hidden_builtins: set[str] | None = None) -> dict:
-    """Build UI tree: roles with prompts directly (flat). Categories ignored for nesting."""
+    """Build UI tree: Role › Category › Prompt (2.13 restores categories)."""
     hidden = hidden_builtins or set()
     roles = sort_roles(roles)
-    by_role: dict[str, list] = {r["id"]: [] for r in roles}
+    categories = sort_categories(categories)
+    by_role_prompts: dict[str, list] = {r["id"]: [] for r in roles}
     for p in prompt_summaries:
         if p.get("id") in hidden:
             continue
         if p.get("archived"):
             continue
         rid = p.get("role_id") or DEFAULT_ROLE_ID
-        if rid not in by_role:
+        if rid not in by_role_prompts:
             rid = DEFAULT_ROLE_ID
-        by_role.setdefault(rid, []).append(p)
+        by_role_prompts.setdefault(rid, []).append(p)
 
-    out_roles = []
-    for r in roles:
-        items = by_role.get(r["id"], [])
-        items = sorted(items, key=lambda p: (
+    cats_by_role: dict[str, list] = {r["id"]: [] for r in roles}
+    for c in categories:
+        rid = c.get("role_id") or ""
+        cats_by_role.setdefault(rid, []).append(c)
+
+    def _sort_prompts(items: list) -> list:
+        return sorted(items, key=lambda p: (
             0 if p.get("pinned") else 1,
             0 if p.get("favorite") else 1,
             int(p.get("order") or 0),
             (p.get("name") or "").casefold(),
         ))
+
+    out_roles = []
+    for r in roles:
+        rid = r["id"]
+        role_prompts = by_role_prompts.get(rid, [])
+        role_cats = cats_by_role.get(rid, [])
+        # group prompts under categories; orphans → first storage cat or synthetic
+        by_cat: dict[str, list] = {c["id"]: [] for c in role_cats}
+        orphan: list = []
+        for p in role_prompts:
+            cid = p.get("category_id") or ""
+            if cid in by_cat:
+                by_cat[cid].append(p)
+            else:
+                orphan.append(p)
+        if orphan:
+            if role_cats:
+                by_cat.setdefault(role_cats[0]["id"], []).extend(orphan)
+            else:
+                # no categories — expose prompts flat under role
+                pass
+        out_cats = []
+        for c in role_cats:
+            items = _sort_prompts(by_cat.get(c["id"], []))
+            # skip empty builtin "全部/默认" noise only when other cats have items? keep all for CRUD
+            out_cats.append({
+                **{k: c.get(k, False if k in ("builtin", "system") else (0 if k == "order" else ""))
+                   for k in ("id", "name", "role_id", "builtin", "system", "order")},
+                "count": len(items),
+                "prompts": items,
+            })
+        flat_items = _sort_prompts(role_prompts) if not role_cats else []
         out_roles.append({
-            **{k: r.get(k, False if k in ("builtin", "system") else (0 if k == "order" else "")) for k in ("id", "name", "icon", "description", "builtin", "system", "order", "system_prompt")},
-            "count": len(items),
-            "prompts": items,
-            "categories": [],  # 2.10 flat IA — kept empty for older UI guards
+            **{k: r.get(k, False if k in ("builtin", "system") else (0 if k == "order" else ""))
+               for k in ("id", "name", "icon", "description", "builtin", "system", "order", "system_prompt")},
+            "count": len(role_prompts),
+            "prompts": flat_items,  # used when categories empty
+            "categories": out_cats,
             "has_system_prompt": bool((r.get("system_prompt") or "").strip()),
         })
-    return {"roles": out_roles, "flat": True}
+    return {"roles": out_roles, "flat": False}

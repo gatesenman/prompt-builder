@@ -1,7 +1,7 @@
 """Prompt library: Role › Category › Prompt tree + lifecycle metadata.
 
 File: <data>/prompts.json
-  {"format": "promptbuilder-prompts", "version": 5,
+  {"format": "promptbuilder-prompts", "version": 7,
    "roles": [...], "categories": [...], "prompts": [...]}
 
 Prompt fields: id / name / body / role_id / category_id / order / builtin / system /
@@ -29,7 +29,7 @@ from library_model import (
 from prompt_syntax import normalize_newlines, preview_line, variables_of
 
 FORMAT = "promptbuilder-prompts"
-VERSION = 6  # 2.10 flat Role › Prompt; categories storage-only
+VERSION = 7  # 2.13 bilingual prompts.chat; Role › Category › Prompt
 # 2.x heuristic: these names used a multi-line box; migration makes it explicit (:多行)
 _V2_MULTILINE = {"代码", "原文", "需求", "背景", "方案", "关键信息", "问题", "约束",
                  "内容", "描述", "正文", "输入", "文本"}
@@ -182,10 +182,24 @@ def _clean_prompt(item: dict) -> dict:
     archived = bool(item.get("archived"))
     role_id = str(item.get("role_id") or DEFAULT_ROLE_ID).strip() or DEFAULT_ROLE_ID
     category_id = str(item.get("category_id") or DEFAULT_CAT_ID).strip() or DEFAULT_CAT_ID
+    name_en = (str(item.get("name_en") or "").strip())[:120]
+    name_zh = (str(item.get("name_zh") or "").strip())[:120]
+    body_en = normalize_newlines(str(item.get("body_en") or ""))
+    body_zh = normalize_newlines(str(item.get("body_zh") or ""))
+    locale = (str(item.get("locale") or "").strip().lower() or "")
+    if locale not in ("zh", "en", "both", ""):
+        locale = ""
     out = {
         "id": str(item.get("id") or _new_id()),
         "name": (str(item.get("name") or "未命名提示词").strip() or "未命名提示词")[:120],
+        "name_en": name_en,
+        "name_zh": name_zh,
         "body": normalize_newlines(str(item.get("body") or "")),
+        "body_en": body_en,
+        "body_zh": body_zh,
+        "locale": locale or ("zh" if body_zh else ("en" if body_en else "")),
+        "source": (str(item.get("source") or "").strip())[:80],
+        "source_contributor": (str(item.get("source_contributor") or "").strip())[:80],
         "role_id": role_id,
         "category_id": category_id,
         "order": _int(item.get("order")),
@@ -312,12 +326,22 @@ class PromptStore:
                 self._roles, self._categories = [], []
             self._roles, self._categories = ensure_defaults(self._roles, self._categories)
             self._normalize_prompt_placement()
-            self._merge_builtins()
+            merged = self._merge_builtins()
             self._normalize_prompt_placement()
             self._flatten_categories_to_tags_once()
+            from settings_store import load_settings as _ls
+            seeded_before = bool(_ls().get("examples_seeded"))
             self._seed_examples_once()
-            # always persist current schema after load/migrate
-            self.save()
+            seeded_after = bool(_ls().get("examples_seeded"))
+            need_save = bool(
+                self.recovered
+                or self.migration.get("migrated")
+                or merged
+                or (seeded_after and not seeded_before)
+                or not prompts_path().exists()
+            )
+            if need_save:
+                self.save()
 
     def _migrate_or_seed(self) -> list[dict]:
         d = data_dir()
@@ -436,8 +460,8 @@ class PromptStore:
                 p["category_id"] = self._storage_cat_id(p["role_id"])
                 cat_by_id = {c["id"]: c for c in self._categories}
 
-    def _merge_builtins(self) -> None:
-        """Add missing builtins; refresh name/keywords/summary/body/tags; prune obsolete builtins."""
+    def _merge_builtins(self) -> bool:
+        """Add missing builtins; refresh fields; prune obsolete. True if library changed."""
         from settings_store import load_settings, save_settings
         bun = load_builtins()
         have_r = {r["id"] for r in self._roles}
@@ -488,9 +512,16 @@ class PromptStore:
                 seed["order"] = cur.get("order") if cur.get("order") is not None else seed.get("order")
                 if (cur.get("name") != seed.get("name")
                         or cur.get("body") != seed.get("body")
+                        or cur.get("name_en") != seed.get("name_en")
+                        or cur.get("name_zh") != seed.get("name_zh")
+                        or cur.get("body_en") != seed.get("body_en")
+                        or cur.get("body_zh") != seed.get("body_zh")
                         or list(cur.get("keywords") or []) != list(seed.get("keywords") or [])
                         or (cur.get("summary") or "") != (seed.get("summary") or "")
                         or list(cur.get("tags") or []) != list(seed.get("tags") or [])):
+                    # preserve user placement for category if they moved it
+                    seed["category_id"] = cur.get("category_id") or seed.get("category_id")
+                    seed["role_id"] = cur.get("role_id") or seed.get("role_id")
                     self._prompts[i] = seed
                     refreshed += 1
                 continue
@@ -521,7 +552,7 @@ class PromptStore:
 
         if added or refreshed or pruned:
             save_settings({"builtins_seeded": True})
-            # load() always persists after merge
+        return bool(added or refreshed or pruned)
 
     def save(self) -> None:
         with self._lock:
@@ -588,7 +619,8 @@ class PromptStore:
                 cat_names = {c["id"]: c["name"] for c in self._categories}
             def matches(p):
                 blob = (
-                    f"{p.get('name') or ''} {p.get('body') or ''} "
+                    f"{p.get('name') or ''} {p.get('name_en') or ''} {p.get('name_zh') or ''} "
+                    f"{p.get('body') or ''} {p.get('body_en') or ''} {p.get('body_zh') or ''} "
                     f"{' '.join(p.get('tags') or [])} "
                     f"{' '.join(p.get('keywords') or [])} "
                     f"{p.get('summary') or ''} "

@@ -29,7 +29,10 @@ DEFAULTS = {
     "ai_profiles": [],           # [{id,name,preset,kind,base_url,api_key_enc,default_model,models}]
     "ai_default_profile": "",    # profile id used by AI workshop
     "apply_role_system_prompt": True,  # prepend role system_prompt when copy/AI/preview
+    "prompt_locale": "zh",            # zh | en — preferred body/name for bilingual builtins
+    "prompt_db_auto_check": True,     # allow checking GitHub for prompt DB updates
 }
+
 SETTINGS_REV = 1
 
 
@@ -43,10 +46,13 @@ def _normalize(data: dict) -> dict:
     if out["quick_follow"] not in ("caret", "mouse"):
         out["quick_follow"] = "caret"
     for b in ("quick_enabled", "quick_preview", "quick_skip_fullscreen", "autostart", "admin_mode",
-              "examples_seeded", "starters_dismissed", "history_enabled", "apply_role_system_prompt"):
+              "examples_seeded", "starters_dismissed", "history_enabled", "apply_role_system_prompt",
+              "prompt_db_auto_check"):
         out[b] = bool(out[b])
     if out.get("library_sort") not in ("recent", "used", "name", "updated", "created"):
         out["library_sort"] = "recent"
+    if out.get("prompt_locale") not in ("zh", "en"):
+        out["prompt_locale"] = "zh"
     for n in ("onboarding", "settings_rev"):
         try:
             out[n] = max(0, int(out[n]))

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.13.0 — prompts.chat 双语内置库 · 分类 · 在线提示词库更新
+
+- **内置提示词**改为 [prompts.chat](https://github.com/f/prompts.chat)（原 Awesome ChatGPT Prompts，号称全球最大开源提示词库）TEXT 条目；默认中英文双语（`name_zh`/`body_zh` + `name_en`/`body_en`），中文译本参考 [awesome-chatgpt-prompts-zh-CN](https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN)（CC0）。
+- **提示词库版本 / 在线更新**：设置 → 关于 可「检查提示词库更新」「从 GitHub 更新」，读取上游 `prompts.csv`（及中文 CSV），写入本地 overlay 并记录 etag / sha256 / 版本标签。
+- **应用更新检查**：关于页可检查 GitHub Releases（与提示词库更新相互独立）。
+- **分类**：恢复 角色 › 分类 › 提示 树；支持新建/重命名/删除分类，新建提示词可落在当前分类。
+- **AI 添加提示词**：设置 → AI 模型 或 AI 工作室可按描述生成并保存为新提示词（需自备 API Key）；也可在 AI 工作室「新建提示词」。
+- **版权说明**：关于页署名为 gaosichun540（ken，x.com）。
+- 内置包以 `data/builtins.json.gz` 分发；schema v7。
+
 ## 2.12.8 — 角色系统提示 · 提示词体检 · 版本对比 · 黄金用例
 
 ### 角色级系统提示

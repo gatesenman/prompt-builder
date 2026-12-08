@@ -10,11 +10,13 @@ class TempData(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
         os.environ["PROMPTBUILDER_DATA_DIR"] = str(self.dir)
+        os.environ.setdefault("PROMPTBUILDER_BUILTINS_LIMIT", "30")
         import settings_store
         settings_store._cache["mtime"] = settings_store._cache["data"] = None
 
     def tearDown(self):
         os.environ.pop("PROMPTBUILDER_DATA_DIR", None)
+        os.environ.pop("PROMPTBUILDER_BUILTINS_LIMIT", None)
         self.tmp.cleanup()
 
     def store(self):
