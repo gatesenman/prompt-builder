@@ -1,10 +1,18 @@
 # PromptBuilder 提示词工作台
 
+## 2.14 厂商 › 分组 › 提示词 · 插件市场
+
+- 内置目录改为 **厂商 › 分组 › 提示词**（prompts.chat + 多家工程 Skills）。
+- **插件市场**：安装 / 卸载 / 删除 / 更新 / 启用禁用；插件只进入 PromptBuilder **内部商店**，不写入 `~/.claude/skills`、`.agents/skills` 或项目目录。
+- 每条提示词说明：在 PromptBuilder 内即用即走统一管理，相关文件从内部插件目录读取。
+- 版权：Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
+
+
 [English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
 
 提示词构建与技能管理工作台：编写和组织提示词，导入技能包，并可选用大模型生成或精修。
 
-PromptBuilder 由 Python 后端和 Web 界面组成。版本 **2.13.1** 记录在 `VERSION.txt` 和现有说明中。本仓库不包含现成安装包。
+PromptBuilder 由 Python 后端和 Web 界面组成。版本 **2.14.0** 记录在 `VERSION.txt` 和现有说明中。本仓库不包含现成安装包。
 
 ## 界面截图
 
@@ -22,7 +30,7 @@ PromptBuilder 由 Python 后端和 Web 界面组成。版本 **2.13.1** 记录�
 
 ## 2.13 提示词库
 
-- **2.13.1 全量双语**：内置 prompts.chat 每条均有中英文（`body_zh`/`body_en`）；缺译部分经 DeepSeek 全量补全。
+- **2.14.0 全量双语**：内置 prompts.chat 每条均有中英文（`body_zh`/`body_en`）；缺译部分经 DeepSeek 全量补全。
 
 
 - 内置 **[prompts.chat](https://github.com/f/prompts.chat)** 开源提示词（中英双语；提示词数据 CC0）。

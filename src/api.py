@@ -1,4 +1,4 @@
-"""JavaScript bridge for the main window — PromptBuilder 2.13.1 (prompts.chat bilingual · prompt DB sync · categories)."""
+"""JavaScript bridge for the main window — PromptBuilder 2.14.0 (vendor›group›prompt · plugin marketplace · PromptBuilder-only store)."""
 from __future__ import annotations
 import json, os, re, shutil, zipfile
 from datetime import datetime
@@ -10,7 +10,7 @@ from prompt_syntax import analyze, sample_values, variables_of
 from prompts_store import PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.13.1"
+APP_VERSION = "2.14.0"
 
 # Starter templates the user can dismiss (Markdown + variables only — not a wizard).
 STARTERS = [
@@ -162,6 +162,11 @@ class Api:
         sort = settings.get("library_sort") or "recent"
         from prompt_catalog import catalog_status
         from library_model import load_builtins
+        try:
+            from plugin_store import ensure_seed_installed
+            ensure_seed_installed()
+        except Exception:
+            pass
         bun = load_builtins()
         return {
             "onboarding": int(settings.get("onboarding") or 0) < ONBOARDING_VERSION,
@@ -180,11 +185,12 @@ class Api:
             "copyright": {
                 "holder": "gaosichun540",
                 "aka": "ken",
-                "x": "https://x.com/ken",
-                "notice": "Copyright © gaosichun540（ken，x.com）",
+                "x": "https://x.com/gaosichun540",
+                "notice": "Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）",
             },
             "prompt_db": catalog_status(bundled_count=len(bun.get("prompts") or [])),
             "builtins_source": bun.get("source") or {},
+            "plugins": self.list_plugins(),
         }
 
     # ------------------------------------------------------------ prompts
@@ -919,7 +925,56 @@ class Api:
 
 
 
-    # ------------------------------------------------------------ prompt DB + app update (2.13)
+
+    # ------------------------------------------------------------ plugin marketplace (2.14) — internal store only
+    def list_plugins(self) -> dict:
+        from plugin_store import ensure_seed_installed, list_plugins
+        try:
+            ensure_seed_installed()
+        except Exception:
+            pass
+        return list_plugins()
+
+    def install_plugin(self, plugin_id: str, ref: str = "") -> dict:
+        from plugin_store import install_plugin, ensure_seed_installed
+        ensure_seed_installed()
+        return install_plugin(str(plugin_id or ""), ref=str(ref or ""))
+
+    def update_plugin(self, plugin_id: str) -> dict:
+        from plugin_store import update_plugin
+        return update_plugin(str(plugin_id or ""))
+
+    def uninstall_plugin(self, plugin_id: str, delete_files: bool = True) -> dict:
+        from plugin_store import uninstall_plugin
+        return uninstall_plugin(str(plugin_id or ""), delete_files=bool(delete_files))
+
+    def delete_plugin(self, plugin_id: str) -> dict:
+        from plugin_store import delete_plugin
+        return delete_plugin(str(plugin_id or ""))
+
+    def set_plugin_enabled(self, plugin_id: str, enabled: bool = True) -> dict:
+        from plugin_store import set_plugin_enabled
+        return set_plugin_enabled(str(plugin_id or ""), bool(enabled))
+
+    def open_plugins_dir(self) -> dict:
+        from plugin_store import plugins_dir
+        try:
+            os.startfile(str(plugins_dir()))  # type: ignore[attr-defined]
+            return {"ok": True, "path": str(plugins_dir())}
+        except Exception:
+            try:
+                import subprocess, sys
+                path = str(plugins_dir())
+                if sys.platform == "darwin":
+                    subprocess.Popen(["open", path])
+                else:
+                    subprocess.Popen(["xdg-open", path])
+                return {"ok": True, "path": path}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+
+
+    # ------------------------------------------------------------ prompt DB + app update (2.14)
     def get_prompt_db_status(self) -> dict:
         from prompt_catalog import catalog_status
         from library_model import load_builtins

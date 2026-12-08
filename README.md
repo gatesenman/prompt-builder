@@ -1,10 +1,18 @@
 # PromptBuilder
 
+## 2.14 厂商 › 分组 › 提示词 · 插件市场
+
+- 内置目录改为 **厂商 › 分组 › 提示词**（prompts.chat + 多家工程 Skills）。
+- **插件市场**：安装 / 卸载 / 删除 / 更新 / 启用禁用；插件只进入 PromptBuilder **内部商店**，不写入 `~/.claude/skills`、`.agents/skills` 或项目目录。
+- 每条提示词说明：在 PromptBuilder 内即用即走统一管理，相关文件从内部插件目录读取。
+- 版权：Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
+
+
 **English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
 
 A prompt building and management workbench: write and organize prompts, import skill packs, and optionally call an LLM to generate or refine them.
 
-PromptBuilder is a Python backend plus a web UI. Version **2.13.1** is recorded in `VERSION.txt` and the existing README. Ready-made installers are not included in this repository.
+PromptBuilder is a Python backend plus a web UI. Version **2.14.0** is recorded in `VERSION.txt` and the existing README. Ready-made installers are not included in this repository.
 
 ## Screenshots
 
@@ -22,7 +30,7 @@ PromptBuilder is a Python backend plus a web UI. Version **2.13.1** is recorded 
 
 ## 2.13 Prompt library
 
-- **2.13.1**: every bundled prompt is fully bilingual EN+ZH (DeepSeek completed remaining Chinese).
+- **2.14.0**: every bundled prompt is fully bilingual EN+ZH (DeepSeek completed remaining Chinese).
 
 
 - Built-in catalog from **[prompts.chat](https://github.com/f/prompts.chat)** (world's largest open-source prompt library; prompt data CC0), with **EN + ZH** fields. Chinese text where available from [awesome-chatgpt-prompts-zh-CN](https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN) (CC0).

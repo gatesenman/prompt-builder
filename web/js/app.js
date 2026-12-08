@@ -205,10 +205,10 @@
         el.innerHTML = emptyState("search", S.query ? `没有找到「${esc(S.query)}」` : "没有匹配的提示词",
           S.archivedOnly ? "在当前「归档」范围内没有匹配项。可清除搜索，或切换到「全部」。"
             : S.favOnly ? "在当前「收藏」范围内没有匹配项。可清除搜索，或切换到「全部」。"
-            : "试试其他关键词，或清除筛选。名称、正文、标签与角色都会被搜索。",
+            : "试试其他关键词，或清除筛选。名称、正文、标签与厂商都会被搜索。",
           `<button class="btn secondary sm" data-empty="clear">清除搜索与筛选</button>`);
       } else {
-        el.innerHTML = emptyState("file", "还没有提示词", "新建一个，或从角色库选用内置模板。", `<button class="btn primary sm" data-empty="new">${I("plus", 14)}新建提示词</button><button class="btn secondary sm" data-empty="import">${I("import", 14)}导入…</button>`);
+        el.innerHTML = emptyState("file", "还没有提示词", "新建一个，或从厂商库选用内置模板。", `<button class="btn primary sm" data-empty="new">${I("plus", 14)}新建提示词</button><button class="btn secondary sm" data-empty="import">${I("import", 14)}导入…</button>`);
       }
       return;
     }
@@ -222,7 +222,7 @@
       const r = $(".rename", el); if (r) { r.focus(); r.select(); }
       return;
     }
-    // Tree mode — 2.13: 角色 › 分类 › 提示
+    // Tree mode — 2.13: 厂商 › 分组 › 提示词
     let html = "";
     let idx = 0;
     const nav = [];
@@ -241,7 +241,7 @@
           <span class="tree-label">${esc(role.name)}</span>
           <span class="badge">${role.count != null ? role.count : flatPrompts.length}</span>
           ${role.builtin ? `<span class="sys-badge">系统</span>` : ""}
-          <span class="tree-acts"><button tabindex="-1" data-role-act="sysprompt" data-role-id="${esc(role.id)}" title="系统提示">${I("file", 12)}</button>${role.builtin ? "" : `<button tabindex="-1" data-role-act="rename" data-role-id="${esc(role.id)}" title="重命名">${I("edit", 12)}</button><button tabindex="-1" data-role-act="delete" data-role-id="${esc(role.id)}" title="删除角色">${I("trash", 12)}</button>`}${canManageCat ? `<button tabindex="-1" data-role-act="addcat" data-role-id="${esc(role.id)}" title="新建分类">${I("folder", 12)}</button>` : ""}<button tabindex="-1" data-role-act="add" data-role-id="${esc(role.id)}" title="在此新建提示词">${I("plus", 12)}</button></span>
+          <span class="tree-acts"><button tabindex="-1" data-role-act="sysprompt" data-role-id="${esc(role.id)}" title="系统提示">${I("file", 12)}</button>${role.builtin ? "" : `<button tabindex="-1" data-role-act="rename" data-role-id="${esc(role.id)}" title="重命名">${I("edit", 12)}</button><button tabindex="-1" data-role-act="delete" data-role-id="${esc(role.id)}" title="删除厂商">${I("trash", 12)}</button>`}${canManageCat ? `<button tabindex="-1" data-role-act="addcat" data-role-id="${esc(role.id)}" title="新建分组">${I("folder", 12)}</button>` : ""}<button tabindex="-1" data-role-act="add" data-role-id="${esc(role.id)}" title="在此新建提示词">${I("plus", 12)}</button></span>
         </div>`;
       if (open) {
         if (cats.length) {
@@ -254,7 +254,7 @@
                 <span class="tree-ico">${I("folder", 13)}</span>
                 <span class="tree-label">${esc(cat.name)}</span>
                 <span class="badge">${cat.count != null ? cat.count : cPrompts.length}</span>
-                <span class="tree-acts">${(!cat.builtin && !cat.system) ? `<button tabindex="-1" data-cat-act="rename" data-cat-id="${esc(cat.id)}" title="重命名分类">${I("edit", 12)}</button><button tabindex="-1" data-cat-act="delete" data-cat-id="${esc(cat.id)}" title="删除分类">${I("trash", 12)}</button>` : ""}<button tabindex="-1" data-cat-act="add" data-cat-id="${esc(cat.id)}" data-role-id="${esc(role.id)}" title="在此分类新建">${I("plus", 12)}</button></span>
+                <span class="tree-acts">${(!cat.builtin && !cat.system) ? `<button tabindex="-1" data-cat-act="rename" data-cat-id="${esc(cat.id)}" title="重命名分组">${I("edit", 12)}</button><button tabindex="-1" data-cat-act="delete" data-cat-id="${esc(cat.id)}" title="删除分组">${I("trash", 12)}</button>` : ""}<button tabindex="-1" data-cat-act="add" data-cat-id="${esc(cat.id)}" data-role-id="${esc(role.id)}" title="在此分类新建">${I("plus", 12)}</button></span>
               </div>`;
             if (cOpen) {
               cPrompts.forEach((p) => {
@@ -275,7 +275,7 @@
     });
     S.flatItems = nav;
     if (!nav.length && !(S.tree.roles || []).length) {
-      el.innerHTML = emptyState("folder", "角色库为空", "创建角色，或检查内置库是否正确安装。", `<button class="btn primary sm" data-empty="newrole">新建角色</button>`);
+      el.innerHTML = emptyState("folder", "厂商库为空", "创建自定义厂商，或检查内置插件库是否正确安装。", `<button class="btn primary sm" data-empty="newrole">新建厂商</button>`);
       return;
     }
     if (S.cursor < 0 || S.cursor >= nav.length) {
@@ -283,7 +283,7 @@
       S.cursor = Math.max(0, curIdx);
     }
     if (!html) {
-      el.innerHTML = emptyState("folder", "展开角色查看提示词", "点击角色左侧箭头展开。内置开发角色已就绪。");
+      el.innerHTML = emptyState("folder", "展开厂商查看提示词", "点击厂商左侧箭头展开。内置开源厂商与 Skills 已就绪。");
     } else {
       el.innerHTML = html;
     }
@@ -600,12 +600,12 @@
   }
   async function renameRole(id) {
     const role = (S.tree.roles || []).find((r) => r.id === id); if (!role) return;
-    const name = prompt("重命名角色", role.name); if (!name || name === role.name) return;
+    const name = prompt("重命名厂商", role.name); if (!name || name === role.name) return;
     const r = await call("rename_role", id, name.trim());
     if (r && r.ok) { await refreshList(); toast("已重命名"); } else toast((r && r.error) || "无法重命名", { type: "warn" });
   }
   async function deleteRole(id) {
-    if (!(await confirmDialog({ title: "删除角色？", message: "其下提示词将移到「我的提示 › 未分类」。", ok: "删除", danger: true }))) return;
+    if (!(await confirmDialog({ title: "删除厂商？", message: "其下提示词将移到「我的提示 › 未分类」。", ok: "删除", danger: true }))) return;
     const r = await call("delete_role", id);
     if (r && r.ok) { await refreshList(); toast(`已删除，移动 ${r.moved || 0} 个提示词`); } else toast((r && r.error) || "无法删除", { type: "error" });
   }
@@ -636,12 +636,12 @@
     let cat = null;
     (S.tree.roles || []).forEach((r) => (r.categories || []).forEach((c) => { if (c.id === id) cat = c; }));
     if (!cat) return;
-    const name = prompt("重命名分类", cat.name); if (!name || name === cat.name) return;
+    const name = prompt("重命名分组", cat.name); if (!name || name === cat.name) return;
     const r = await call("rename_category", id, name.trim());
     if (r && r.ok) { await refreshList(); toast("已重命名"); } else toast((r && r.error) || "无法重命名", { type: "warn" });
   }
   async function deleteCategory(id) {
-    if (!(await confirmDialog({ title: "删除分类？", message: "其下提示词将移到「我的提示 › 未分类」。", ok: "删除", danger: true }))) return;
+    if (!(await confirmDialog({ title: "删除分组？", message: "其下提示词将移到「我的提示 › 未分类」。", ok: "删除", danger: true }))) return;
     const r = await call("delete_category", id);
     if (r && r.ok) { await refreshList(); toast(`已删除，移动 ${r.moved || 0} 个提示词`); } else toast((r && r.error) || "无法删除", { type: "error" });
   }
@@ -2213,13 +2213,13 @@
   const KEYS = [
     ["主窗口", [
       [["Ctrl", "N"], "新建提示词"], [["Ctrl", "D"], "复制一份当前提示词"], [["F2"], "重命名"], [["Delete"], "删除（列表中，可撤销）"],
-      [["Ctrl", "F"], "全局搜索"], [["↑", "↓"], "在提示词间切换"], [["←", "→"], "折叠 / 展开分类"], [["Ctrl", "S"], "立即保存（平时自动保存）"],
+      [["Ctrl", "F"], "全局搜索"], [["↑", "↓"], "在提示词间切换"], [["←", "→"], "折叠 / 展开分组"], [["Ctrl", "S"], "立即保存（平时自动保存）"],
       [["Ctrl", "I"], "插入变量"], [["Ctrl", "Enter"], "复制渲染结果"], [["Ctrl", "1/2/3"], "表单 / 预览 / 调试"], [["Ctrl", ","], "设置"], [["Ctrl", "Shift", "A"], "AI 工作室"], [["F1"], "帮助"]]],
-    ["角色 › 分类 › 提示", [
+    ["厂商 › 分组 › 提示词", [
       [["点击箭头"], "展开 / 折叠角色或分类"], [["分类 +"], "在该分类下新建提示词"], [["角色 +"], "新建提示词"],
-      [["复制后编辑"], "内置提示词只读，复制后可改"], [["面包屑"], "编辑器顶部显示当前角色 › 分类"]]],
+      [["复制后编辑"], "内置提示词只读，复制后可改"], [["面包屑"], "编辑器顶部显示当前厂商 › 分组"]]],
     ["// 浮框（在任意输入框）", [
-      [["/", "/"], "唤醒浮框"], [["输入文字"], "搜索名称 / 角色 / 分类"], [["↑", "↓"], "选择"], [["Enter"], "插入 / 有必填变量时填表"],
+      [["/", "/"], "唤醒浮框"], [["输入文字"], "搜索名称 / 厂商 / 分组"], [["↑", "↓"], "选择"], [["Enter"], "插入 / 有必填变量时填表"],
       [["Shift", "Enter"], "先填表再插入"], [["Ctrl", "Enter"], "立即插入（未填的用默认值）"], [["Tab"], "表单中下一项"], [["Esc"], "返回 / 取消（保留 //）"]]],
     ["生命周期", [
       [["收藏"], "收藏提示词（浮框优先；库内「收藏」页签）"], [["置顶"], "置顶到浮框最前（编辑器 ⋯ 菜单）"], [["版本"], "查看 / 保存 / 还原版本"],
@@ -3396,6 +3396,105 @@
     if (r.prompt && r.prompt.id) await openPrompt(r.prompt.id);
     toast("已用 AI 新建提示词");
   }
+
+  async function openPluginsMarketplace() {
+    const modal = $("#pluginsModal");
+    if (!modal) return toast("插件市场界面缺失", { type: "error" });
+    modal.classList.remove("hidden");
+    modal.setAttribute("aria-hidden", "false");
+    await refreshPluginsList();
+  }
+  async function refreshPluginsList() {
+    const box = $("#pluginsList");
+    if (!box) return;
+    box.innerHTML = `<div class="muted small">加载插件列表…</div>`;
+    const r = await call("list_plugins");
+    if (!r || !r.ok) {
+      box.innerHTML = `<div class="muted">加载失败：${esc((r && r.error) || "未知错误")}</div>`;
+      return;
+    }
+    const note = r.note ? `<p class="muted small">${esc(r.note)}<br>内部商店：${esc(r.store || "")}</p>` : "";
+    const cards = (r.plugins || []).map((p) => {
+      const installed = !!p.installed;
+      const enabled = p.enabled !== false;
+      const badge = installed
+        ? (enabled ? `<span class="badge">已安装</span>` : `<span class="badge off">已禁用</span>`)
+        : `<span class="badge off">未安装</span>`;
+      const title = p.name_zh || p.name || p.id;
+      const desc = p.description_zh || p.description || "";
+      const ver = p.local_version ? `版本 ${esc(p.local_version)} · ` : "";
+      const acts = [];
+      if (!installed) acts.push(`<button class="btn primary sm" data-plug="install" data-id="${esc(p.id)}">安装到内部商店</button>`);
+      else {
+        acts.push(`<button class="btn secondary sm" data-plug="update" data-id="${esc(p.id)}">更新</button>`);
+        acts.push(`<button class="btn ghost sm" data-plug="toggle" data-id="${esc(p.id)}" data-en="${enabled ? "0" : "1"}">${enabled ? "禁用" : "启用"}</button>`);
+        acts.push(`<button class="btn ghost sm" data-plug="uninstall" data-id="${esc(p.id)}">卸载</button>`);
+        acts.push(`<button class="btn ghost sm" data-plug="delete" data-id="${esc(p.id)}">删除</button>`);
+      }
+      if (p.repo) acts.push(`<button class="btn ghost sm" data-plug="repo" data-url="${esc(p.repo)}">上游</button>`);
+      return `<div class="plugin-card" data-id="${esc(p.id)}">
+        <h3>${badge}${esc(title)}</h3>
+        <div class="meta">${ver}${esc(p.license || "")} · ${esc(p.repo || "")}<br>${esc(desc)}</div>
+        <div class="acts">${acts.join("")}</div>
+      </div>`;
+    }).join("");
+    box.innerHTML = note + (cards || `<div class="muted">暂无插件</div>`);
+  }
+  async function onPluginAction(act, id, extra) {
+    if (act === "repo") {
+      try { await call("open_external", extra); } catch (e) { try { window.open(extra, "_blank"); } catch (e2) {} }
+      return;
+    }
+    if (act === "install") {
+      toast("正在安装到内部商店（不会写入 IDE 全局目录）…", { type: "info", ms: 4000 });
+      const r = await call("install_plugin", id, "");
+      if (!r || !r.ok) return toast((r && r.error) || "安装失败", { type: "error" });
+      toast(r.message || "已安装");
+    } else if (act === "update") {
+      toast("正在从 GitHub 更新插件…", { type: "info", ms: 4000 });
+      const r = await call("update_plugin", id);
+      if (!r || !r.ok) return toast((r && r.error) || "更新失败", { type: "error" });
+      toast(r.message || "已更新");
+    } else if (act === "uninstall") {
+      if (!(await confirmDialog({ title: "卸载插件？", message: "仅从 PromptBuilder 内部商店移除，不会影响 IDE 全局目录。", ok: "卸载", danger: true }))) return;
+      const r = await call("uninstall_plugin", id, true);
+      if (!r || !r.ok) return toast((r && r.error) || "卸载失败", { type: "error" });
+      toast(r.message || "已卸载");
+    } else if (act === "delete") {
+      if (!(await confirmDialog({ title: "删除插件？", message: "删除内部商店中的文件与记录。", ok: "删除", danger: true }))) return;
+      const r = await call("delete_plugin", id);
+      if (!r || !r.ok) return toast((r && r.error) || "删除失败", { type: "error" });
+      toast(r.message || "已删除");
+    } else if (act === "toggle") {
+      const en = extra === "1";
+      const r = await call("set_plugin_enabled", id, en);
+      if (!r || !r.ok) return toast((r && r.error) || "操作失败", { type: "error" });
+      toast(en ? "已启用" : "已禁用");
+    }
+    await refreshPluginsList();
+  }
+  function bindPluginsUI() {
+    const btn = $("#pluginsBtn");
+    if (btn) btn.onclick = () => openPluginsMarketplace();
+    const openDir = $("#pluginsOpenDirBtn");
+    if (openDir) openDir.onclick = async () => {
+      const r = await call("open_plugins_dir");
+      if (!r || !r.ok) toast((r && r.error) || "无法打开目录", { type: "error" });
+    };
+    document.addEventListener("click", (e) => {
+      const close = e.target.closest('[data-close="pluginsModal"]');
+      if (close) {
+        const modal = $("#pluginsModal");
+        if (modal) { modal.classList.add("hidden"); modal.setAttribute("aria-hidden", "true"); }
+      }
+      const actBtn = e.target.closest("#pluginsList [data-plug]");
+      if (actBtn) {
+        e.preventDefault();
+        onPluginAction(actBtn.dataset.plug, actBtn.dataset.id, actBtn.dataset.en || actBtn.dataset.url || "");
+      }
+    });
+  }
+
   function bindPromptDbUI() {
     const a1 = $("#aboutCheckPromptDb"); if (a1) a1.onclick = () => checkPromptDbUpdate();
     const a2 = $("#aboutUpdatePromptDb"); if (a2) a2.onclick = () => updatePromptDb();
@@ -3451,6 +3550,7 @@
     if (m && m.migrated) toast(`已从旧版本迁移 ${m.imported} 个提示词（原数据已备份到 legacy-2.x）`, { type: "info", ms: 5000 });
     else if (b.recovered) toast(b.recovered === "default" ? "提示词库文件损坏且没有可用备份，已保留损坏文件副本" : "提示词库文件损坏，已从自动备份恢复（损坏文件已另存）", { type: "warn", ms: 8000 });
     bindPromptDbUI();
+    bindPluginsUI();
     if (b.onboarding) setTimeout(openOnboarding, 250);
     setInterval(refreshQuick, 15000);
   }

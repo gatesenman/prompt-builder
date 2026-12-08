@@ -59,6 +59,9 @@
         <button class="btn ghost sm" id="aiBtn" title="AI 工作室 (Ctrl+Shift+A)：生成 / 改写 / 评审" aria-pressed="false" aria-label="AI 工作室"><i class="ic" data-icon="sparkles" data-size="14"></i><span class="tb-ai-label">AI</span></button>
       </div>
       <span class="tb-sep" aria-hidden="true"></span>
+      <div class="tb-group" role="group" aria-label="插件">
+        <button class="btn ghost" id="pluginsBtn" title="插件市场（仅安装到 PromptBuilder 内部商店）"><i class="ic" data-icon="puzzle" data-size="14"></i>插件</button>
+      </div>
       <div class="tb-group" role="group" aria-label="系统">
         <button class="btn ghost icon" id="helpBtn" title="帮助与快捷键 (F1)" aria-label="帮助与快捷键"><i class="ic" data-icon="help"></i></button>
         <button class="btn ghost icon" id="themeBtn" title="主题" aria-label="切换主题"><i class="ic" id="themeIcon"></i></button>
@@ -89,7 +92,7 @@
               <button role="menuitem" data-sort="name">名称 A–Z</button>
             </div>
           </div>
-          <button class="btn ghost icon" id="newRoleBtn" title="新建角色" aria-label="新建角色"><i class="ic" data-icon="folder" data-size="14"></i></button>
+          <button class="btn ghost icon" id="newRoleBtn" title="新建厂商（自定义）" aria-label="新建厂商（自定义）"><i class="ic" data-icon="folder" data-size="14"></i></button>
           <button class="btn ghost icon lib-new" id="newBtn" title="新建提示词 (Ctrl+N)" aria-label="新建提示词 (Ctrl+N)"><i class="ic" data-icon="plus" data-size="14"></i></button>
         </div>
       </div>
@@ -108,7 +111,7 @@
       </div>
       <div class="tag-bar" id="tagBar" hidden></div>
       <div class="starters" id="starters" hidden></div>
-      <div class="list tree" id="list" role="tree" tabindex="0" aria-label="角色 › 提示词"></div>
+      <div class="list tree" id="list" role="tree" tabindex="0" aria-label="厂商 › 提示词"></div>
     </section>
 
     <div class="splitter" id="splitList" data-split="list" role="separator" aria-orientation="vertical" aria-label="调整提示词库宽度" title="拖动调整宽度 · 双击恢复默认"></div>
@@ -467,5 +470,19 @@
 <script src="js/icons.js"></script>
 <script src="js/md.js"></script>
 <script src="js/app.js"></script>
+
+  <div class="modal-back hidden" id="pluginsModal" aria-hidden="true">
+    <div class="modal lg" role="dialog" aria-modal="true" aria-labelledby="pluginsTitle">
+      <div class="modal-head"><h2 id="pluginsTitle">插件市场</h2><span class="spacer"></span>
+        <button class="btn ghost icon" id="pluginsOpenDirBtn" title="打开内部插件目录">目录</button>
+        <button class="btn ghost icon modal-x" data-close="pluginsModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small">插件只安装到 PromptBuilder 内部商店，用于即用即走统一管理。不会写入 ~/.claude/skills、.agents/skills 或项目目录。</p>
+        <div id="pluginsList" class="plugins-list"></div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
