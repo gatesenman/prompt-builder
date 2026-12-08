@@ -1,7 +1,7 @@
 # 安装与卸载
 
 ## 安装
-1. 运行 `PromptBuilder-Setup-2.7.0.exe`（正在运行的 2.6 会自动保存并退出；更早的版本由安装程序提示关闭）
+1. 运行 `PromptBuilder-Setup-2.14.0.exe`（正在运行的 2.6 会自动保存并退出；更早的版本由安装程序提示关闭）
 2. 向导：欢迎 → 选择路径 → 勾选任务（桌面快捷方式 / 开机自启）→ 安装 → 完成
 3. 默认路径：`%LOCALAPPDATA%\Programs\PromptBuilder`（无需管理员权限）
 4. 覆盖安装 2.x 即可升级，AppId 不变
@@ -25,6 +25,7 @@
 - `prompts.json.bak`、`backups\` 自动备份（最近 10 份）
 - `logs\` 运行日志与崩溃记录
 - `launch-intent.json` 管理员模式下普通启动转交给计划任务时的临时文件（自动删除）
+- `plugins\` 内部插件商店（2.14+；不写入 IDE 全局 Skills）
 - `legacy-2.x\` 2.x 旧数据备份（仅升级后存在）
 
 ## WebView2

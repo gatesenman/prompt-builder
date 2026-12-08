@@ -2,37 +2,38 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · **Русский**
 
-Рабочая среда построения и управления промптами: пишите и организуйте промпты, импортируйте пакеты навыков и по желанию вызывайте LLM для генерации или доработки.
+Рабочее место для создания и управления промптами. Каталог **Вендор › Группа › Промпт** и встроенный **маркетплейс плагинов**. Файлы читаются только из внутреннего хранилища (не пишутся в глобальные IDE skills).
 
-PromptBuilder — серверная часть на Python плюс веб-интерфейс. Версия **2.13.1** записана в `VERSION.txt` и в существующем README. Готовых установщиков в этом репозитории нет.
+Версия **2.14.0** в `VERSION.txt`.
+
+## Новое в 2.14
+
+- Встроенный каталог **Вендор › Группа › Промпт** (~**3469** промптов, **9** вендоров: prompts.chat + инженерные skill-пакеты).
+- Жизненный цикл **маркетплейса**: установка / обновление / удаление / удаление файлов / вкл / выкл.
+- Плагины **только** во внутреннее хранилище PromptBuilder (`%LOCALAPPDATA%\PromptBuilder\plugins` или `~/.prompt_builder/plugins`). Никогда в `~/.claude/skills`, `.agents/skills` или agent-папки проекта.
+- Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## Снимки экрана
 
-![Редактор промптов с переменными шаблона и полями формы](docs/screenshots/01-main.png)
+![Главное окно: Вендор › Группа › Промпт (v2.14.0)](docs/screenshots/01-main.png)
 
-*Редактор промптов с переменными шаблона и полями формы*
+*Главное окно — дерево **Вендор › Группа › Промпт**; заголовок **v2.14.0**.*
 
-![Быстрый выбор: поиск и вставка сохранённых промптов](docs/screenshots/02-quick-pick.png)
+![Маркетплейс плагинов (только внутреннее хранилище)](docs/screenshots/02-plugins.png)
 
-*Быстрый выбор: поиск и вставка сохранённых промптов*
+*Маркетплейс — установка / обновление / удаление. Только внутреннее хранилище.*
 
-![Диалог настроек: вызов через //, положение всплывающего окна и исключённые программы](docs/screenshots/03-settings.png)
+![Настройки → О программе: 2.14.0](docs/screenshots/03-settings.png)
 
-*Диалог настроек: вызов через //, положение всплывающего окна и исключённые программы*
-
-## Возможности
-
-- Настольная рабочая среда для промптов и навыков (см. корневой README и `docs/`).
-- Импортируйте пакеты навыков через `PromptBuilder-skills-import.json`.
-- Серверная часть на Python плюс веб-интерфейс; в Windows можно использовать `启动.bat` или `run.py`.
-
-## Требования
-
-Python и зависимости из `requirements.txt`.
+*Настройки → О программе — версия **2.14.0**, копирайт и статус БД промптов.*
 
 ## Установка
 
-Можно запускать из корня репозитория (`run.py`, `requirements.txt`, `src/`, `web/`). Готовых установщиков нет.
+### Установщик Windows (рекомендуется)
+
+Скачайте **`PromptBuilder-Setup-2.14.0.exe`** из [Release v2.14.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0).
+
+### Запуск из исходников
 
 ```bash
 python -m venv .venv
@@ -43,39 +44,33 @@ pip install -r requirements.txt
 python run.py
 ```
 
-В Windows можно также дважды щёлкнуть `启动.bat`. См. `docs/INSTALL.md` и `docs/BUILD.md` об установке и сборке.
+См. [docs/INSTALL.md](docs/INSTALL.md) и [docs/BUILD.md](docs/BUILD.md).
 
-## Технологии
+## Documentation
 
-- Python
-- Веб-интерфейс (`web/`)
+- [Install guide](docs/INSTALL.md)
+- [Build guide](docs/BUILD.md)
+- [Changelog](docs/CHANGELOG.md)
 
-## Документация
+## Contributing
 
-- [Руководство по установке](docs/INSTALL.md)
-- [Руководство по сборке](docs/BUILD.md)
-- [Журнал изменений](docs/CHANGELOG.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-## Участие
+## License
 
-Приветствуются обращения и запросы на слияние. См. [CONTRIBUTING.md](CONTRIBUTING.md). Если есть [SECURITY.md](SECURITY.md), сообщайте о проблемах безопасности конфиденциально по описанной там процедуре и соблюдайте [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+MIT — see [LICENSE](LICENSE).
 
-## Лицензия
+## Version check and updates
 
-В этом репозитории нет файла LICENSE, поэтому лицензия не указана.
-
-## 版本检查与更新
-
-- **当前版本**：见本仓库 `package.json` / `VERSION` / 应用关于对话框中的版本号。
-- **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在桌面应用中使用 **帮助 → 检查更新…**（若提供）。
-- **在线更新**：桌面安装版可从关于/帮助入口下载最新 Release 安装包并打开安装；库与 CLI 请使用对应包管理器或 `git pull` 后按文档重新安装。
-- **命令行检查（可选）**：
+- **Current**: `VERSION.txt` / About (**2.14.0**).
+- **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
+- **CLI**:
 
 ```bash
 curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
 
-## 版权说明
+## Copyright
 
 Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 

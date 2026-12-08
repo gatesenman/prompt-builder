@@ -1,57 +1,50 @@
 # PromptBuilder 提示词工作台
 
-## 2.14 厂商 › 分组 › 提示词 · 插件市场
-
-- 内置目录改为 **厂商 › 分组 › 提示词**（prompts.chat + 多家工程 Skills）。
-- **插件市场**：安装 / 卸载 / 删除 / 更新 / 启用禁用；插件只进入 PromptBuilder **内部商店**，不写入 `~/.claude/skills`、`.agents/skills` 或项目目录。
-- 每条提示词说明：在 PromptBuilder 内即用即走统一管理，相关文件从内部插件目录读取。
-- 版权：Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
-
-
 [English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
 
-提示词构建与技能管理工作台：编写和组织提示词，导入技能包，并可选用大模型生成或精修。
+提示词构建与技能管理工作台：以 **厂商 › 分组 › 提示词** 浏览大型中英双语目录，并在应用内 **插件市场** 管理技能包。提示词在 PromptBuilder 内即用即走，相关文件从程序内部插件商店读取——**不会**安装到 IDE 全局 Skills 目录。
 
-PromptBuilder 由 Python 后端和 Web 界面组成。版本 **2.14.0** 记录在 `VERSION.txt` 和现有说明中。本仓库不包含现成安装包。
+版本 **2.14.0** 记录在 `VERSION.txt`。
+
+## 2.14 新特性
+
+- 内置目录改为 **厂商 › 分组 › 提示词**（约 **3469** 条，**9** 家厂商）：[prompts.chat](https://github.com/f/prompts.chat) 以及多家工程 Skills（gstack、mattpocock/skills、BMAD-METHOD、addyosmani/agent-skills、superpowers、OpenSpec、100x-engineer-skill、ponytail）。
+- **插件市场**全生命周期：安装 / 更新 / 卸载 / 删除 / 启用 / 禁用。
+- 插件**只**进入 PromptBuilder **内部商店**（Windows：`%LOCALAPPDATA%\PromptBuilder\plugins`；其他：`~/.prompt_builder/plugins`）。**不会**写入 `~/.claude/skills`、`.agents/skills` 或项目内 agent 目录。
+- 每条提示词说明：在本软件内使用，并从内部插件目录读取相关文件。
+- 版权：Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## 界面截图
 
-![提示词编辑器：模板变量与表单字段](docs/screenshots/01-main.png)
+![主界面：厂商 › 分组 › 提示词树与编辑器（v2.14.0）](docs/screenshots/01-main.png)
 
-*提示词编辑器：模板变量与表单字段*
+*主界面 — 左侧为 **厂商 › 分组 › 提示词** 树（prompts.chat + 工程 Skills 厂商）；中间编辑器；右侧表单 / 预览。标题栏显示 **v2.14.0**。*
 
-![快速选择：搜索并插入已保存的提示词](docs/screenshots/02-quick-pick.png)
+![插件市场：仅安装到内部商店的安装 / 更新 / 卸载](docs/screenshots/02-plugins.png)
 
-*快速选择：搜索并插入已保存的提示词*
+*插件市场 — 安装、更新、禁用、卸载、删除。插件**只**装进 PromptBuilder 内部商店（绝不会写入 `~/.claude`、`.agents` 或项目目录）。*
 
-![设置对话框：// 唤醒、浮框位置与排除的程序](docs/screenshots/03-settings.png)
+![设置 → 关于：版本 2.14.0、版权与提示词库状态](docs/screenshots/03-settings.png)
 
-*设置对话框：// 唤醒、浮框位置与排除的程序*
-
-## 2.13 提示词库
-
-- **2.14.0 全量双语**：内置 prompts.chat 每条均有中英文（`body_zh`/`body_en`）；缺译部分经 DeepSeek 全量补全。
-
-
-- 内置 **[prompts.chat](https://github.com/f/prompts.chat)** 开源提示词（中英双语；提示词数据 CC0）。
-- **检查 / 在线更新提示词库**：设置 → 关于 →「检查提示词库更新」「从 GitHub 更新」。
-- **分类管理**：角色下可新建分类，手动添加或用 **AI 添加提示词**（需在设置中配置 API Key，密钥仅存本机）。
-- **提示词版本**：关于页显示当前提示词库版本标签（bundled 或在线 etag/sha）。
-- **版权**：gaosichun540（ken，x.com）。
+*设置 → 关于 — 应用版本 **2.14.0**、版权说明、数据目录，以及 prompts.chat 库状态（内置约 3469 条）。*
 
 ## 功能特性
 
-- 用于提示词和技能的桌面工作台（详见根目录说明和 `docs/`）。
-- 可通过 `PromptBuilder-skills-import.json` 导入技能包。
-- Python 后端加 Web 界面；Windows 上可用 `启动.bat` 或 `run.py`。
-
-## 运行环境
-
-需要 Python 以及 `requirements.txt` 中的依赖。
+- **中英双语目录**（EN + ZH 字段），按厂商 / 分组导航与搜索。
+- **应用内解耦** — 提示词在 PromptBuilder 内使用；相关 Skill 文件从内部插件商店读取，不写入 IDE Skills 目录。
+- **市场全生命周期** — 对内置与可选包进行安装、更新、卸载、删除、启用 / 禁用。
+- **AI 添加** — 按描述生成新提示词（在设置 → AI 配置自备 API Key，密钥仅存本机）。
+- **提示词库 / GitHub 更新** — 设置 → 关于可检查或从 GitHub 刷新 prompts.chat 数据库。
+- 桌面工作台：`//` 快速选择、模板变量、Markdown 预览、本地版本历史。
+- 关于页提供版权与版本检查，并可打开 GitHub Releases。
 
 ## 安装
 
-可从仓库根目录运行（`run.py`、`requirements.txt`、`src/`、`web/`）。本仓库不含现成安装包。
+### Windows 安装包（推荐）
+
+从 [v2.14.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0) 下载 **`PromptBuilder-Setup-2.14.0.exe`**（未签名；Windows 可能提示 SmartScreen）。
+
+### 从源码运行
 
 ```bash
 python -m venv .venv
@@ -62,12 +55,16 @@ pip install -r requirements.txt
 python run.py
 ```
 
-Windows 也可双击 `启动.bat`。安装与构建细节见 `docs/INSTALL.md` 和 `docs/BUILD.md`。
+Windows 也可双击 `启动.bat`。详见 [docs/INSTALL.md](docs/INSTALL.md) 与 [docs/BUILD.md](docs/BUILD.md)。
+
+## 运行环境
+
+需要 Python 以及 `requirements.txt` 中的依赖（桌面壳使用 pywebview；Windows 需要 WebView2）。
 
 ## 技术栈
 
-- Python
-- Web UI (`web/`)
+- Python 后端（`src/`）
+- Web UI（`web/`），嵌入桌面壳运行
 
 ## 相关文档
 
@@ -89,16 +86,19 @@ Windows 也可双击 `启动.bat`。安装与构建细节见 `docs/INSTALL.md` �
 
 ## 版本检查与更新
 
-- **当前版本**：见本仓库 `package.json` / `VERSION` / 应用关于对话框中的版本号。
-- **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在桌面应用中使用 **帮助 → 检查更新…**（若提供）。
-- **在线更新**：桌面安装版可从关于/帮助入口下载最新 Release 安装包并打开安装；库与 CLI 请使用对应包管理器或 `git pull` 后按文档重新安装。
+- **当前版本**：`VERSION.txt` / 关于对话框（**2.14.0**）。
+- **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在设置 → 关于使用「检查应用更新」。
+- **在线更新**：桌面安装版可从关于页下载最新 Release 安装包；源码运行请 `git pull` 后按需重装依赖。
 - **命令行检查（可选）**：
 
 ```bash
 curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
 
+## 更新日志
+
+完整历史见 [docs/CHANGELOG.md](docs/CHANGELOG.md)（含 2.14.0 与更早的 2.13 / 2.12 说明）。
+
 ## 版权说明
 
 Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
-

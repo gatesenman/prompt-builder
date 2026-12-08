@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.14.0 — 厂商 › 分组 › 提示词 · 内部插件市场
+
+- 内置目录改为 **厂商 › 分组 › 提示词**（约 3469 条 / 9 家厂商：prompts.chat + gstack、mattpocock/skills、BMAD-METHOD、addyosmani/agent-skills、superpowers、OpenSpec、100x-engineer-skill、ponytail）。
+- **插件市场**全生命周期：安装 / 更新 / 卸载 / 删除 / 启用 / 禁用；插件只进入 PromptBuilder 内部商店（`%LOCALAPPDATA%/PromptBuilder/plugins` 或 `~/.prompt_builder/plugins`），不写入 `~/.claude/skills`、`.agents/skills` 或项目 agent 目录。
+- 提示词在应用内即用即走，相关文件从内部插件目录读取。
+- 文档：README（多语言）与 `docs/screenshots/` 更新为 2.14 真实界面（主树 / 插件市场 / 关于）；修正插件市场遮罩样式（`.modal-back` / `.modal.lg`）。
+- 版权：Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）。
+- Windows 安装包：`PromptBuilder-Setup-2.14.0.exe`（见 GitHub Release）。
+
 ## 2.13.1 — 全量中英双语内置提示词
 
 - 对 prompts.chat 内置 TEXT 提示词做 **全量** 简体中文翻译（DeepSeek），每条均保留 `body_en`/`name_en` 与 `body_zh`/`name_zh`；不再有仅英文条目。
