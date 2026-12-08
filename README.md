@@ -4,7 +4,7 @@
 
 A prompt building and management workbench: write and organize prompts, import skill packs, and optionally call an LLM to generate or refine them.
 
-PromptBuilder is a Python backend plus a web UI. Version **2.12.8** is recorded in `VERSION.txt` and the existing README. Ready-made installers are not included in this repository.
+PromptBuilder is a Python backend plus a web UI. Version **2.13.0** is recorded in `VERSION.txt` and the existing README. Ready-made installers are not included in this repository.
 
 ## Screenshots
 

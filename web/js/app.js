@@ -1,4 +1,4 @@
-/* PromptBuilder 2.12.8 — role system prompt · lint · rev diff · cases · DnD/MD from 2.12.7
+/* PromptBuilder 2.13.0 — prompts.chat bilingual · categories · prompt DB sync · AI add
    + insert-variable menu, onboarding, F1 help, toasts with undo, settings (theme / admin mode) */
 (() => {
   "use strict";

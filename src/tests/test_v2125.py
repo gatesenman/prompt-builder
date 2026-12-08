@@ -1,4 +1,4 @@
-"""2.12.5 / 2.12.8 — library scope tabs · labeled count · prune rare UI."""
+"""2.12.5 / 2.13.0 — library scope tabs · labeled count · prune rare UI."""
 from __future__ import annotations
 import re
 import unittest
@@ -10,13 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 class TestVersion2125(unittest.TestCase):
     def test_version_files(self):
         ver = (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "2.12.8")
+        self.assertEqual(ver, "2.13.0")
         api = (ROOT / "src" / "api.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.12.8"', api)
+        self.assertIn('APP_VERSION = "2.13.0"', api)
         iss = (ROOT / "installer" / "PromptBuilder.iss").read_text(encoding="utf-8")
-        self.assertIn('#define MyAppVersion "2.12.8"', iss)
+        self.assertIn('#define MyAppVersion "2.13.0"', iss)
         setup = (ROOT / "installer" / "setup_main.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.12.8"', setup)
+        self.assertIn('APP_VERSION = "2.13.0"', setup)
 
 
 class TestLibScopeTabs(unittest.TestCase):
@@ -38,7 +38,7 @@ class TestLibScopeTabs(unittest.TestCase):
         self.assertIn("归档", chunk)
         self.assertIn('aria-selected="true"', chunk)
         self.assertIn('aria-selected="false"', chunk)
-        # 2.12.8: no library more menu / batch chrome
+        # 2.13.0: no library more menu / batch chrome
         self.assertNotIn('id="libMoreBtn"', html)
         self.assertNotIn('id="libMoreMenu"', html)
         self.assertNotIn('id="batchToggle"', html)

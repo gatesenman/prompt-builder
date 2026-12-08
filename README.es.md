@@ -4,7 +4,7 @@
 
 Un banco de trabajo de construcción y gestión de indicaciones: escriba y organice indicaciones, importe paquetes de habilidades y, de forma opcional, llame a un LLM para generarlas o refinarlas.
 
-PromptBuilder es un backend Python más una IU web. La versión **2.12.8** consta en `VERSION.txt` y en el README existente. Este repositorio no incluye instaladores listos.
+PromptBuilder es un backend Python más una IU web. La versión **2.13.0** consta en `VERSION.txt` y en el README existente. Este repositorio no incluye instaladores listos.
 
 ## Capturas de pantalla
 

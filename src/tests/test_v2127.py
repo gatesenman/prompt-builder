@@ -1,4 +1,4 @@
-"""2.12.8 — move prompt to role · reorder roles · MD toolbar / split · DnD markers."""
+"""2.13.0 — move prompt to role · reorder roles · MD toolbar / split · DnD markers."""
 from __future__ import annotations
 import os
 import sys
@@ -13,16 +13,16 @@ sys.path.insert(0, str(ROOT / "src"))
 class TestVersion2127(unittest.TestCase):
     def test_version_files(self):
         ver = (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "2.12.8")
+        self.assertEqual(ver, "2.13.0")
         api = (ROOT / "src" / "api.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.12.8"', api)
+        self.assertIn('APP_VERSION = "2.13.0"', api)
         self.assertIn("def move_prompt_to_role", api)
         iss = (ROOT / "installer" / "PromptBuilder.iss").read_text(encoding="utf-8")
-        self.assertIn('#define MyAppVersion "2.12.8"', iss)
+        self.assertIn('#define MyAppVersion "2.13.0"', iss)
         setup = (ROOT / "installer" / "setup_main.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.12.8"', setup)
+        self.assertIn('APP_VERSION = "2.13.0"', setup)
         cl = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("## 2.12.8", cl)
+        self.assertIn("## 2.13.0", cl)
 
 
 class TempStore(unittest.TestCase):

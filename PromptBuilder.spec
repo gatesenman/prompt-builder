@@ -9,7 +9,7 @@ app_modules = [
     'winapi', 'winput', 'keyhook', 'caret', 'quickpick',
     'tray_icon', 'autostart', 'atomic_io', 'applog', 'textcheck', 'elevation',
     'revisions_store', 'history_store',
-    'ai_crypto', 'ai_providers', 'ai_service', 'prompt_catalog', 'prompts_chat_import',
+    'ai_crypto', 'ai_providers', 'ai_service', 'prompt_catalog', 'prompts_chat_import', 'github_release_update',
 ]
 try:
     comtypes_mods = ['comtypes', 'comtypes.client', 'comtypes.automation', 'comtypes.stream'] + \
