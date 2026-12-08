@@ -4,7 +4,7 @@
 
 Eine Werkbank zum Bauen und Verwalten von Prompts: Schreiben und ordnen Sie Prompts, importieren Sie Fähigkeitspakete und rufen Sie optional ein LLM auf, um sie zu erzeugen oder zu verfeinern.
 
-PromptBuilder ist ein Python-Backend plus eine Web-Oberfläche. Version **2.12.8** steht in `VERSION.txt` und im vorhandenen README. Fertige Installer sind in diesem Repository nicht enthalten.
+PromptBuilder ist ein Python-Backend plus eine Web-Oberfläche. Version **2.13.0** steht in `VERSION.txt` und im vorhandenen README. Fertige Installer sind in diesem Repository nicht enthalten.
 
 ## Screenshots
 

@@ -959,7 +959,23 @@ class Api:
         }
 
     def check_app_update(self) -> dict:
-        """Compare APP_VERSION with latest GitHub release tag (app installer update, not prompt DB)."""
+        """Compare APP_VERSION with latest GitHub release (app installer update, not prompt DB)."""
+        try:
+            from github_release_update import check_for_update
+            info = check_for_update("prompt-builder", APP_VERSION, owner="gatesenman")
+            return {
+                "ok": bool(info.ok),
+                "update_available": bool(info.available),
+                "current": info.current or APP_VERSION,
+                "latest": info.latest or APP_VERSION,
+                "release_url": info.release_url or "https://github.com/gatesenman/prompt-builder/releases",
+                "download_url": info.download_url or "",
+                "name": info.asset_name or "",
+                "message": info.message or "",
+                "error": None if info.ok else info.message,
+            }
+        except Exception:
+            pass
         import json
         import urllib.request
         url = "https://api.github.com/repos/gatesenman/prompt-builder/releases/latest"

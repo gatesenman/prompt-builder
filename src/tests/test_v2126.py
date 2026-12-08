@@ -1,4 +1,4 @@
-"""2.12.8 — archive scope tab · remove library more/batch chrome."""
+"""2.13.0 — archive scope tab · remove library more/batch chrome."""
 from __future__ import annotations
 import unittest
 from pathlib import Path
@@ -9,15 +9,15 @@ ROOT = Path(__file__).resolve().parents[2]
 class TestVersion2126(unittest.TestCase):
     def test_version_files(self):
         ver = (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "2.12.8")
+        self.assertEqual(ver, "2.13.0")
         api = (ROOT / "src" / "api.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.12.8"', api)
+        self.assertIn('APP_VERSION = "2.13.0"', api)
         iss = (ROOT / "installer" / "PromptBuilder.iss").read_text(encoding="utf-8")
-        self.assertIn('#define MyAppVersion "2.12.8"', iss)
+        self.assertIn('#define MyAppVersion "2.13.0"', iss)
         setup = (ROOT / "installer" / "setup_main.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.12.8"', setup)
+        self.assertIn('APP_VERSION = "2.13.0"', setup)
         cl = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("## 2.12.8", cl)
+        self.assertIn("## 2.13.0", cl)
 
 
 class TestLibScopeArchTab(unittest.TestCase):

@@ -4,7 +4,7 @@
 
 Uma bancada de construção e gestão de pedidos: escreva e organize pedidos, importe pacotes de competências e, de forma opcional, chame um LLM para os gerar ou refinar.
 
-O PromptBuilder é um backend Python mais uma IU Web. A versão **2.12.8** está registada em `VERSION.txt` e no README existente. Este repositório não inclui instaladores prontos.
+O PromptBuilder é um backend Python mais uma IU Web. A versão **2.13.0** está registada em `VERSION.txt` e no README existente. Este repositório não inclui instaladores prontos.
 
 ## Capturas de ecrã
 

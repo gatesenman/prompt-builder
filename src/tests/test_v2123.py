@@ -10,13 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 class TestVersion2123(unittest.TestCase):
     def test_version_files(self):
         ver = (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "2.12.8")
+        self.assertEqual(ver, "2.13.0")
         api = (ROOT / "src" / "api.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.12.8"', api)
+        self.assertIn('APP_VERSION = "2.13.0"', api)
         iss = (ROOT / "installer" / "PromptBuilder.iss").read_text(encoding="utf-8")
-        self.assertIn('#define MyAppVersion "2.12.8"', iss)
+        self.assertIn('#define MyAppVersion "2.13.0"', iss)
         setup = (ROOT / "installer" / "setup_main.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.12.8"', setup)
+        self.assertIn('APP_VERSION = "2.13.0"', setup)
 
 
 class TestNoCopyResultInSideHeader(unittest.TestCase):
@@ -46,7 +46,7 @@ class TestNoCopyResultInSideHeader(unittest.TestCase):
 class TestLibHeadIconButtons(unittest.TestCase):
     def test_new_icon_only_and_no_head_fav(self):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-        # 2.12.8: standalone #favFilter removed from lib head; scope tabs instead
+        # 2.13.0: standalone #favFilter removed from lib head; scope tabs instead
         self.assertNotIn('id="favFilter"', html)
         self.assertIn('id="libScopeAll"', html)
         self.assertIn('id="libScopeFav"', html)
@@ -57,7 +57,7 @@ class TestLibHeadIconButtons(unittest.TestCase):
         self.assertIn("icon", nb)
         self.assertIn('title="新建提示词 (Ctrl+N)"', nb)
         self.assertNotIn("新建</", nb)
-        # peers already icon; 2.12.8: no libMore
+        # peers already icon; 2.13.0: no libMore
         self.assertNotIn('id="libMoreBtn"', html)
         self.assertIn('id="newRoleBtn"', html)
         css = (ROOT / "web" / "css" / "app.css").read_text(encoding="utf-8")
