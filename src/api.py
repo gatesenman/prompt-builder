@@ -661,28 +661,8 @@ class Api:
                 snapshot(prompts_path(), backups_dir(), keep=10, min_interval_s=0)
             except Exception:
                 pass
-            with zipfile.ZipFile(path, "r") as zf:
-                names = zf.namelist()
-                # only allow known data files — never extract arbitrary paths
-                allowed = {"prompts.json", "settings.json", "revisions.json", "fill_history.json",
-                           "prompts.json.bak", "settings.json.bak", "revisions.json.bak",
-                           "fill_history.json.bak"}
-                extracted = []
-                for name in names:
-                    # normalize + reject path traversal
-                    norm = name.replace("\\", "/").lstrip("/")
-                    if ".." in norm.split("/"):
-                        continue
-                    base = norm.split("/")[-1]
-                    if base not in allowed and not (
-                        norm.startswith("backups/") and base.endswith(".json")
-                    ):
-                        continue
-                    target = root / Path(norm)
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    with zf.open(name) as src, open(target, "wb") as dst:
-                        shutil.copyfileobj(src, dst)
-                    extracted.append(norm)
+            from atomic_io import extract_backup_zip
+            extracted = extract_backup_zip(Path(path), root)
             # reload in-memory stores
             self._store.load()
             if self._revisions:
@@ -1186,7 +1166,7 @@ class Api:
     def save_ai_profile(self, profile: dict) -> dict:
         """Create or update a provider profile. Pass api_key to set/replace; omit/empty to keep."""
         import uuid
-        from ai_crypto import encrypt_secret
+        from ai_crypto import decrypt_secret, encrypt_secret, is_masked_secret
         profile = dict(profile or {})
         s = load_settings()
         profiles = list(s.get("ai_profiles") or [])
@@ -1196,7 +1176,8 @@ class Api:
             pid = "aip-" + uuid.uuid4().hex[:10]
         existing = next((p for p in profiles if p.get("id") == pid), None)
         api_key = profile.get("api_key")
-        if api_key is None or api_key == "":
+        existing_plain = decrypt_secret((existing or {}).get("api_key_enc") or "")
+        if api_key is None or str(api_key).strip() == "" or is_masked_secret(str(api_key), existing_plain):
             enc = (existing or {}).get("api_key_enc") or ""
         else:
             enc = encrypt_secret(str(api_key).strip())
