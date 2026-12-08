@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path $PSScriptRoot -Parent
 Set-Location $Root
 $Version = (Get-Content VERSION.txt -Raw).Trim()
-if (-not $Version) { $Version = "2.14.0" }
+if (-not $Version) { $Version = "2.15.0" }
 $sw = [Diagnostics.Stopwatch]::StartNew()
 
 function Ensure-Dir([string]$Path) {
