@@ -272,6 +272,10 @@ table.vars td.mono { font-family: var(--mono); font-size: var(--fs-xs); color: v
 /* overlays / modals */
 .overlay { position: fixed; inset: 0; z-index: 100; background: var(--scrim); backdrop-filter: blur(2px);
   display: flex; align-items: flex-start; justify-content: center; padding-top: 8vh; animation: fade 120ms ease; }
+.modal-back { position: fixed; inset: 0; z-index: 100; background: var(--scrim); backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center; padding: var(--s4); }
+.modal.lg { width: min(820px, 96vw); max-height: 86vh; }
+
 @keyframes fade { from { opacity: 0; } }
 .modal { width: min(560px, 94vw); max-height: 84vh; display: flex; flex-direction: column; background: var(--bg-1); border: 1px solid var(--border);
   border-radius: 14px; box-shadow: var(--shadow-lg); animation: pop 160ms cubic-bezier(.2,.9,.3,1.1); overflow: hidden; }

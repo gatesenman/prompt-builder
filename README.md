@@ -1,57 +1,50 @@
 # PromptBuilder
 
-## 2.14 厂商 › 分组 › 提示词 · 插件市场
-
-- 内置目录改为 **厂商 › 分组 › 提示词**（prompts.chat + 多家工程 Skills）。
-- **插件市场**：安装 / 卸载 / 删除 / 更新 / 启用禁用；插件只进入 PromptBuilder **内部商店**，不写入 `~/.claude/skills`、`.agents/skills` 或项目目录。
-- 每条提示词说明：在 PromptBuilder 内即用即走统一管理，相关文件从内部插件目录读取。
-- 版权：Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
-
-
 **English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
 
-A prompt building and management workbench: write and organize prompts, import skill packs, and optionally call an LLM to generate or refine them.
+A prompt building and management workbench: browse a large bilingual catalog, organize prompts as **Vendor › Group › Prompt**, and manage skill packs through an **in-app plugin marketplace**. Prompts are used inside PromptBuilder and read related files from the app’s internal plugin store — they are never installed into IDE global skill directories.
 
-PromptBuilder is a Python backend plus a web UI. Version **2.14.0** is recorded in `VERSION.txt` and the existing README. Ready-made installers are not included in this repository.
+Version **2.14.0** is recorded in `VERSION.txt`.
+
+## What’s new in 2.14
+
+- Built-in catalog is **Vendor › Group › Prompt** (~**3469** prompts, **9** vendors): [prompts.chat](https://github.com/f/prompts.chat) plus engineering skill packs (gstack, mattpocock/skills, BMAD-METHOD, addyosmani/agent-skills, superpowers, OpenSpec, 100x-engineer-skill, ponytail).
+- **Plugin marketplace** lifecycle: install / update / uninstall / delete / enable / disable.
+- Plugins go **only** to PromptBuilder’s internal store (`%LOCALAPPDATA%\PromptBuilder\plugins` on Windows, or `~/.prompt_builder/plugins`). They are **never** written to `~/.claude/skills`, `.agents/skills`, or project agent directories.
+- Each prompt notes in-app use and that related files are read from the internal plugin directory.
+- Copyright: Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## Screenshots
 
-![Prompt editor with template variables and form fields](docs/screenshots/01-main.png)
+![Main window: Vendor › Group › Prompt tree and editor (v2.14.0)](docs/screenshots/01-main.png)
 
-*Prompt editor with template variables and form fields*
+*Main window — left tree is **Vendor › Group › Prompt** (prompts.chat + engineering skill vendors); center editor; right form / preview. Title bar shows **v2.14.0**.*
 
-![Quick Pick: search and insert saved prompts](docs/screenshots/02-quick-pick.png)
+![Plugin marketplace: install / update / uninstall to the internal store only](docs/screenshots/02-plugins.png)
 
-*Quick Pick: search and insert saved prompts*
+*Plugin marketplace — install, update, disable, uninstall, and delete. Plugins are installed **only** into PromptBuilder’s internal store (never `~/.claude`, `.agents`, or project trees).*
 
-![Settings dialog: // wake-up, popup position, and excluded apps](docs/screenshots/03-settings.png)
+![Settings → About: version 2.14.0, copyright, and prompt DB status](docs/screenshots/03-settings.png)
 
-*Settings dialog: // wake-up, popup position, and excluded apps*
-
-## 2.13 Prompt library
-
-- **2.14.0**: every bundled prompt is fully bilingual EN+ZH (DeepSeek completed remaining Chinese).
-
-
-- Built-in catalog from **[prompts.chat](https://github.com/f/prompts.chat)** (world's largest open-source prompt library; prompt data CC0), with **EN + ZH** fields. Chinese text where available from [awesome-chatgpt-prompts-zh-CN](https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN) (CC0).
-- **Prompt DB version / online update**: Settings → About → check or update from GitHub (`prompts.csv`).
-- **Categories**: Role › Category › Prompt; create/rename/delete categories; add prompts into a category.
-- **AI add**: generate a new prompt from a description (configure your own API key in Settings → AI; keys stay local).
-- **Copyright**: gaosichun540 (ken, x.com).
+*Settings → About — app version **2.14.0**, copyright notice, data folder, and prompts.chat library status (~3469 bundled entries).*
 
 ## Features
 
-- Desktop workbench for prompts and skills (see the root README and `docs/`).
-- Import skill packs via `PromptBuilder-skills-import.json`.
-- Python backend plus a web UI; on Windows you can use `启动.bat` or `run.py`.
-
-## Requirements
-
-Python and the dependencies in `requirements.txt`.
+- **Bilingual catalog** (EN + ZH fields) with vendor / group navigation and search.
+- **In-app only (decoupled)** — use prompts inside PromptBuilder; related skill files are read from the internal plugin store, not from IDE skill dirs.
+- **Marketplace lifecycle** — install, update, uninstall, delete, enable / disable for bundled and optional packs.
+- **AI add** — generate a new prompt from a description (configure your own API key in Settings → AI; keys stay local).
+- **Prompt DB / GitHub update** — Settings → About can check or refresh the prompts.chat database from GitHub.
+- Desktop workbench with `//` Quick Pick, template variables, Markdown preview, and local revisions.
+- Copyright and version check from the About page and GitHub Releases.
 
 ## Installation
 
-You can run from the repository root (`run.py`, `requirements.txt`, `src/`, `web/`). Ready-made installers are not included.
+### Windows installer (recommended)
+
+Download **`PromptBuilder-Setup-2.14.0.exe`** from the [v2.14.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0) (unsigned build; Windows may show a SmartScreen prompt).
+
+### Run from source
 
 ```bash
 python -m venv .venv
@@ -62,12 +55,16 @@ pip install -r requirements.txt
 python run.py
 ```
 
-On Windows you can also double-click `启动.bat`. See `docs/INSTALL.md` and `docs/BUILD.md` for install and build details.
+On Windows you can also double-click `启动.bat`. See [docs/INSTALL.md](docs/INSTALL.md) and [docs/BUILD.md](docs/BUILD.md).
+
+## Requirements
+
+Python and the dependencies in `requirements.txt` (desktop shell uses pywebview; Windows needs WebView2).
 
 ## Tech stack
 
-- Python
-- Web UI (`web/`)
+- Python backend (`src/`)
+- Web UI (`web/`) hosted inside a desktop shell
 
 ## Documentation
 
@@ -87,18 +84,21 @@ Please report vulnerabilities privately via [GitHub Security Advisories](https:/
 
 This project is licensed under the MIT license. See the [LICENSE](LICENSE) file for details.
 
-## 版本检查与更新
+## Version check and updates
 
-- **当前版本**：见本仓库 `package.json` / `VERSION` / 应用关于对话框中的版本号。
-- **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在桌面应用中使用 **帮助 → 检查更新…**（若提供）。
-- **在线更新**：桌面安装版可从关于/帮助入口下载最新 Release 安装包并打开安装；库与 CLI 请使用对应包管理器或 `git pull` 后按文档重新安装。
-- **命令行检查（可选）**：
+- **Current version**: `VERSION.txt` / About dialog (**2.14.0**).
+- **Latest release**: [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest), or **检查应用更新** in Settings → About.
+- **Online update**: desktop builds can download the latest Release installer; for source runs use `git pull` and reinstall deps as needed.
+- **CLI check (optional)**:
 
 ```bash
 curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
 
-## 版权说明
+## Changelog
+
+See [docs/CHANGELOG.md](docs/CHANGELOG.md) for the full history (including 2.14.0 and earlier 2.13 / 2.12 notes).
+
+## Copyright
 
 Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
-

@@ -2,37 +2,38 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
 
-提示詞構建與技能管理工作臺：編寫和組織提示詞，匯入技能包，並可選用大模型生成或精修。
+提示詞構建與技能管理工作臺：以 **廠商 › 分組 › 提示詞** 瀏覽大型中英雙語目錄，並在應用內 **外掛市場** 管理技能包。提示詞在 PromptBuilder 內即用即走，相關檔案從程式內部外掛商店讀取——**不會**安裝到 IDE 全域 Skills 目錄。
 
-PromptBuilder 由 Python 後端和 Web 介面組成。版本 **2.13.1** 記錄在 `VERSION.txt` 和現有說明中。本倉庫不包含現成安裝包。
+版本 **2.14.0** 記錄在 `VERSION.txt`。
+
+## 2.14 新特性
+
+- 內建目錄改為 **廠商 › 分組 › 提示詞**（約 **3469** 條，**9** 家廠商）：prompts.chat 與多家工程 Skills。
+- **外掛市場**全生命週期：安裝 / 更新 / 解除安裝 / 刪除 / 啟用 / 停用。
+- 外掛**只**進入 PromptBuilder **內部商店**（Windows：`%LOCALAPPDATA%\PromptBuilder\plugins`；其他：`~/.prompt_builder/plugins`）。**不會**寫入 `~/.claude/skills`、`.agents/skills` 或專案內 agent 目錄。
+- 版權：Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## 介面截圖
 
-![提示詞編輯器：模板變量與表單字段](docs/screenshots/01-main.png)
+![主介面：廠商 › 分組 › 提示詞樹與編輯器（v2.14.0）](docs/screenshots/01-main.png)
 
-*提示詞編輯器：模板變量與表單字段*
+*主介面 — 左側為 **廠商 › 分組 › 提示詞** 樹；標題列顯示 **v2.14.0**。*
 
-![快速選擇：搜尋並插入已保存的提示詞](docs/screenshots/02-quick-pick.png)
+![外掛市場：僅安裝到內部商店](docs/screenshots/02-plugins.png)
 
-*快速選擇：搜尋並插入已保存的提示詞*
+*外掛市場 — 安裝 / 更新 / 解除安裝 / 刪除。外掛**只**裝進內部商店。*
 
-![設定對話框：// 喚醒、浮框位置與排除的程式](docs/screenshots/03-settings.png)
+![設定 → 關於：版本 2.14.0](docs/screenshots/03-settings.png)
 
-*設定對話框：// 喚醒、浮框位置與排除的程式*
-
-## 功能特色
-
-- 用於提示詞和技能的桌面工作臺（詳見根目錄說明和 `docs/`）。
-- 可通過 `PromptBuilder-skills-import.json` 匯入技能包。
-- Python 後端加 Web 介面；Windows 上可用 `啓動.bat` 或 `run.py`。
-
-## 執行環境
-
-需要 Python 以及 `requirements.txt` 中的依賴。
+*設定 → 關於 — 應用版本 **2.14.0**、版權與提示詞庫狀態。*
 
 ## 安裝
 
-可從倉庫根目錄運行（`run.py`、`requirements.txt`、`src/`、`web/`）。本倉庫不含現成安裝包。
+### Windows 安裝包（建議）
+
+從 [v2.14.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0) 下載 **`PromptBuilder-Setup-2.14.0.exe`**。
+
+### 從原始碼執行
 
 ```bash
 python -m venv .venv
@@ -43,43 +44,33 @@ pip install -r requirements.txt
 python run.py
 ```
 
-Windows 也可雙擊 `啓動.bat`。安裝與構建細節見 `docs/INSTALL.md` 和 `docs/BUILD.md`。
+詳見 [docs/INSTALL.md](docs/INSTALL.md) 與 [docs/BUILD.md](docs/BUILD.md)。
 
-## 技術棧
+## Documentation
 
-- Python
-- Web UI (`web/`)
+- [Install guide](docs/INSTALL.md)
+- [Build guide](docs/BUILD.md)
+- [Changelog](docs/CHANGELOG.md)
 
-## 相關文件
+## Contributing
 
-- [安裝說明](docs/INSTALL.md)
-- [構建說明](docs/BUILD.md)
-- [更新日誌](docs/CHANGELOG.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-## 貢獻
+## License
 
-歡迎透過 Issue 和 Pull Request 參與，詳見 [CONTRIBUTING.md](CONTRIBUTING.md)。安全問題請按 [SECURITY.md](SECURITY.md) 私下回報。參與時請遵守 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+MIT — see [LICENSE](LICENSE).
 
-## 安全性
+## Version check and updates
 
-請透過 [GitHub Security Advisories](https://github.com/gatesenman/prompt-builder/security/advisories/new) 私下回報安全漏洞，不要在公開 Issue 中回報。詳見 [SECURITY.md](SECURITY.md)。
-
-## 授權條款
-
-本專案使用 MIT 授權條款。詳見 [LICENSE](LICENSE) 檔案。
-
-## 版本检查与更新
-
-- **当前版本**：见本仓库 `package.json` / `VERSION` / 应用关于对话框中的版本号。
-- **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在桌面应用中使用 **帮助 → 检查更新…**（若提供）。
-- **在线更新**：桌面安装版可从关于/帮助入口下载最新 Release 安装包并打开安装；库与 CLI 请使用对应包管理器或 `git pull` 后按文档重新安装。
-- **命令行检查（可选）**：
+- **Current**: `VERSION.txt` / About (**2.14.0**).
+- **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
+- **CLI**:
 
 ```bash
 curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
 
-## 版权说明
+## Copyright
 
 Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 

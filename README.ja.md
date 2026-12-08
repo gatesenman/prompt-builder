@@ -2,37 +2,38 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
 
-プロンプトの構築と管理の作業台。プロンプトを書いて整理し、スキルパックをインポートし、任意で LLM を呼び出して生成や精錬ができます。
+プロンプト構築・管理ワークベンチ。カタログは **ベンダー › グループ › プロンプト**。スキルはアプリ内 **プラグインマーケット** で管理し、関連ファイルは内部ストアからのみ読みます（IDE のグローバル skills には書き込みません）。
 
-PromptBuilder は Python バックエンドと Web UI です。版 **2.13.1** は `VERSION.txt` と既存 README に記録されています。完成済みインストーラーはこのリポジトリに含まれません。
+版 **2.14.0** は `VERSION.txt` に記録されています。
+
+## 2.14 の要点
+
+- 内蔵カタログは **ベンダー › グループ › プロンプト**（約 **3469** 件、**9** ベンダー：prompts.chat と各種エンジニアリング Skills）。
+- **プラグインマーケット**のライフサイクル：インストール / 更新 / アンインストール / 削除 / 有効・無効。
+- プラグインは PromptBuilder の **内部ストアのみ**（Windows: `%LOCALAPPDATA%\PromptBuilder\plugins`、他: `~/.prompt_builder/plugins`）。`~/.claude/skills` や `.agents/skills`、プロジェクトの agent ディレクトリには書き込みません。
+- 著作権: Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## スクリーンショット
 
-![テンプレート変数とフォーム欄があるプロンプトエディター](docs/screenshots/01-main.png)
+![メイン: ベンダー › グループ › プロンプト（v2.14.0）](docs/screenshots/01-main.png)
 
-*テンプレート変数とフォーム欄があるプロンプトエディター*
+*メインウィンドウ — 左ツリーは **ベンダー › グループ › プロンプト**。タイトルバーは **v2.14.0**。*
 
-![クイックピック：保存したプロンプトを検索して挿入](docs/screenshots/02-quick-pick.png)
+![プラグインマーケット（内部ストアのみ）](docs/screenshots/02-plugins.png)
 
-*クイックピック：保存したプロンプトを検索して挿入*
+*プラグインマーケット — インストール / 更新 / アンインストール。内部ストアのみ。*
 
-![設定ダイアログ：// による呼び出し、ポップアップ位置、除外するアプリ](docs/screenshots/03-settings.png)
+![設定 → 情報: 2.14.0](docs/screenshots/03-settings.png)
 
-*設定ダイアログ：// による呼び出し、ポップアップ位置、除外するアプリ*
-
-## 機能
-
-- プロンプトとスキル向けのデスクトップ作業台（ルートの README と `docs/` を参照）。
-- `PromptBuilder-skills-import.json` でスキルパックをインポートします。
-- Python バックエンドと Web UI。Windows では `启动.bat` または `run.py` が使えます。
-
-## 動作環境
-
-Python と `requirements.txt` の依存関係。
+*設定 → 情報 — 版 **2.14.0**、著作権、プロンプト DB 状態。*
 
 ## インストール
 
-リポジトリのルート（`run.py`、`requirements.txt`、`src/`、`web/`）から実行できます。既製のインストーラーは含まれません。
+### Windows インストーラー（推奨）
+
+[v2.14.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0) から **`PromptBuilder-Setup-2.14.0.exe`** を入手。
+
+### ソースから実行
 
 ```bash
 python -m venv .venv
@@ -43,39 +44,33 @@ pip install -r requirements.txt
 python run.py
 ```
 
-Windows では `启动.bat` をダブルクリックすることもできます。インストールと構築の詳細は `docs/INSTALL.md` と `docs/BUILD.md` を参照してください。
+詳細は [docs/INSTALL.md](docs/INSTALL.md) / [docs/BUILD.md](docs/BUILD.md)。
 
-## 技術スタック
+## Documentation
 
-- Python
-- Web UI（`web/`）
+- [Install guide](docs/INSTALL.md)
+- [Build guide](docs/BUILD.md)
+- [Changelog](docs/CHANGELOG.md)
 
-## 関連ドキュメント
+## Contributing
 
-- [インストール案内](docs/INSTALL.md)
-- [ビルド案内](docs/BUILD.md)
-- [変更履歴](docs/CHANGELOG.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-## 貢献
+## License
 
-Issue とプルリクエストを歓迎します。詳細は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。 [SECURITY.md](SECURITY.md) がある場合は、その手順に従ってセキュリティ問題を非公開で報告し、参加時は [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) を守ってください。
+MIT — see [LICENSE](LICENSE).
 
-## ライセンス
+## Version check and updates
 
-このリポジトリには LICENSE ファイルがなく、ライセンスは未指定です。
-
-## 版本检查与更新
-
-- **当前版本**：见本仓库 `package.json` / `VERSION` / 应用关于对话框中的版本号。
-- **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在桌面应用中使用 **帮助 → 检查更新…**（若提供）。
-- **在线更新**：桌面安装版可从关于/帮助入口下载最新 Release 安装包并打开安装；库与 CLI 请使用对应包管理器或 `git pull` 后按文档重新安装。
-- **命令行检查（可选）**：
+- **Current**: `VERSION.txt` / About (**2.14.0**).
+- **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
+- **CLI**:
 
 ```bash
 curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
 
-## 版权说明
+## Copyright
 
 Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 

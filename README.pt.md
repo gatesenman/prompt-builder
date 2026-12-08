@@ -2,37 +2,38 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Português** · [Русский](README.ru.md)
 
-Uma bancada de construção e gestão de pedidos: escreva e organize pedidos, importe pacotes de competências e, de forma opcional, chame um LLM para os gerar ou refinar.
+Bancada para criar e gerir prompts. Catálogo **Fornecedor › Grupo › Prompt** e **mercado de plugins** integrado. Ficheiros lidos apenas do armazenamento interno (nunca escritos em skills globais do IDE).
 
-O PromptBuilder é um backend Python mais uma IU Web. A versão **2.13.1** está registada em `VERSION.txt` e no README existente. Este repositório não inclui instaladores prontos.
+Versão **2.14.0** em `VERSION.txt`.
+
+## Novidades 2.14
+
+- Catálogo **Fornecedor › Grupo › Prompt** (~**3469** prompts, **9** fornecedores: prompts.chat + packs de skills de engenharia).
+- Ciclo de vida do **mercado de plugins**: instalar / atualizar / desinstalar / eliminar / ativar / desativar.
+- Plugins **apenas** no armazenamento interno do PromptBuilder (`%LOCALAPPDATA%\PromptBuilder\plugins` ou `~/.prompt_builder/plugins`). Nunca em `~/.claude/skills`, `.agents/skills` ou pastas agent do projeto.
+- Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
 ## Capturas de ecrã
 
-![Editor de prompts com variáveis de modelo e campos de formulário](docs/screenshots/01-main.png)
+![Janela principal: Fornecedor › Grupo › Prompt (v2.14.0)](docs/screenshots/01-main.png)
 
-*Editor de prompts com variáveis de modelo e campos de formulário*
+*Janela principal — árvore **Fornecedor › Grupo › Prompt**; barra de título **v2.14.0**.*
 
-![Seleção rápida: pesquisar e inserir prompts guardados](docs/screenshots/02-quick-pick.png)
+![Mercado de plugins (só armazenamento interno)](docs/screenshots/02-plugins.png)
 
-*Seleção rápida: pesquisar e inserir prompts guardados*
+*Mercado de plugins — instalar / atualizar / desinstalar. Só armazenamento interno.*
 
-![Caixa de diálogo de definições: ativação com //, posição da janela e aplicações excluídas](docs/screenshots/03-settings.png)
+![Definições → Acerca de: 2.14.0](docs/screenshots/03-settings.png)
 
-*Caixa de diálogo de definições: ativação com //, posição da janela e aplicações excluídas*
-
-## Funcionalidades
-
-- Bancada de ambiente de trabalho para pedidos e competências (ver o README raiz e `docs/`).
-- Importe pacotes de competências via `PromptBuilder-skills-import.json`.
-- Backend Python mais uma IU Web; no Windows pode usar `启动.bat` ou `run.py`.
-
-## Requisitos
-
-Python e as dependências de `requirements.txt`.
+*Definições → Acerca de — versão **2.14.0**, copyright e estado da BD de prompts.*
 
 ## Instalação
 
-Pode executá-lo a partir da raiz do repositório (`run.py`, `requirements.txt`, `src/`, `web/`). Não estão incluídos instaladores prontos.
+### Instalador Windows (recomendado)
+
+Descarregue **`PromptBuilder-Setup-2.14.0.exe`** a partir do [Release v2.14.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0).
+
+### Executar a partir do código-fonte
 
 ```bash
 python -m venv .venv
@@ -43,39 +44,33 @@ pip install -r requirements.txt
 python run.py
 ```
 
-No Windows também pode fazer duplo clique em `启动.bat`. Ver `docs/INSTALL.md` e `docs/BUILD.md` para pormenores de instalação e compilação.
+Ver [docs/INSTALL.md](docs/INSTALL.md) e [docs/BUILD.md](docs/BUILD.md).
 
-## Stack tecnológica
+## Documentation
 
-- Python
-- Interface web (`web/`)
+- [Install guide](docs/INSTALL.md)
+- [Build guide](docs/BUILD.md)
+- [Changelog](docs/CHANGELOG.md)
 
-## Documentação
+## Contributing
 
-- [Guia de instalação](docs/INSTALL.md)
-- [Guia de compilação](docs/BUILD.md)
-- [Registo de alterações](docs/CHANGELOG.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-## Contribuir
+## License
 
-Issues e pull requests são bem-vindos. Consulte [CONTRIBUTING.md](CONTRIBUTING.md). Se existir [SECURITY.md](SECURITY.md), reporte problemas de segurança em privado conforme esse ficheiro, e siga [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ao participar.
+MIT — see [LICENSE](LICENSE).
 
-## Licença
+## Version check and updates
 
-Este repositório não inclui um ficheiro LICENSE, pelo que a licença não está especificada.
-
-## 版本检查与更新
-
-- **当前版本**：见本仓库 `package.json` / `VERSION` / 应用关于对话框中的版本号。
-- **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在桌面应用中使用 **帮助 → 检查更新…**（若提供）。
-- **在线更新**：桌面安装版可从关于/帮助入口下载最新 Release 安装包并打开安装；库与 CLI 请使用对应包管理器或 `git pull` 后按文档重新安装。
-- **命令行检查（可选）**：
+- **Current**: `VERSION.txt` / About (**2.14.0**).
+- **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
+- **CLI**:
 
 ```bash
 curl -s https://api.github.com/repos/gatesenman/prompt-builder/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
 
-## 版权说明
+## Copyright
 
 Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
 
