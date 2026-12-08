@@ -1005,3 +1005,14 @@ table.vars td.mono { font-family: var(--mono); font-size: var(--fs-xs); color: v
 .case-cmp pre { margin: 0; white-space: pre-wrap; font-size: 12px; max-height: 180px; overflow: auto; }
 .tag.ok { background: color-mix(in srgb, #3a6 22%, transparent); color: #1a5; }
 .issue.info { opacity: .92; }
+
+
+/* ---- plugin marketplace (2.14) ---- */
+.plugins-list { display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow:auto; }
+.plugin-card { border:1px solid var(--border, #e5e7eb); border-radius:10px; padding:12px 14px; background:var(--panel, #fff); }
+.plugin-card h3 { margin:0 0 4px; font-size:14px; }
+.plugin-card .meta { font-size:12px; color:var(--muted, #6b7280); margin-bottom:8px; }
+.plugin-card .acts { display:flex; flex-wrap:wrap; gap:6px; }
+.plugin-card .badge { display:inline-block; font-size:11px; padding:1px 6px; border-radius:999px; background:#eef2ff; color:#3730a3; margin-right:6px; }
+.plugin-card .badge.off { background:#f3f4f6; color:#6b7280; }
+.plugin-card .badge.err { background:#fef2f2; color:#b91c1c; }

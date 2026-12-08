@@ -1,4 +1,4 @@
-"""Role › Category › Prompt tree helpers (library schema v7; bilingual prompts.chat builtins)."""
+"""Role › Category › Prompt tree helpers (library schema v8; vendor›group›prompt + plugin packs)."""
 from __future__ import annotations
 import json, uuid
 from copy import deepcopy
@@ -10,7 +10,7 @@ from paths import builtins_path
 _BUILTINS_CACHE: dict | None = None
 
 FORMAT_LIBRARY = "promptbuilder-prompts"
-VERSION = 7  # 2.13 bilingual prompts.chat + categories
+VERSION = 8  # 2.14 vendor›group›prompt + plugins
 
 DEFAULT_ROLE_ID = "role-mine"
 DEFAULT_CAT_ID = "cat-mine-uncat"
@@ -57,16 +57,20 @@ def _clean_role(item: dict, *, fallback_order: int = 0) -> dict | None:
     if sp is None:
         sp = item.get("persona")
     system_prompt = str(sp if sp is not None else "")[:8000]
-    return {
+    out = {
         "id": str(item.get("id") or _new_role_id()),
         "name": name,
         "icon": (str(item.get("icon") or "folder").strip() or "folder")[:32],
         "description": (str(item.get("description") or "").strip())[:200],
         "builtin": bool(item.get("builtin")),
-        "system": bool(item.get("system") or item.get("builtin")),
+        "system": bool(item.get("builtin") or item.get("system")),
         "order": int(item.get("order") if item.get("order") is not None else fallback_order),
         "system_prompt": system_prompt,
     }
+    for k in ("name_en", "name_zh", "plugin_id", "vendor_id", "repo", "license"):
+        if item.get(k):
+            out[k] = str(item.get(k))[:200]
+    return out
 
 
 def _clean_category(item: dict, *, fallback_order: int = 0) -> dict | None:
@@ -76,7 +80,7 @@ def _clean_category(item: dict, *, fallback_order: int = 0) -> dict | None:
     if not rid:
         return None
     name = (str(item.get("name") or "").strip() or "未命名分类")[:40]
-    return {
+    out = {
         "id": str(item.get("id") or _new_cat_id()),
         "role_id": rid,
         "name": name,
@@ -84,6 +88,9 @@ def _clean_category(item: dict, *, fallback_order: int = 0) -> dict | None:
         "system": bool(item.get("system") or item.get("builtin")),
         "order": int(item.get("order") if item.get("order") is not None else fallback_order),
     }
+    if item.get("name_en"):
+        out["name_en"] = str(item.get("name_en") or "")[:80]
+    return out
 
 
 def _read_builtins_raw() -> dict | None:
@@ -122,7 +129,7 @@ def _read_builtins_raw() -> dict | None:
 
 
 def load_builtins() -> dict:
-    """Load prompts.chat (or legacy) builtins. Returns {roles, categories, prompts, source}."""
+    """Load vendor catalog builtins (prompts.chat + engineering skills). Returns {roles, categories, prompts, source}."""
     global _BUILTINS_CACHE
     empty = {"roles": [], "categories": [], "prompts": [], "source": {}}
     # Cache key: overlay mtime or 'bundled'

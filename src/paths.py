@@ -113,6 +113,33 @@ def icon_path() -> Path:
     return _first_existing(resource_dir() / "assets" / "icon.png", app_root() / "assets" / "icon.png")
 
 
+
+
+def plugins_dir() -> Path:
+    """Internal plugin store only (never IDE global skill dirs)."""
+    d = data_dir() / "plugins"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def plugins_state_path() -> Path:
+    return data_dir() / "plugins_state.json"
+
+
+def plugin_marketplace_path() -> Path:
+    return _first_existing(
+        resource_dir() / "data" / "plugin_marketplace.json",
+        app_root() / "data" / "plugin_marketplace.json",
+    )
+
+
+def plugin_seed_packs_dir() -> Path:
+    """Bundled seed packs shipped with the app (copied into plugins_dir on first run)."""
+    return _first_existing(
+        resource_dir() / "data" / "plugin_packs",
+        app_root() / "data" / "plugin_packs",
+    )
+
 # ------------------------------------------------------------ WebUI pages
 # Every page a window can load. Keep in sync with AppController.run (enforced by tests).
 PAGES = {"main": "index.html", "quick": "quick.html"}

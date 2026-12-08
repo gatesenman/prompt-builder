@@ -1,6 +1,6 @@
-from github_release_update import check_for_update, COPYRIGHT
 """System tray icon: open the main window, pause the "//" trigger, quit; notifications."""
 from __future__ import annotations
+from github_release_update import check_for_update, COPYRIGHT
 import threading
 from typing import Callable
 from paths import icon_path

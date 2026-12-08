@@ -1,4 +1,4 @@
-"""Online prompt database sync from GitHub (prompts.chat) + optional ZH companion.
+"""Online prompt/skill database sync from GitHub vendors (prompts.chat + plugin packs) + optional ZH companion.
 
 Prompt *app* updates (installer) are separate — see check_app_update in api.py.
 This module only refreshes the built-in prompt catalog.
@@ -27,7 +27,7 @@ UPSTREAM_REPO = "https://github.com/f/prompts.chat"
 ZH_CSV = "https://raw.githubusercontent.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN/main/prompts_zh-CN.csv"
 ZH_EN_CSV = "https://raw.githubusercontent.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN/main/prompts.csv"
 ZH_REPO = "https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN"
-USER_AGENT = "PromptBuilder/2.13 (+https://github.com/gatesenman/prompt-builder)"
+USER_AGENT = "PromptBuilder/2.14 (+https://github.com/gatesenman/prompt-builder)"
 TIMEOUT = 60
 
 
@@ -233,3 +233,16 @@ def catalog_status(bundled_count: int = 0) -> dict:
         "zh_companion": meta.get("zh_companion") or ZH_REPO,
         "license": meta.get("license") or "CC0-1.0",
     }
+
+
+def check_plugins_remote() -> dict:
+    """High-level: list marketplace plugins and whether local install exists.
+
+    Full zipball refresh is performed by plugin_store.update_plugin per vendor.
+    """
+    try:
+        from plugin_store import list_plugins, ensure_seed_installed
+        ensure_seed_installed()
+        return list_plugins()
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
