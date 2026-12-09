@@ -10,6 +10,7 @@ class TempData(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
         os.environ["PROMPTBUILDER_DATA_DIR"] = str(self.dir)
+        os.environ.setdefault("PROMPTBUILDER_BUILTINS_LIMIT", "40")
         import settings_store
         settings_store._cache["mtime"] = settings_store._cache["data"] = None
 

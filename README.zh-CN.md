@@ -4,7 +4,7 @@
 
 提示词构建与技能管理工作台：以 **厂商 › 分组 › 提示词** 浏览大型中英双语目录，并在应用内 **插件市场** 管理技能包。提示词在 PromptBuilder 内即用即走，相关文件从程序内部插件商店读取——**不会**安装到 IDE 全局 Skills 目录。
 
-版本 **2.15.0** 记录在 `VERSION.txt`。
+版本 **2.16.0** 记录在 `VERSION.txt`。
 
 ## 2.14 新特性
 
@@ -23,9 +23,9 @@
 
 *插件市场 — 安装、更新、禁用、卸载、删除。插件**只**装进 PromptBuilder 内部商店（绝不会写入 `~/.claude`、`.agents` 或项目目录）。*
 
-![设置 → 关于：版本 2.15.0与提示词库状态](docs/screenshots/03-settings.png)
+![设置 → 关于：版本 2.16.0与提示词库状态](docs/screenshots/03-settings.png)
 
-*设置 → 关于 — 应用版本 **2.15.0**、数据目录，以及 prompts.chat 库状态（内置厂商目录 + 市场 130+ 包）。*
+*设置 → 关于 — 应用版本 **2.16.0**、数据目录，以及 prompts.chat 库状态（内置厂商目录 + 市场 130+ 包）。*
 
 ## 功能特性
 
@@ -85,7 +85,7 @@ Windows 也可双击 `启动.bat`。详见 [docs/INSTALL.md](docs/INSTALL.md) �
 
 ## 版本检查与更新
 
-- **当前版本**：`VERSION.txt` / 关于对话框（**2.15.0**）。
+- **当前版本**：`VERSION.txt` / 关于对话框（**2.16.0**）。
 - **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在设置 → 关于使用「检查应用更新」。
 - **在线更新**：桌面安装版可从关于页下载最新 Release 安装包；源码运行请 `git pull` 后按需重装依赖。
 - **命令行检查（可选）**：

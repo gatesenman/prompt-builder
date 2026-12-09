@@ -4,7 +4,7 @@
 
 プロンプト構築・管理ワークベンチ。カタログは **ベンダー › グループ › プロンプト**。スキルはアプリ内 **プラグインマーケット** で管理し、関連ファイルは内部ストアからのみ読みます（IDE のグローバル skills には書き込みません）。
 
-版 **2.15.0** は `VERSION.txt` に記録されています。
+版 **2.16.0** は `VERSION.txt` に記録されています。
 
 ## 2.14 の要点
 
@@ -14,23 +14,23 @@
 
 ## スクリーンショット
 
-![メイン: ベンダー › グループ › プロンプト（v2.15.0）](docs/screenshots/01-main.png)
+![メイン: ベンダー › グループ › プロンプト（v2.16.0）](docs/screenshots/01-main.png)
 
-*メインウィンドウ — 左ツリーは **ベンダー › グループ › プロンプト**。タイトルバーは **v2.15.0**。*
+*メインウィンドウ — 左ツリーは **ベンダー › グループ › プロンプト**。タイトルバーは **v2.16.0**。*
 
 ![プラグインマーケット（内部ストアのみ）](docs/screenshots/02-plugins.png)
 
 *プラグインマーケット — インストール / 更新 / アンインストール。内部ストアのみ。*
 
-![設定 → 情報: 2.15.0](docs/screenshots/03-settings.png)
+![設定 → 情報: 2.16.0](docs/screenshots/03-settings.png)
 
-*設定 → 情報 — 版 **2.15.0**、著作権、プロンプト DB 状態。*
+*設定 → 情報 — 版 **2.16.0**、データフォルダー、プロンプト DB 状態。*
 
 ## インストール
 
 ### Windows インストーラー（推奨）
 
-[v2.15.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.15.0) から **`PromptBuilder-Setup-2.15.0.exe`** を入手。
+[v2.16.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.16.0) から **`PromptBuilder-Setup-2.16.0.exe`** を入手。
 
 ### ソースから実行
 
@@ -61,7 +61,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.15.0**).
+- **Current**: `VERSION.txt` / About (**2.16.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 

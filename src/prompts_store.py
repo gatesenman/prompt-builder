@@ -8,7 +8,7 @@ Prompt fields: id / name / body / role_id / category_id / order / builtin / syst
 tags / keywords / summary / favorite / pinned / archived / archived_at /
 test_values / last_values / use_count / created_at / updated_at / last_used_at.
 
-Built-in developer suite is merged from data/builtins.json (add-missing by id; refresh fields; prune obsolete builtins).
+Built-in vendor catalog is merged from data/builtins.json.gz (add-missing by id; refresh fields; prune obsolete builtins/roles/categories; retire examples + legacy-migrated builtins).
 User prompts migrate into 我的提示 › 未分类. 2.x templates.json migration kept.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ from library_model import (
 from prompt_syntax import normalize_newlines, preview_line, variables_of
 
 FORMAT = "promptbuilder-prompts"
-VERSION = 7  # 2.13 bilingual prompts.chat; Role › Category › Prompt
+VERSION = 10  # 2.16 prune obsolete roles/examples/legacy builtins
 # 2.x heuristic: these names used a multi-line box; migration makes it explicit (:多行)
 _V2_MULTILINE = {"代码", "原文", "需求", "背景", "方案", "关键信息", "问题", "约束",
                  "内容", "描述", "正文", "输入", "文本"}
@@ -329,15 +329,12 @@ class PromptStore:
             merged = self._merge_builtins()
             self._normalize_prompt_placement()
             self._flatten_categories_to_tags_once()
-            from settings_store import load_settings as _ls
-            seeded_before = bool(_ls().get("examples_seeded"))
-            self._seed_examples_once()
-            seeded_after = bool(_ls().get("examples_seeded"))
+            retired = self._retire_seeded_examples()
             need_save = bool(
                 self.recovered
                 or self.migration.get("migrated")
                 or merged
-                or (seeded_after and not seeded_before)
+                or retired
                 or not prompts_path().exists()
             )
             if need_save:
@@ -403,17 +400,16 @@ class PromptStore:
                 p["tags"] = tags[:12]
         save_settings({"flat_v210": True})
 
-    def _seed_examples_once(self) -> None:
+    def _retire_seeded_examples(self) -> bool:
+        """2.16: never seed examples.json; remove previously seeded example prompts."""
         from settings_store import load_settings, save_settings
-        s = load_settings()
-        if s.get("examples_seeded"):
-            return
-        have = {p["id"] for p in self._prompts}
-        for ex in load_examples():
-            if ex["id"] not in have:
-                self._prompts.append(ex)
-        self.save()
-        save_settings({"examples_seeded": True})
+        example_ids = {"example-weekly", "example-translate"}
+        before = len(self._prompts)
+        self._prompts = [p for p in self._prompts if str(p.get("id") or "") not in example_ids]
+        changed = len(self._prompts) != before
+        if changed or not load_settings().get("examples_seeded"):
+            save_settings({"examples_seeded": True})
+        return changed
 
     def _storage_cat_id(self, role_id: str) -> str:
         """Return (creating if needed) a hidden storage category under role for schema compat."""
@@ -537,8 +533,11 @@ class PromptStore:
             by_p[pid] = len(self._prompts) - 1
             added += 1
         # 2.12.1: drop builtins no longer in seed (e.g. 2.9.0 step-split siblings).
-        # User-custom prompts (builtin=False) are never removed.
+        # User-custom prompts (builtin=False) are never removed — except retired examples
+        # and legacy-migrated old builtins handled below.
         seed_ids = {str(p.get("id") or "") for p in bun["prompts"] if isinstance(p, dict) and p.get("id")}
+        seed_role_ids = {str(r.get("id") or "") for r in bun["roles"] if isinstance(r, dict) and r.get("id")}
+        seed_cat_ids = {str(c.get("id") or "") for c in bun["categories"] if isinstance(c, dict) and c.get("id")}
         kept: list[dict] = []
         pruned = 0
         for p in self._prompts:
@@ -548,11 +547,76 @@ class PromptStore:
             kept.append(p)
         if pruned:
             self._prompts = kept
-            by_p = {p["id"]: i for i, p in enumerate(self._prompts)}
 
-        if added or refreshed or pruned:
+        # 2.16: drop old 2.x builtins that were migrated into the user library
+        # (legacy.builtin=True, top-level builtin usually False).
+        kept_legacy: list[dict] = []
+        legacy_pruned = 0
+        for p in self._prompts:
+            leg = p.get("legacy") if isinstance(p.get("legacy"), dict) else None
+            if leg and leg.get("builtin") is True:
+                legacy_pruned += 1
+                continue
+            kept_legacy.append(p)
+        if legacy_pruned:
+            self._prompts = kept_legacy
+            pruned += legacy_pruned
+
+        # 2.16: prune obsolete builtin roles (old job titles) and their categories.
+        # Keep role-mine. Move any remaining non-builtin prompts to 我的提示 › 未分类.
+        obsolete_role_ids = {
+            r["id"] for r in self._roles
+            if r.get("builtin")
+            and r["id"] != DEFAULT_ROLE_ID
+            and r["id"] not in seed_role_ids
+        }
+        moved_user = 0
+        if obsolete_role_ids:
+            # ensure defaults exist before relocating
+            self._roles, self._categories = ensure_defaults(self._roles, self._categories)
+            kept_p2: list[dict] = []
+            for p in self._prompts:
+                if p.get("role_id") in obsolete_role_ids:
+                    if p.get("builtin"):
+                        pruned += 1
+                        continue
+                    p["role_id"] = DEFAULT_ROLE_ID
+                    p["category_id"] = DEFAULT_CAT_ID
+                    moved_user += 1
+                kept_p2.append(p)
+            self._prompts = kept_p2
+            before_c = len(self._categories)
+            self._categories = [
+                c for c in self._categories
+                if c.get("role_id") not in obsolete_role_ids
+            ]
+            pruned += before_c - len(self._categories)
+            before_r = len(self._roles)
+            self._roles = [r for r in self._roles if r["id"] not in obsolete_role_ids]
+            pruned += before_r - len(self._roles)
+
+        # Also drop builtin categories no longer in the seed (under kept roles).
+        orphan_cats = [
+            c for c in self._categories
+            if c.get("builtin")
+            and c["id"] != DEFAULT_CAT_ID
+            and c["id"] not in seed_cat_ids
+        ]
+        if orphan_cats:
+            orphan_ids = {c["id"] for c in orphan_cats}
+            for p in self._prompts:
+                if p.get("category_id") in orphan_ids:
+                    rid = p.get("role_id") or DEFAULT_ROLE_ID
+                    if rid not in {r["id"] for r in self._roles}:
+                        rid = DEFAULT_ROLE_ID
+                        p["role_id"] = rid
+                    p["category_id"] = self._storage_cat_id(rid)
+            self._categories = [c for c in self._categories if c["id"] not in orphan_ids]
+            pruned += len(orphan_ids)
+
+        if added or refreshed or pruned or moved_user:
             save_settings({"builtins_seeded": True})
-        return bool(added or refreshed or pruned)
+        return bool(added or refreshed or pruned or moved_user)
 
     def save(self) -> None:
         with self._lock:

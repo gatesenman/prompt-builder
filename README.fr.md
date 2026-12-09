@@ -4,7 +4,7 @@
 
 Atelier pour créer et gérer des prompts. Catalogue **Fournisseur › Groupe › Prompt** et **marketplace de plugins** intégré. Les fichiers sont lus uniquement depuis le magasin interne (jamais écrits dans les skills IDE globaux).
 
-Version **2.15.0** dans `VERSION.txt`.
+Version **2.16.0** dans `VERSION.txt`.
 
 ## Nouveautés 2.14
 
@@ -14,23 +14,23 @@ Version **2.15.0** dans `VERSION.txt`.
 
 ## Captures d’écran
 
-![Fenêtre principale : Fournisseur › Groupe › Prompt (v2.15.0)](docs/screenshots/01-main.png)
+![Fenêtre principale : Fournisseur › Groupe › Prompt (v2.16.0)](docs/screenshots/01-main.png)
 
-*Fenêtre principale — arbre **Fournisseur › Groupe › Prompt** ; barre de titre **v2.15.0**.*
+*Fenêtre principale — arbre **Fournisseur › Groupe › Prompt** ; barre de titre **v2.16.0**.*
 
 ![Marketplace de plugins (magasin interne uniquement)](docs/screenshots/02-plugins.png)
 
 *Marketplace — installer / mettre à jour / désinstaller. Magasin interne seulement.*
 
-![Paramètres → À propos : 2.15.0](docs/screenshots/03-settings.png)
+![Paramètres → À propos : 2.16.0](docs/screenshots/03-settings.png)
 
-*Paramètres → À propos — version **2.15.0**, état de la base prompts.*
+*Paramètres → À propos — version **2.16.0**, état de la base prompts.*
 
 ## Installation
 
 ### Installateur Windows (recommandé)
 
-Téléchargez **`PromptBuilder-Setup-2.15.0.exe`** depuis la [Release v2.15.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.15.0).
+Téléchargez **`PromptBuilder-Setup-2.16.0.exe`** depuis la [Release v2.16.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.16.0).
 
 ### Exécuter depuis les sources
 
@@ -61,7 +61,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.15.0**).
+- **Current**: `VERSION.txt` / About (**2.16.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 

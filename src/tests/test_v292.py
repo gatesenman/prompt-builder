@@ -121,8 +121,8 @@ class QuickPickGrouping(unittest.TestCase):
 
     def test_version_292(self):
         from api import APP_VERSION
-        self.assertRegex(APP_VERSION, r"^2\.1[12]\.\d+$")
-        self.assertRegex((ROOT / "VERSION.txt").read_text(encoding="utf-8").strip(), r"^2\.1[12]\.\d+$")
+        self.assertRegex(APP_VERSION, r"^2\.\d+\.\d+$")
+        self.assertRegex((ROOT / "VERSION.txt").read_text(encoding="utf-8").strip(), r"^2\.\d+\.\d+$")
 
     def test_quick_js_always_renders_role_headers(self):
         js = Path(__file__).resolve().parents[2].joinpath("web/js/quick.js").read_text(encoding="utf-8")
