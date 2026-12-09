@@ -61,16 +61,13 @@ class AtomicIO(TempData):
 
 
 class Library(TempData):
-    def test_fresh_seeds_examples_once(self):
+    def test_fresh_does_not_seed_examples(self):
         s = self.store()
         names = [p["name"] for p in s.list()]
-        self.assertTrue(any("周报" in n for n in names))
-        # delete user/example prompts only; builtins are re-merged unless hidden
-        for p in list(s.list()):
-            if not p.get("builtin"):
-                s.delete(p["id"])
-        s2 = self.store()
-        self.assertFalse(any("周报" in (p["name"] or "") and not p.get("builtin") for p in s2.list()))
+        self.assertFalse(any("周报" in (n or "") for n in names))
+        self.assertFalse(any(p["id"] in ("example-weekly", "example-translate") for p in s.list()))
+        from settings_store import load_settings
+        self.assertTrue(load_settings().get("examples_seeded"))
 
     def test_crud_duplicate_search(self):
         s = self.store()
@@ -164,7 +161,8 @@ class Library(TempData):
         self.assertTrue(s.migration["migrated"])
         names = [p["name"] for p in s.list()]
         self.assertIn("我的模板", names)
-        self.assertIn("内置收藏", names)
+        # 2.16: migrated 2.x builtins (legacy.builtin=True) are retired on load
+        self.assertNotIn("内置收藏", names)
         self.assertNotIn("内置未用", names)
         p = s.get("u1")
         self.assertIn("{{代码:多行}}", p["body"])

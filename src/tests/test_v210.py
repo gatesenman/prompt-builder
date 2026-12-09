@@ -10,12 +10,12 @@ ROOT = Path(__file__).resolve().parents[2]
 class TestFlatTree(unittest.TestCase):
     def test_version(self):
         from api import APP_VERSION
-        self.assertRegex(APP_VERSION, r"^2\.1[12]\.\d+$")
-        self.assertRegex((ROOT / "VERSION.txt").read_text(encoding="utf-8").strip(), r"^2\.1[12]\.\d+$")
+        self.assertRegex(APP_VERSION, r"^2\.\d+\.\d+$")
+        self.assertRegex((ROOT / "VERSION.txt").read_text(encoding="utf-8").strip(), r"^2\.\d+\.\d+$")
 
-    def test_tree_payload_flat(self):
+    def test_tree_payload_with_categories(self):
         from library_model import tree_payload, VERSION
-        self.assertEqual(VERSION, 6)
+        self.assertGreaterEqual(VERSION, 6)
         roles = [
             {"id": "role-a", "name": "A", "icon": "folder", "description": "",
              "builtin": True, "system": True, "order": 10},
@@ -35,32 +35,27 @@ class TestFlatTree(unittest.TestCase):
              "pinned": False, "favorite": False, "order": 1},
         ]
         tree = tree_payload(roles, cats, prompts)
-        self.assertTrue(tree.get("flat"))
+        self.assertFalse(tree.get("flat"))
         self.assertEqual(len(tree["roles"]), 2)
         a = tree["roles"][0]
         self.assertEqual(a["count"], 2)
-        self.assertEqual(len(a.get("categories") or []), 0)
-        names = [p["name"] for p in a["prompts"]]
-        # favorite first
-        self.assertEqual(names[0], "二")
+        self.assertEqual(len(a.get("categories") or []), 2)
+        names = [p["name"] for c in a["categories"] for p in c.get("prompts") or []]
         self.assertEqual(set(names), {"一", "二"})
 
-    def test_builtins_no_categories_and_rich_ide(self):
-        raw = json.loads((ROOT / "data" / "builtins.json").read_text(encoding="utf-8"))
-        self.assertEqual(raw.get("categories"), [])
-        prompts = raw["prompts"]
-        self.assertGreaterEqual(len(prompts), 140)
-        nonsk = [p for p in prompts if not any(str(t).startswith("skill:") for t in (p.get("tags") or []))]
-        self.assertGreaterEqual(len(nonsk), 90)
-        lens = [len(p["body"]) for p in nonsk]
-        self.assertGreaterEqual(sorted(lens)[len(lens) // 2], 500)
-        # every nonskill has variables or structured sections
-        for p in nonsk:
-            self.assertTrue("{{" in p["body"] or "##" in p["body"], p["name"])
+    def test_builtins_vendor_catalog_present(self):
+        import gzip
+        gz = ROOT / "data" / "builtins.json.gz"
+        self.assertTrue(gz.is_file())
+        with gzip.open(gz, "rt", encoding="utf-8-sig") as f:
+            raw = json.load(f)
+        self.assertGreaterEqual(len(raw.get("roles") or []), 10)
+        self.assertGreaterEqual(len(raw.get("prompts") or []), 3000)
+        self.assertTrue(any(str(r.get("id") or "").startswith("vendor-") for r in raw.get("roles") or []))
 
     def test_store_loads_flat_and_migrates_tags(self):
         from prompts_store import PromptStore, VERSION
-        self.assertEqual(VERSION, 6)
+        self.assertGreaterEqual(VERSION, 6)
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
             # simulate v5 user file with categories
@@ -100,17 +95,17 @@ class TestFlatTree(unittest.TestCase):
                 # clear flat flag so migration runs
                 store = PromptStore()
                 tree = store.tree()
-                self.assertTrue(tree.get("flat"))
+                self.assertFalse(tree.get("flat"))  # 2.13+ category tree
                 roles = {r["id"]: r for r in tree["roles"]}
                 self.assertIn("role-custom", roles)
-                ids = [p["id"] for p in (roles["role-custom"].get("prompts") or [])]
+                # 2.13+: categories restored in tree payload
+                cats = roles["role-custom"].get("categories") or []
+                ids = [p["id"] for c in cats for p in (c.get("prompts") or [])]
+                ids += [p["id"] for p in (roles["role-custom"].get("prompts") or [])]
                 self.assertIn("u1", ids)
                 full = store.get("u1")
                 self.assertEqual(full["role_id"], "role-custom")
-                self.assertIn("工作流", full.get("tags") or [])
-                # every role.prompts nested; categories empty in payload
-                for r in tree["roles"]:
-                    self.assertEqual(r.get("categories"), [])
+                self.assertEqual(full.get("category_id"), "cat-custom-work")
 
 
 class TestQuickRoleOnly(unittest.TestCase):

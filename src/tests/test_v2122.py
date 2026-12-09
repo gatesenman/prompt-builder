@@ -9,13 +9,13 @@ ROOT = Path(__file__).resolve().parents[2]
 class TestVersion2122(unittest.TestCase):
     def test_version_files(self):
         ver = (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "2.13.1")
+        self.assertEqual(ver, "2.16.0")
         api = (ROOT / "src" / "api.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.13.1"', api)
+        self.assertIn('APP_VERSION = "2.16.0"', api)
         iss = (ROOT / "installer" / "PromptBuilder.iss").read_text(encoding="utf-8")
-        self.assertIn('#define MyAppVersion "2.13.1"', iss)
+        self.assertIn('#define MyAppVersion "2.16.0"', iss)
         setup = (ROOT / "installer" / "setup_main.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.13.1"', setup)
+        self.assertIn('APP_VERSION = "2.16.0"', setup)
 
 
 class TestAiModalNoMakeDefCheckbox(unittest.TestCase):

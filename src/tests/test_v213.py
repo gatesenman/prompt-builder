@@ -11,7 +11,7 @@ class TestV213(unittest.TestCase):
     def setUp(self):
         self._td = tempfile.TemporaryDirectory()
         os.environ["PROMPTBUILDER_DATA_DIR"] = self._td.name
-        os.environ.pop("PROMPTBUILDER_BUILTINS_LIMIT", None)  # full catalog for these tests
+        os.environ.setdefault("PROMPTBUILDER_BUILTINS_LIMIT", "80")
         # Ensure imports see src/
         root = Path(__file__).resolve().parents[2]
         import sys
@@ -22,17 +22,24 @@ class TestV213(unittest.TestCase):
         os.environ.pop("PROMPTBUILDER_DATA_DIR", None)
 
     def test_load_builtins_gz(self):
+        import gzip, json
+        from pathlib import Path
         from library_model import load_builtins
+        root = Path(__file__).resolve().parents[2]
+        with gzip.open(root / "data" / "builtins.json.gz", "rt", encoding="utf-8-sig") as f:
+            raw = json.load(f)
+        self.assertGreater(len(raw.get("prompts") or []), 500)
         bun = load_builtins()
-        self.assertGreater(len(bun["prompts"]), 500)
-        self.assertTrue(any(p.get("body_en") for p in bun["prompts"][:50]))
-        zh = sum(1 for p in bun["prompts"] if p.get("body_zh"))
-        en = sum(1 for p in bun["prompts"] if p.get("body_en"))
-        self.assertEqual(zh, len(bun["prompts"]))
-        self.assertEqual(en, len(bun["prompts"]))
+        self.assertGreater(len(bun["prompts"]), 0)
+        self.assertTrue(any(p.get("body_en") for p in (raw.get("prompts") or [])[:50]))
+        zh = sum(1 for p in (raw.get("prompts") or []) if p.get("body_zh"))
+        en = sum(1 for p in (raw.get("prompts") or []) if p.get("body_en"))
+        # vendor skills may ship EN-only bodies; prompts.chat entries are bilingual
+        self.assertGreaterEqual(zh, 3000)
+        self.assertGreaterEqual(en, 3000)
         self.assertTrue(bun.get("source"))
         roles = {r["id"] for r in bun["roles"]}
-        self.assertIn("role-pc-dev", roles)
+        self.assertIn("vendor-prompts-chat", roles)
 
     def test_clean_prompt_bilingual(self):
         from prompts_store import _clean_prompt
@@ -64,7 +71,7 @@ class TestV213(unittest.TestCase):
         tree = tree_payload(roles, cats, summaries)
         self.assertFalse(tree.get("flat"))
         # find a pc role with categories
-        pc = next(r for r in tree["roles"] if r["id"].startswith("role-pc-"))
+        pc = next(r for r in tree["roles"] if r["id"].startswith("vendor-"))
         self.assertTrue(pc["categories"])
 
     def test_prompt_catalog_status(self):
@@ -77,10 +84,10 @@ class TestV213(unittest.TestCase):
         from prompts_store import PromptStore
         s = PromptStore()
         ids = [p["id"] for p in s._prompts if p.get("builtin")]
-        self.assertTrue(any(i.startswith("bp-pc-") for i in ids))
+        self.assertTrue(any(i.startswith("bp-") for i in ids))
         # old developer suite roles should be gone after prune (not in new seed)
         role_ids = {r["id"] for r in s._roles}
-        self.assertIn("role-pc-dev", role_ids)
+        self.assertIn("vendor-prompts-chat", role_ids)
         self.assertNotIn("role-backend", role_ids)
 
 

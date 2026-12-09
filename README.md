@@ -4,7 +4,7 @@
 
 A prompt building and management workbench: browse a large bilingual catalog, organize prompts as **Vendor › Group › Prompt**, and manage skill packs through an **in-app plugin marketplace**. Prompts are used inside PromptBuilder and read related files from the app’s internal plugin store — they are never installed into IDE global skill directories.
 
-Version **2.15.0** is recorded in `VERSION.txt`.
+Version **2.16.0** is recorded in `VERSION.txt`.
 
 ## What’s new in 2.14
 
@@ -23,9 +23,9 @@ Version **2.15.0** is recorded in `VERSION.txt`.
 
 *Plugin marketplace — install, update, disable, uninstall, and delete. Plugins are installed **only** into PromptBuilder’s internal store (never `~/.claude`, `.agents`, or project trees).*
 
-![Settings → About: version 2.15.0 and prompt DB status](docs/screenshots/03-settings.png)
+![Settings → About: version 2.16.0 and prompt DB status](docs/screenshots/03-settings.png)
 
-*Settings → About — app version **2.15.0**, data folder, and prompts.chat library status (bundled vendor catalog + 130+ marketplace packs).*
+*Settings → About — app version **2.16.0**, data folder, and prompts.chat library status (bundled vendor catalog + 130+ marketplace packs).*
 
 ## Features
 
@@ -84,7 +84,7 @@ This project is licensed under the MIT license. See the [LICENSE](LICENSE) file 
 
 ## Version check and updates
 
-- **Current version**: `VERSION.txt` / About dialog (**2.15.0**).
+- **Current version**: `VERSION.txt` / About dialog (**2.16.0**).
 - **Latest release**: [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest), or **检查应用更新** in Settings → About.
 - **Online update**: desktop builds can download the latest Release installer; for source runs use `git pull` and reinstall deps as needed.
 - **CLI check (optional)**:

@@ -1,4 +1,4 @@
-"""JavaScript bridge for the main window — PromptBuilder 2.15.0 (vendor›group›prompt · plugin marketplace · PromptBuilder-only store)."""
+"""JavaScript bridge for the main window — PromptBuilder 2.16.0 (vendor›group›prompt · plugin marketplace · PromptBuilder-only store)."""
 from __future__ import annotations
 import json, os, re, shutil, zipfile
 from datetime import datetime
@@ -10,7 +10,7 @@ from prompt_syntax import analyze, sample_values, variables_of
 from prompts_store import PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.15.0"
+APP_VERSION = "2.16.0"
 
 # Starter templates the user can dismiss (Markdown + variables only — not a wizard).
 STARTERS = [
