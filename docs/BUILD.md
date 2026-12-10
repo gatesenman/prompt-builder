@@ -6,16 +6,16 @@
 
 ## 一键构建
 ```bat
-build-installer.bat
+powershell -ExecutionPolicy Bypass -File scripts\build_all.ps1 -Verify
 ```
 内部调用 `scripts/build_all.ps1`（可加 `-Verify` 运行打包后自检，`-Clean` 成功后删除 `.venv-build`、`tools`、`build`、`dist`）：
 
 1. 预检必需文件（`web\*`、`data\examples.json`、全部 `src\*` 模块），并检查 spec 的 hiddenimports 与 iss / api.py 版本号一致
-2. 创建/复用 `.venv-build`，安装 `requirements.txt`（pywebview 6.2.1 固定版本、pystray、Pillow、comtypes）+ PyInstaller 6.11.1；卸载 keyboard / pyperclip / pywin32（已不再使用）
+2. 创建/复用 `.venv-build`，安装 `requirements.txt` 和 PyInstaller 6.15.0
    然后运行单元测试 `python -m unittest discover -s src\tests`
 3. **预生成 comtypes 的 UIAutomation 包装模块**（打包后的程序无法在运行时生成，缺失时光标定位退回 GetGUIThreadInfo / MSAA / 鼠标）
 4. `PyInstaller PromptBuilder.spec` → `dist\PromptBuilder\`（onedir，`_internal`）；校验 web 资源与所有本地模块确实打进包里
-5. `ISCC installer\PromptBuilder.iss` → `dist_installer\PromptBuilder-Setup-2.7.0.exe`，复制到根目录并删除旧版本 Setup
+5. 用 `ISCC installer\PromptBuilder.iss` 生成 Windows 安装包并复制到仓库根目录，文件名由 `VERSION.txt` 决定
 6. 无 Inno 时退回 `installer\setup_main.py` 向导式 Setup
 
 ## 验证

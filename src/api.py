@@ -1,16 +1,34 @@
-"""JavaScript bridge for the main window — PromptBuilder 2.16.0 (vendor›group›prompt · plugin marketplace · PromptBuilder-only store)."""
+"""JavaScript bridge for the main window — PromptBuilder 2.17.0 (vendor›group›prompt · plugin marketplace · PromptBuilder-only store)."""
 from __future__ import annotations
 import json, os, re, shutil, zipfile
+from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
 from paths import backups_dir, data_dir, history_path, prompts_path, revisions_path, settings_path
 from prompt_syntax import analyze, sample_values, variables_of
-from prompts_store import PromptStore
+from prompts_store import CASES_CAP, CASE_CHECKS, PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.16.0"
+APP_VERSION = "2.17.0"
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"{value} is not JSON")
+
+
+def _check_case_output(output: str, expect: str, check: str) -> bool | None:
+    if check == "json":
+        try:
+            json.loads(output, parse_constant=_reject_json_constant)
+        except (ValueError, RecursionError):
+            return False
+        return True
+    if check in ("contains", "not_contains") and expect:
+        contains = expect.casefold() in output.casefold()
+        return contains if check == "contains" else not contains
+    return None
 
 # Starter templates the user can dismiss (Markdown + variables only — not a wizard).
 STARTERS = [
@@ -275,38 +293,42 @@ class Api:
             return {"ok": False, "error": "提示词不存在"}
         if p.get("builtin") or p.get("system"):
             return {"ok": False, "error": "内置提示词请先复制后编辑"}
-        cases = list(p.get("cases") or [])
+        previous = p.get("cases") or []
+        cases = deepcopy(previous)
         case = case if isinstance(case, dict) else {}
         cid = str(case.get("id") or "").strip()
         name = (str(case.get("name") or "用例").strip() or "用例")[:60]
-        values = case.get("values") if isinstance(case.get("values"), dict) else {}
-        values = {str(k): str(v if v is not None else "") for k, v in values.items()}
+        old = next((c for c in cases if c["id"] == cid), None)
+        if cid and old is None:
+            return {"ok": False, "error": "用例已删除，请重新打开提示词"}
+        values = case.get("values", (old or {}).get("values", {}))
+        if not isinstance(values, dict):
+            return {"ok": False, "error": "用例变量格式无效"}
+        values = {str(k)[:80]: str(v if v is not None else "")[:4000] for k, v in values.items()}
         expect = str(case.get("expect") or "")[:8000]
+        check = case.get("check", "contains" if expect.strip() else "none")
+        if check not in CASE_CHECKS:
+            return {"ok": False, "error": "未知的评测规则"}
+        if check in ("contains", "not_contains") and not expect.strip():
+            return {"ok": False, "error": "请填写用于检查的期望文本"}
+        if check in ("none", "json"):
+            expect = ""
         notes = str(case.get("notes") or "")[:500]
-        last_run = case.get("last_run") if isinstance(case.get("last_run"), dict) else {}
-        if cid:
-            found = False
-            for i, c in enumerate(cases):
-                if c.get("id") == cid:
-                    prev = dict(c)
-                    prev.update({"name": name, "values": values, "expect": expect, "notes": notes})
-                    if last_run:
-                        prev["last_run"] = last_run
-                    cases[i] = prev
-                    found = True
-                    break
-            if not found:
-                cases.append({"id": cid, "name": name, "values": values, "expect": expect,
-                              "notes": notes, "last_run": last_run or {}})
+        inputs = {"values": values, "expect": expect, "check": check}
+        if old is not None:
+            if any(old.get(key) != value for key, value in inputs.items()):
+                old["last_run"] = {}
+            old.update(name=name, notes=notes, **inputs)
         else:
-            if len(cases) >= 10:
+            if len(cases) >= CASES_CAP:
                 return {"ok": False, "error": "每个提示词最多 10 个用例"}
             cid = f"case-{uuid.uuid4().hex[:10]}"
-            cases.append({"id": cid, "name": name, "values": values, "expect": expect,
-                          "notes": notes, "last_run": {}})
-        updated = self._store.update(prompt_id, {"cases": cases})
-        saved = next((c for c in (updated.get("cases") or []) if c.get("id") == cid), None)
-        return {"ok": bool(updated), "case": saved, "cases": (updated or {}).get("cases") or []}
+            cases.append({"id": cid, "name": name, "notes": notes, "last_run": {}, **inputs})
+        updated = self._store.update_cases(prompt_id, previous, cases)
+        if not updated:
+            return {"ok": False, "error": "用例已变化，请重试"}
+        saved = next(c for c in updated["cases"] if c["id"] == cid)
+        return {"ok": True, "case": saved, "cases": updated["cases"]}
 
     def delete_case(self, prompt_id: str, case_id: str) -> dict:
         p = self._store.get(prompt_id)
@@ -314,81 +336,107 @@ class Api:
             return {"ok": False, "error": "提示词不存在"}
         if p.get("builtin") or p.get("system"):
             return {"ok": False, "error": "内置提示词请先复制后编辑"}
-        cases = [c for c in (p.get("cases") or []) if c.get("id") != case_id]
-        updated = self._store.update(prompt_id, {"cases": cases})
-        return {"ok": bool(updated), "cases": (updated or {}).get("cases") or []}
+        previous = p.get("cases") or []
+        cases = [c for c in previous if c["id"] != case_id]
+        updated = self._store.update_cases(prompt_id, previous, cases)
+        if not updated:
+            return {"ok": False, "error": "用例已变化，请重试"}
+        return {"ok": True, "cases": updated["cases"]}
 
-    def run_case(self, prompt_id: str, case_id: str, apply_role_system: bool | None = None) -> dict:
-        """Render case values; if AI configured, call once and soft-match expect."""
-        from datetime import datetime
+    def run_case(self, prompt_id: str, case_id: str, apply_role_system: bool | None = None,
+                 mode: str = "preview", body: str | None = None) -> dict:
+        batch = self.run_cases(prompt_id, [case_id], apply_role_system, mode, body)
+        if not batch["ok"]:
+            return batch
+        return {"ok": True, **batch["results"][0], "cases": batch["cases"],
+                "persisted": batch["persisted"]}
+
+    def run_cases(self, prompt_id: str, case_ids: list | None = None,
+                  apply_role_system: bool | None = None, mode: str = "preview",
+                  body: str | None = None) -> dict:
+        """Render a snapshot of the cases and optionally send them to the default model."""
+        if mode not in ("preview", "model"):
+            return {"ok": False, "error": "未知的运行方式"}
         p = self._store.get(prompt_id)
         if not p:
             return {"ok": False, "error": "提示词不存在"}
-        case = next((c for c in (p.get("cases") or []) if c.get("id") == case_id), None)
-        if not case:
+        previous = p.get("cases") or []
+        cases = deepcopy(previous)
+        if case_ids is not None and (
+            not isinstance(case_ids, list) or not case_ids
+            or any(cid not in [c["id"] for c in cases] for cid in case_ids)
+        ):
             return {"ok": False, "error": "用例不存在"}
-        values = case.get("values") or {}
-        rr = self.render_prompt(p.get("body") or "", values, prompt_id=prompt_id,
-                                apply_role_system=apply_role_system)
-        final = rr.get("final") or ""
-        expect = (case.get("expect") or "").strip()
-        # dry-run always available
+        selected = cases if case_ids is None else [c for c in cases if c["id"] in case_ids]
+        if not selected:
+            return {"ok": False, "error": "请先保存用例"}
+
+        target = None
+        if mode == "model":
+            targets = self._resolve_targets({})
+            if not targets or not targets[0].get("model") or not targets[0].get("api_key"):
+                return {"ok": False, "error": "请在设置 → AI 模型中配置默认模型及 API Key"}
+            target = targets[0]
+
+        use_system = (self.get_settings().get("apply_role_system_prompt", True)
+                      if apply_role_system is None else bool(apply_role_system))
+        system = self._role_system_prompt_for(role_id=p["role_id"]) if use_system else ""
+        template = p["body"] if body is None else body
+        results = []
+        for case in selected:
+            result = self._evaluate_case(case, template, system, target)
+            results.append(result)
+            if target:
+                case["last_run"] = result["last_run"]
+
+        updated = None
+        if target and not (p.get("builtin") or p.get("system")):
+            from prompt_syntax import normalize_newlines
+            updated = self._store.update_cases(prompt_id, previous, cases, body=normalize_newlines(template))
+        return {"ok": True, "results": results, "cases": updated["cases"] if updated else None,
+                "persisted": bool(updated)}
+
+    @staticmethod
+    def _evaluate_case(case: dict, template: str, system: str, target: dict | None) -> dict:
+        from ai_service import run_parallel_test
+
+        report = analyze(template, case["values"])
+        rendered = report["rendered"]
+        final = Api._format_rendered_prompt(rendered, system)["final"]
+        expect = case["expect"].strip()
+        check = case["check"]
+        output = error = ""
         soft = None
-        if expect:
-            soft = expect in final or final in expect or expect.lower() in final.lower()
-        # try AI if configured
-        ai_out = ""
-        ai_err = ""
-        used_ai = False
-        try:
-            targets = self._resolve_targets([])
-            if targets and (targets[0].get("api_key") or "").strip():
-                used_ai = True
-                sp = rr.get("system_prompt") or ""
-                # When role system already prepended into final, send as user content;
-                # also pass role system separately if present for cleaner chat.
-                from ai_service import run_parallel_test
-                rows = run_parallel_test(
-                    [targets[0]],
-                    rendered="" if sp else final,
-                    system=sp,
-                    user=rr.get("rendered") if sp else "",
-                )
+        if report["missing"]:
+            error = "缺少必填变量：" + "、".join(report["missing"])
+        elif report["issue_counts"]["error"]:
+            error = next(issue["message"] for issue in report["issues"] if issue["level"] == "error")
+        elif not rendered.strip():
+            error = "渲染内容为空"
+        elif target:
+            try:
+                rows = run_parallel_test([target], rendered=rendered, system=system,
+                                         temperature=0, timeout=30.0)
                 row = (rows or [{}])[0]
                 if row.get("ok"):
-                    ai_out = row.get("text") or ""
+                    output = row.get("text") or ""
+                    if output.strip():
+                        soft = _check_case_output(output, expect, check)
+                    else:
+                        error = "模型返回了空输出"
                 else:
-                    ai_err = row.get("error") or "AI 调用失败"
-                if expect and ai_out:
-                    soft = expect in ai_out or expect.lower() in ai_out.lower()
-        except Exception as e:
-            ai_err = str(e)
-            used_ai = used_ai or False
-        match = "pass" if soft is True else ("fail" if soft is False else "n/a")
-        last_run = {
-            "at": datetime.now().isoformat(timespec="seconds"),
-            "output": (ai_out or final)[:8000],
-            "ok": bool(soft) if soft is not None else (bool(ai_out) if used_ai else True),
-            "match": match,
-            "error": ai_err[:500],
-        }
-        # persist last_run on case
-        cases = list(p.get("cases") or [])
-        for i, c in enumerate(cases):
-            if c.get("id") == case_id:
-                c = dict(c)
-                c["last_run"] = last_run
-                cases[i] = c
-                break
-        if not (p.get("builtin") or p.get("system")):
-            self._store.update(prompt_id, {"cases": cases})
-        return {
-            "ok": True, "used_ai": used_ai, "rendered": rr.get("rendered"),
-            "final": final, "output": ai_out or final, "expect": expect,
-            "match": match, "soft_match": soft, "error": ai_err,
-            "applied_role_system": rr.get("applied"), "last_run": last_run,
-            "dry_run": not used_ai,
-        }
+                    error = row.get("error") or "模型请求失败"
+            except Exception as exc:
+                error = str(exc) or "模型请求失败"
+        match = "error" if error else {True: "pass", False: "fail", None: "n/a"}[soft]
+        model = target["model"] if target else ""
+        last_run = {"at": datetime.now().isoformat(timespec="seconds"), "output": output[:8000],
+                    "ok": match in ("pass", "n/a"), "match": match, "error": error[:500], "model": model}
+        return {"id": case["id"], "name": case["name"], "used_ai": target is not None,
+                "rendered": rendered[:8000], "final": final[:8000], "output": output[:8000],
+                "expect": expect, "check": check, "match": match, "soft_match": soft,
+                "error": error[:500], "model": model, "applied_role_system": bool(system),
+                "last_run": last_run, "dry_run": target is None}
 
     # ------------------------------------------------------------ organize
     def set_favorite(self, prompt_id: str, on: bool) -> dict:
@@ -695,14 +743,13 @@ class Api:
         settings = self.get_settings()
         use = settings.get("apply_role_system_prompt", True) if apply_role_system is None else bool(apply_role_system)
         sp = self._role_system_prompt_for(prompt_id, role_id) if use else ""
-        final = rendered
-        applied = False
-        if sp:
-            sep = "\n\n---\n\n"
-            final = sp + sep + rendered
-            applied = True
+        return self._format_rendered_prompt(rendered, sp)
+
+    @staticmethod
+    def _format_rendered_prompt(rendered: str, sp: str) -> dict:
+        final = sp + "\n\n---\n\n" + rendered if sp else rendered
         return {"ok": True, "rendered": rendered, "final": final, "system_prompt": sp,
-                "applied": applied, "separator": "---"}
+                "applied": bool(sp), "separator": "---"}
 
     def copy_text(self, text: str, prompt_id: str = "", values: dict | None = None) -> dict:
         try:
