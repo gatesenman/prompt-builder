@@ -997,13 +997,16 @@ table.vars td.mono { font-family: var(--mono); font-size: var(--fs-xs); color: v
 .diff-pane-h { position: sticky; top: 0; background: var(--bg-elev, var(--bg)); padding: 6px 8px; font-weight: 600; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); }
 .diff-line.pad { opacity: .25; min-height: 1.35em; }
 .cases-panel { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
-.cases-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cases-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
 .cases-list { display: flex; flex-direction: column; gap: 6px; }
 .case-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-elev, var(--bg)); }
 .case-main { flex: 1; min-width: 0; }
 .case-name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .case-acts { display: flex; gap: 2px; flex-wrap: wrap; }
+.case-suite-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: 8px; }
 .case-run-out { margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+.case-result { padding-top: 8px; border-top: 1px solid var(--border); margin-top: 8px; }
+.case-result summary { cursor: pointer; }
 .case-cmp { margin-top: 8px; }
 .case-cmp .k { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
 .case-cmp pre { margin: 0; white-space: pre-wrap; font-size: 12px; max-height: 180px; overflow: auto; }

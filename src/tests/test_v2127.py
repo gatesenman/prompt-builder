@@ -13,14 +13,14 @@ sys.path.insert(0, str(ROOT / "src"))
 class TestVersion2127(unittest.TestCase):
     def test_version_files(self):
         ver = (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "2.16.0")
+        self.assertRegex(ver, r"^\d+\.\d+\.\d+$")
         api = (ROOT / "src" / "api.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.16.0"', api)
+        self.assertIn(f'APP_VERSION = "{ver}"', api)
         self.assertIn("def move_prompt_to_role", api)
         iss = (ROOT / "installer" / "PromptBuilder.iss").read_text(encoding="utf-8")
-        self.assertIn('#define MyAppVersion "2.16.0"', iss)
+        self.assertIn(f'#define MyAppVersion "{ver}"', iss)
         setup = (ROOT / "installer" / "setup_main.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.16.0"', setup)
+        self.assertIn(f'APP_VERSION = "{ver}"', setup)
         cl = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## 2.13.1", cl)
 

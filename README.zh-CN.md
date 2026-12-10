@@ -4,9 +4,15 @@
 
 提示词构建与技能管理工作台：以 **厂商 › 分组 › 提示词** 浏览大型中英双语目录，并在应用内 **插件市场** 管理技能包。提示词在 PromptBuilder 内即用即走，相关文件从程序内部插件商店读取——**不会**安装到 IDE 全局 Skills 目录。
 
-版本 **2.16.0** 记录在 `VERSION.txt`。
+版本 **2.17.0** 记录在 `VERSION.txt`。
 
-## 2.14 新特性
+## 2.17 提示词评测
+
+- 在提示词右侧的「表单」保存已填写的变量作为用例，可预览单条或整组用例。预览只在本地渲染。
+- 在「设置 → AI 模型」配置默认模型后，可以运行单条评测或评测全部。检查模型输出是否包含指定文字、不含指定文字或是合法 JSON，也可人工核对。
+- 每条用例展示渲染输入、模型输出和结果。编辑名称、备注和规则时保留已保存的变量值，勾选后才用当前表单值替换。
+
+## 目录与市场
 
 - 内置目录改为 **厂商 › 分组 › 提示词**（约 **3469** 条，**9** 家厂商）：[prompts.chat](https://github.com/f/prompts.chat) 以及多家工程 Skills（gstack、mattpocock/skills、BMAD-METHOD、addyosmani/agent-skills、superpowers、OpenSpec、100x-engineer-skill、ponytail）。
 - **插件市场**全生命周期：安装 / 更新 / 卸载 / 删除 / 启用 / 禁用。
@@ -41,7 +47,7 @@
 
 ### Windows 安装包（推荐）
 
-从 [v2.14.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0) 下载 **`PromptBuilder-Setup-2.14.0.exe`**（未签名；Windows 可能提示 SmartScreen）。
+从 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest) 下载 **`PromptBuilder-Setup-2.17.0.exe`**。安装包未签名，Windows 可能提示 SmartScreen。
 
 ### 从源码运行
 
@@ -70,6 +76,7 @@ Windows 也可双击 `启动.bat`。详见 [docs/INSTALL.md](docs/INSTALL.md) �
 - [安装说明](docs/INSTALL.md)
 - [构建说明](docs/BUILD.md)
 - [更新日志](docs/CHANGELOG.md)
+- [产品路线图](docs/ROADMAP.zh-CN.md)
 
 ## 贡献
 
@@ -85,7 +92,7 @@ Windows 也可双击 `启动.bat`。详见 [docs/INSTALL.md](docs/INSTALL.md) �
 
 ## 版本检查与更新
 
-- **当前版本**：`VERSION.txt` / 关于对话框（**2.16.0**）。
+- **当前版本**：`VERSION.txt` / 关于对话框（**2.17.0**）。
 - **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在设置 → 关于使用「检查应用更新」。
 - **在线更新**：桌面安装版可从关于页下载最新 Release 安装包；源码运行请 `git pull` 后按需重装依赖。
 - **命令行检查（可选）**：

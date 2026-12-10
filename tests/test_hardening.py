@@ -169,6 +169,7 @@ class SaveAiProfileTests(unittest.TestCase):
 
 
 class SecretFileModeTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "POSIX permission bits are not Windows ACLs")
     def test_json_and_local_key_are_owner_readable_only(self):
         with tempfile.TemporaryDirectory() as td:
             os.environ["PROMPTBUILDER_DATA_DIR"] = td
