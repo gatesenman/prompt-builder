@@ -1,6 +1,7 @@
 """2.13.1 — role system_prompt · lint · compare_revisions · cases CRUD."""
 from __future__ import annotations
 import os
+import json
 import sys
 import tempfile
 import unittest
@@ -197,6 +198,87 @@ class TestCases(TempStore):
         self.assertEqual(got["cases"][0]["values"]["a"], "1")
         self.assertEqual(got["cases"][0]["check"], "contains")
 
+
+class TestEvaluationComparison(TempStore):
+    def setUp(self):
+        super().setUp()
+        role = self.store().create_role("评测角色")
+        self.store().set_role_system_prompt(role["id"], "original system")
+        self.prompt = self.store().create("Comparison", "Baseline {{q}}", role_id=role["id"])
+        self.pid = self.prompt["id"]
+        self.rid = self.api().save_revision(self.pid, note="stable")["revision"]["id"]
+        self.target = {"api_key": "never-export-this-key", "provider": "local", "model": "fake"}
+
+    def test_pair_preserves_evidence_and_does_not_mutate_cases(self):
+        api = self.api()
+        for name, rule in (("regression", "contains"), ("fixed", "contains"),
+                           ("error", "contains"), ("manual", "none"), ("same", "contains")):
+            case = api.save_case(self.pid, {"name": name, "values": {"q": name}, "expect": "OK", "check": rule})
+            self.assertTrue(case["ok"])
+        calls = []
+
+        def chat(targets, *, rendered, system, **kwargs):
+            calls.append((targets[0]["model"], rendered, system, kwargs["temperature"]))
+            version, label = rendered.split()
+            if label == "error" and version == "Current":
+                return [{"ok": False, "error": "provider timeout"}]
+            ok = (label, version) not in {("regression", "Current"), ("fixed", "Baseline")}
+            return [{"ok": True, "text": "OK" if ok else "different"}]
+
+        with patch.object(api, "_resolve_targets", return_value=[self.target]), \
+                patch("ai_service.run_parallel_test", side_effect=chat):
+            result = api.run_comparison(self.pid, self.rid, "Current {{q}}", True)
+        self.assertTrue(result["ok"])
+        self.assertNotIn("save_error", result)
+        run = result["run"]
+        self.assertEqual(run["summary"], {"regression": 1, "fixed": 1, "error": 1, "unchanged": 1, "manual": 1})
+        self.assertEqual(calls[:2], [("fake", "Baseline regression", "original system", 0),
+                                     ("fake", "Current regression", "original system", 0)])
+        self.assertEqual(len(calls), 10)
+        self.assertIn("provider timeout", run["results"][2]["current"]["error"])
+        self.assertEqual(api.list_comparisons(self.pid)[0]["id"], run["id"])
+        self.assertEqual(self.store().get(self.pid)["body"], "Baseline {{q}}")
+        self.assertTrue(all(not row["last_run"] for row in api.list_cases(self.pid)["cases"]))
+        self.assertFalse(api.get_comparison("another-prompt", run["id"])["ok"])
+
+    def test_exports_reload_and_replay_saved_inputs_and_strip_credentials(self):
+        api = self.api()
+        self.assertTrue(api.save_case(self.pid, {"name": "```\n<raw>", "values": {"q": "original"},
+                                                "expect": "OK", "check": "contains"})["ok"])
+        with patch.object(api, "_resolve_targets", return_value=[self.target]), \
+                patch("ai_service.run_parallel_test", return_value=[{"ok": True, "text": "OK"}]) as chat:
+            original = api.run_comparison(self.pid, self.rid, "Current {{q}}", True)["run"]
+            self.store().set_role_system_prompt(self.prompt["role_id"], "changed system")
+            self.assertTrue(api.delete_revision(self.pid, self.rid)["ok"])
+            self.assertTrue(api.delete_case(self.pid, api.list_cases(self.pid)["cases"][0]["id"])["ok"])
+            self.assertTrue(api.rerun_comparison(self.pid, original["id"])["ok"])
+            self.assertEqual(chat.call_args.kwargs["system"], "original system")
+            self.assertEqual(chat.call_args.kwargs["rendered"], "Current original")
+        md_path, json_path = (Path(self.tmp.name) / "report.md", Path(self.tmp.name) / "fixture.json")
+        with patch.object(api, "_save_dialog", side_effect=[str(md_path), str(json_path)]):
+            self.assertTrue(api.export_comparison(self.pid, original["id"], "markdown")["ok"])
+            self.assertTrue(api.export_comparison(self.pid, original["id"], "fixture")["ok"])
+        self.assertIn("````text\n```\n<raw>\n````", md_path.read_text(encoding="utf-8"))
+        fixture_text = json_path.read_text(encoding="utf-8")
+        self.assertNotIn("never-export-this-key", fixture_text)
+        fixture = json.loads(fixture_text)
+        self.assertEqual(fixture["cases"][0]["values"], {"q": "original"})
+        fixture["model"] = {"name": "untrusted", "api_key": "untrusted-key"}
+        json_path.write_text(json.dumps(fixture), encoding="utf-8")
+        with patch.object(api, "_open_dialog", return_value=str(json_path)):
+            restored = api.load_comparison_fixture()
+        self.assertTrue(restored["ok"])
+        self.assertNotIn("model", restored["fixture"])
+        with patch.object(api, "_resolve_targets", return_value=[self.target]), \
+                patch("ai_service.run_parallel_test", return_value=[{"ok": True, "text": "OK"}]) as chat:
+            self.assertTrue(api.run_comparison_fixture(self.pid, restored["fixture"])["ok"])
+            self.assertEqual(chat.call_args.args[0], [self.target])
+            self.assertFalse(api.run_comparison_fixture(self.pid, {**fixture, "cases": []})["ok"])
+            self.assertEqual(chat.call_count, 2)
+        self.assertEqual(len(api.list_comparisons(self.pid)), 3)
+
+
+class TestCaseModelRuns(TempStore):
     def test_batch_runs_checks_on_model_output_and_records_errors(self):
         api = self.api()
         p = self.store().create("suite", "{{q}}")

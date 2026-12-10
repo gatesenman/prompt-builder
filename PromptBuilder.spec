@@ -8,7 +8,7 @@ app_modules = [
     'api', 'paths', 'settings_store', 'prompt_syntax', 'prompts_store', 'library_model',
     'winapi', 'winput', 'keyhook', 'caret', 'quickpick',
     'tray_icon', 'autostart', 'atomic_io', 'applog', 'textcheck', 'elevation',
-    'revisions_store', 'history_store',
+    'revisions_store', 'history_store', 'evaluation_store',
     'ai_crypto', 'ai_providers', 'ai_service', 'prompt_catalog', 'prompts_chat_import', 'github_release_update', 'prompt_translate', 'plugin_store',
 ]
 try:

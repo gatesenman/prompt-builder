@@ -1007,6 +1007,21 @@ table.vars td.mono { font-family: var(--mono); font-size: var(--fs-xs); color: v
 .case-run-out { margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
 .case-result { padding-top: 8px; border-top: 1px solid var(--border); margin-top: 8px; }
 .case-result summary { cursor: pointer; }
+.evaluation-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.evaluation-controls .field { flex: 1 1 14rem; margin: 0; }
+#evaluationActions[hidden] { display: none; }
+.evaluation-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.evaluation-results-grid > section { min-width: 0; }
 .case-cmp { margin-top: 8px; }
 .case-cmp .k { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
 .case-cmp pre { margin: 0; white-space: pre-wrap; font-size: 12px; max-height: 180px; overflow: auto; }
