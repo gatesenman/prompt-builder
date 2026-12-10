@@ -474,6 +474,36 @@
   </div>
 </div>
 
+<div class="overlay hidden" id="evaluationOverlay">
+  <div class="modal lg" role="dialog" aria-modal="true" aria-labelledby="evaluationTitle">
+    <div class="modal-head"><h2 id="evaluationTitle">版本评测对比</h2><span class="spacer"></span>
+      <button class="btn secondary sm" id="evaluationImport">导入用例 JSON</button>
+      <button class="btn ghost icon" data-close aria-label="关闭"><i class="ic" data-icon="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="evaluation-controls">
+        <div class="field">
+          <label class="field-label" for="evaluationBaseline">基线版本</label>
+          <select class="input" id="evaluationBaseline"></select>
+        </div>
+        <button class="btn primary sm" id="evaluationRun">对比当前稿</button>
+      </div>
+      <p class="muted small" id="evaluationHint"></p>
+      <div class="field" id="evaluationHistoryField" hidden>
+        <label class="field-label" for="evaluationHistory">评测记录</label>
+        <select class="input" id="evaluationHistory"></select>
+      </div>
+      <p class="small" id="evaluationStatus" aria-live="polite"></p>
+      <div id="evaluationResults"></div>
+      <div class="case-suite-actions" id="evaluationActions" hidden>
+        <button class="btn secondary sm" id="evaluationReplay">重跑记录</button>
+        <button class="btn secondary sm" id="evaluationMarkdown">导出 Markdown</button>
+        <button class="btn secondary sm" id="evaluationFixture">导出用例 JSON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
 <script src="js/icons.js"></script>

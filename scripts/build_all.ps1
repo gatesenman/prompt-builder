@@ -27,7 +27,7 @@ function Remove-Quiet([string[]]$Paths) {
 
 $appModules = @("app", "api", "paths", "settings_store", "prompt_syntax", "prompts_store", "library_model", "atomic_io", "applog",
                 "winapi", "winput", "keyhook", "caret", "quickpick", "tray_icon", "autostart", "textcheck", "elevation",
-                "revisions_store", "history_store", "ai_crypto", "ai_providers", "ai_service", "prompt_catalog", "prompts_chat_import", "github_release_update", "prompt_translate")
+                "revisions_store", "history_store", "evaluation_store", "ai_crypto", "ai_providers", "ai_service", "prompt_catalog", "prompts_chat_import", "github_release_update", "prompt_translate")
 $webFiles = @("web\index.html", "web\quick.html", "web\css\base.css", "web\css\app.css", "web\css\quick.css",
               "web\js\app.js", "web\js\quick.js", "web\js\md.js", "web\js\icons.js")
 
@@ -190,11 +190,15 @@ function Ensure-PortableInno {
   if (Test-Path $isccPath) { return $isccPath }
   Write-Host "==> Fetching Inno Setup 6 into tools\InnoSetup ..."
   Ensure-Dir $dest
-  $url = "https://jrsoftware.org/download.php/is.exe"
+  $url = "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe"
   $installer = Join-Path $env:TEMP "innosetup-install.exe"
   try {
     Invoke-WebRequest -Uri $url -OutFile $installer -UseBasicParsing
-    $p = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", ("/DIR=" + $dest)) -Wait -PassThru
+    $signature = Get-AuthenticodeSignature -FilePath $installer
+    if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notmatch 'Pyrsys B\.V\.') {
+      throw "Unexpected Inno Setup installer signature"
+    }
+    $p = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", ('/DIR="' + $dest + '"')) -Wait -PassThru
     if ($p.ExitCode -ne 0) { Write-Host ("Inno silent install exit " + $p.ExitCode) }
   } catch {
     Write-Host ("Inno download/install failed: " + $_)

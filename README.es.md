@@ -4,7 +4,7 @@
 
 Banco de trabajo para crear y gestionar prompts. Catálogo **Proveedor › Grupo › Prompt** y **mercado de plugins** interno. Los archivos se leen solo del almacén interno (no se escriben en skills globales del IDE).
 
-Versión **2.17.0** en `VERSION.txt`.
+Versión **2.18.0** en `VERSION.txt`.
 
 ## Novedades 2.14
 
@@ -30,7 +30,7 @@ Versión **2.17.0** en `VERSION.txt`.
 
 ### Instalador de Windows (recomendado)
 
-Descargue **`PromptBuilder-Setup-2.17.0.exe`** desde el [Release v2.17.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.17.0).
+Descargue **`PromptBuilder-Setup-2.18.0.exe`** desde el [Release v2.18.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.18.0).
 
 ### Ejecutar desde el código fuente
 
@@ -61,7 +61,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.17.0**).
+- **Current**: `VERSION.txt` / About (**2.18.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 
