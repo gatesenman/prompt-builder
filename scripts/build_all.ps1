@@ -32,7 +32,7 @@ $webFiles = @("web\index.html", "web\quick.html", "web\css\base.css", "web\css\a
               "web\js\app.js", "web\js\quick.js", "web\js\md.js", "web\js\icons.js")
 
 Write-Host "==> Preflight PromptBuilder $Version"
-$required = @("data\examples.json", "data\builtins.json.gz", "assets\icon.ico", "assets\icon.png", "PromptBuilder.spec",
+$required = @("data\examples.json", "data\builtins.json.gz", "data\builtin_variables.json", "assets\icon.ico", "assets\icon.png", "PromptBuilder.spec",
               "installer\PromptBuilder.iss", "installer\setup_main.py") + $webFiles
 $required += $appModules | ForEach-Object { "src\$_.py" }
 $required | ForEach-Object { if (-not (Test-Path $_)) { throw "missing required file: $_" } }
@@ -122,7 +122,7 @@ if (-not (Test-Path (Join-Path $internal "web\index.html"))) {
   Copy-Tree "data" (Join-Path $internal "data")
   Copy-Tree "assets" (Join-Path $internal "assets")
 }
-foreach ($f in $webFiles + @("data\examples.json", "data\builtins.json.gz", "assets\icon.png", "assets\icon.ico")) {
+foreach ($f in $webFiles + @("data\examples.json", "data\builtins.json.gz", "data\builtin_variables.json", "assets\icon.png", "assets\icon.ico")) {
   if (-not (Test-Path (Join-Path $internal $f))) { throw "bundle is missing $f" }
 }
 # every local module must be inside the PYZ archive (hiddenimports)

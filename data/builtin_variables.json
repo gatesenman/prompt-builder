@@ -1,0 +1,573 @@
+{
+ "version": 1,
+ "note": "Curated square-bracket placeholders in bundled prompts.chat prompts. Keys are exact literal tokens, values are the inside of a PromptBuilder {{...}} variable.",
+ "prompts": {
+  "bp-3c1cc54c58": {
+   "en": {
+    "[your field]": "your field"
+   },
+   "zh": {
+    "[your field]": "领域"
+   }
+  },
+  "bp-4ec624ab46": {
+   "en": {
+    "[BACKGROUND_COLOR]": "BACKGROUND_COLOR",
+    "[OUTFIT_STYLE]": "OUTFIT_STYLE"
+   },
+   "zh": {
+    "[BACKGROUND_COLOR]": "背景颜色",
+    "[OUTFIT_STYLE]": "服装风格"
+   }
+  },
+  "bp-9ec60f8c6f": {
+   "en": {
+    "[BACKGROUND_COLOR]": "BACKGROUND_COLOR",
+    "[OUTFIT_STYLE]": "OUTFIT_STYLE"
+   },
+   "zh": {
+    "[BACKGROUND_COLOR]": "背景颜色",
+    "[OUTFIT_STYLE]": "服装风格"
+   }
+  },
+  "bp-e205461a88": {
+   "en": {
+    "[e.g., Hartford, CT or ZIP 06108]": "Location",
+    "[flat / gentle / moderate / steep]": "Slope:flat/gentle/moderate/steep",
+    "[straight / curved / multiple turns]": "Shape:straight/curved/multiple turns",
+    "[concrete / asphalt / gravel / pavers / other]": "Surface:concrete/asphalt/gravel/pavers/other",
+    "[North-facing/Shaded or South-facing/Sunny - if known]": "Orientation|",
+    "[Deep frozen (multi-day freeze) or Warm (recent 40°F+ temps) - if known]": "Ground condition|",
+    "[yes/no - describe e.g., \"limited due to trees/walls\"]": "Snow storage constraints",
+    "[shovel only / snowblower (gas/electric/battery) / plow service / none]": "Available tools",
+    "[e.g., pet-safe, avoid chemicals, low mobility, power outage risk, eco-friendly]": "Other preferences|"
+   },
+   "zh": {
+    "[例如：Hartford, CT 或 ZIP 06108]": "位置",
+    "[平坦 / 缓坡 / 中等坡度 / 陡坡]": "坡度:平坦/缓坡/中等坡度/陡坡",
+    "[直道 / 弯道 / 多个转弯]": "形状:直道/弯道/多个转弯",
+    "[混凝土 / 沥青 / 碎石 / 铺路砖 / 其他]": "表面材质:混凝土/沥青/碎石/铺路砖/其他",
+    "[北向/阴面 或 南向/阳面——如知晓]": "朝向|",
+    "[深度冻结（连续多日冰冻）或 温暖（近期气温高于40°F）——如知晓]": "地面状况|",
+    "[是/否——请描述，例如“因树木/墙体导致空间有限”]": "积雪堆放限制",
+    "[仅铲子 / 雪地吹雪机（汽油/电动/电池） / 清雪车服务 / 无]": "可用工具",
+    "[例如：宠物安全、避免化学品、行动不便、停电风险、环保]": "其他偏好|"
+   }
+  },
+  "bp-e28e391dcf": {
+   "en": {
+    "[PASTE EVERYTHING HERE – ideally from the Career Interview Data Collector prompt]": "Career data:multiline",
+    "[INSERT TODAY'S DATE & TIME EST]": "Current date and time EST"
+   },
+   "zh": {
+    "[PASTE EVERYTHING HERE – ideally from the Career Interview Data Collector prompt]": "职业资料:多行",
+    "[INSERT TODAY'S DATE & TIME EST]": "当前日期时间（EST）"
+   }
+  },
+  "bp-aefc22420f": {
+   "en": {
+    "[Job Sector]": "Job sector",
+    "[PASTE RESUME TEXT HERE]": "Resume:multiline",
+    "[INSERT TOP 10-15 KEYWORDS FOR YOUR INDUSTRY HERE]": "Industry keywords",
+    "[Target Job Title/Sector]": "Target job title or sector",
+    "[Posting Window]": "Posting window|14 days",
+    "[e.g. $100,000 — set N/A to disable]": "Minimum salary|N/A",
+    "[e.g. full-time, permanent]": "Job types to include",
+    "[e.g. internship, contract, temp]": "Job types to exclude",
+    "[X miles]": "Onsite radius in miles",
+    "[City, State]": "Home city and state",
+    "[Yes/No]": "Open to relocation:Yes/No",
+    "[List 3-5 specific titles you want]": "Titles to include",
+    "[e.g. manager, director, junior]": "Title words to exclude"
+   },
+   "zh": {
+    "[PASTE RESUME TEXT HERE]": "简历:多行",
+    "[job sector]": "职位领域",
+    "[发布时间窗口]": "发布时间窗口|14天",
+    "[求职领域，例如 Cybersecurity Engineer, Senior DevOps Engineer]": "目标职位或领域",
+    "[例如 $130,000 或 $120K — 仅过滤明确列出薪资的职位；设为 N/A 可禁用]": "最低薪资|N/A",
+    "[是/否；若“是” → 可接受美国全境 / 仅限东北部 / 等]": "是否接受搬迁"
+   }
+  },
+  "bp-23470165f5": {
+   "en": {
+    "[INSERT TASK / PROBLEM]": "Task or problem:multiline"
+   },
+   "zh": {
+    "[INSERT TASK / PROBLEM]": "任务或问题:多行"
+   }
+  },
+  "bp-3392273fc8": {
+   "en": {
+    "[PASTE THE EMAIL BODY HERE]": "Email body:multiline"
+   },
+   "zh": {
+    "[PASTE THE EMAIL BODY HERE]": "邮件正文:多行"
+   }
+  },
+  "bp-94dff2edf2": {
+   "en": {
+    "[INSERT SKILL/TOPIC]": "Skill or topic"
+   },
+   "zh": {
+    "[INSERT SKILL/TOPIC]": "技能或主题"
+   }
+  },
+  "bp-1f97b16852": {
+   "en": {
+    "[Your question]": "Your question:multiline"
+   },
+   "zh": {
+    "[你的问题]": "你的问题:多行"
+   }
+  },
+  "bp-5a54bd17d0": {
+   "en": {
+    "[YOUR AGENCY TYPE + NICHE]": "Agency type and niche",
+    "[SERVICE PACKAGES]": "Service packages",
+    "[DONE-FOR-YOU / COACHING / HYBRID]": "Delivery model:Done-for-you/Coaching/Hybrid",
+    "[ACTIVE ACCOUNTS]": "Active accounts",
+    "[EMPLOYEES/CONTRACTORS + ROLES]": "Team size and roles",
+    "[CURRENT MRR]": "Current MRR",
+    "[ARPC]": "Average revenue per client|",
+    "[MARGIN %]": "Gross margin|",
+    "[TARGET CLIENTS/REVENUE + TIMEFRAME]": "Growth goal",
+    "[WHAT'S NOT WORKING]": "What is not working",
+    "[WHERE HOURS GO]": "Biggest time drains",
+    "[REFERRALS / ADS / OUTBOUND / CONTENT / PARTNERS]": "Lead sources:multi:Referrals/Ads/Outbound/Content/Partners",
+    "[DAYS + %]": "Sales cycle and close rate|",
+    "[AVG MONTHS / %]": "Retention or churn|"
+   },
+   "zh": {
+    "[YOUR AGENCY TYPE + NICHE]": "机构类型与细分领域",
+    "[SERVICE PACKAGES]": "主要服务",
+    "[DONE-FOR-YOU / COACHING / HYBRID]": "交付模式:代运营/辅导/混合",
+    "[ACTIVE ACCOUNTS]": "活跃客户数",
+    "[EMPLOYEES/CONTRACTORS + ROLES]": "团队规模与角色",
+    "[CURRENT MRR]": "当前月收入",
+    "[ARPC]": "客户平均收入|",
+    "[MARGIN %]": "毛利率|",
+    "[TARGET CLIENTS/REVENUE + TIMEFRAME]": "增长目标",
+    "[WHAT'S NOT WORKING]": "主要问题",
+    "[WHERE HOURS GO]": "最大时间消耗",
+    "[REFERRALS / ADS / OUTBOUND / CONTENT / PARTNERS]": "获客渠道:多选:转介绍/广告/外呼/内容/合作伙伴",
+    "[DAYS + %]": "销售周期与成交率|",
+    "[AVG MONTHS / %]": "留存或流失|"
+   }
+  },
+  "bp-1ef9d957fe": {
+   "en": {
+    "[INSERT YOUR OUTCOME IN ONE SENTENCE]": "Desired outcome"
+   },
+   "zh": {
+    "[用一句话填写你的目标]": "目标"
+   }
+  },
+  "bp-c27bd0c580": {
+   "en": {
+    "[LEAD MAGNET / PRODUCT / WEBINAR / FREE TRIAL / OTHER]": "Offer type:Lead magnet/Product/Webinar/Free trial/Other",
+    "[OFFER_NAME]": "Offer name",
+    "[WHO THEY ARE, SEGMENT, TOP PAINS & DESIRES]": "Target audience:multiline",
+    "[CURRENT % → GOAL %]": "Target conversion|",
+    "[SHORT / MEDIUM / LONG]": "Page length:Short/Medium/Long",
+    "[COLD / WARM / HOT]": "Traffic temperature:Cold/Warm/Hot",
+    "[1–3 SHORT LINES EXPLAINING “WHAT MAKES THIS DIFFERENT”]": "Unique mechanism",
+    "[PRICE / TRUST / TIME / COMPLEXITY / ETC.]": "Main objections",
+    "[TESTIMONIALS / REVIEWS / CASE STUDIES / STATS / NONE]": "Social proof|None",
+    "[E.G., BOLD / PLAYFUL / FORMAL / EMPATHETIC]": "Brand voice"
+   },
+   "zh": {
+    "[LEAD MAGNET / PRODUCT / WEBINAR / FREE TRIAL / OTHER]": "产品类型:引流资料/产品/网络研讨会/免费试用/其他",
+    "[OFFER_NAME]": "产品名称",
+    "[WHO THEY ARE, SEGMENT, TOP PAINS & DESIRES]": "目标受众:多行",
+    "[CURRENT % → GOAL %]": "目标转化率|",
+    "[SHORT / MEDIUM / LONG]": "页面长度:短/中/长",
+    "[COLD / WARM / HOT]": "流量温度:冷/温/热",
+    "[1–3 行简短说明“是什么让它与众不同”]": "独特机制",
+    "[PRICE / TRUST / TIME / COMPLEXITY / ETC.]": "主要异议",
+    "[TESTIMONIALS / REVIEWS / CASE STUDIES / STATS / NONE]": "可用社交证明|无",
+    "[E.G., BOLD / PLAYFUL / FORMAL / EMPATHETIC]": "品牌声音"
+   }
+  },
+  "bp-f858f6d526": {
+   "en": {
+    "[PASTE YOUR CODE HERE]": "Code:multiline"
+   },
+   "zh": {
+    "[PASTE YOUR CODE HERE]": "代码:多行"
+   }
+  },
+  "bp-d10466e448": {
+   "en": {
+    "[PASTE YOUR CODE HERE]": "Code:multiline"
+   },
+   "zh": {
+    "[PASTE YOUR CODE HERE]": "代码:多行"
+   }
+  },
+  "bp-eae42eef06": {
+   "en": {
+    "[INSERT COMPANY NAME]": "Company name",
+    "[Partnership / Investment / Service Agreement]": "Deal type:Partnership/Investment/Service Agreement"
+   },
+   "zh": {
+    "[INSERT COMPANY NAME]": "公司名称",
+    "[Partnership / Investment / Service Agreement]": "合作类型:合作/投资/服务协议"
+   }
+  },
+  "bp-1b6efcd2d2": {
+   "en": {
+    "[INSERT CONTEXT HERE]": "Deal context"
+   },
+   "zh": {
+    "[INSERT CONTEXT HERE]": "合作背景"
+   }
+  },
+  "bp-298a604cdd": {
+   "en": {
+    "[SPECIFY SOURCE LANGUAGE + VERSION]": "Source language and version",
+    "[SPECIFY TARGET LANGUAGE + VERSION]": "Target language and version",
+    "[PASTE YOUR CODE HERE]": "Code:multiline"
+   },
+   "zh": {
+    "[指定源语言及版本]": "源语言及版本",
+    "[指定目标语言及版本]": "目标语言及版本",
+    "[在此处粘贴你的代码]": "代码:多行"
+   }
+  },
+  "bp-a31ce6bb54": {
+   "en": {
+    "[PASTE YOUR TEXT BELOW]": "Text:multiline"
+   },
+   "zh": {
+    "[在下方粘贴你的文本]": "文本:多行"
+   }
+  },
+  "bp-885c18a1e3": {
+   "en": {
+    "[SPECIFY e.g., PostgreSQL 15]": "Database and version",
+    "[PASTE SCHEMA HERE]": "Schema:multiline",
+    "[DESCRIBE WHAT YOU NEED OR PASTE EXISTING QUERY HERE]": "Request or existing query:multiline",
+    "[PASTE SAMPLE ROWS IF AVAILABLE]": "Sample rows:multiline|"
+   },
+   "zh": {
+    "[请指定，例如 PostgreSQL 15]": "数据库及版本",
+    "[PASTE SCHEMA HERE]": "表结构:多行",
+    "[DESCRIBE WHAT YOU NEED OR PASTE EXISTING QUERY HERE]": "需求或现有查询:多行",
+    "[PASTE SAMPLE ROWS IF AVAILABLE]": "示例数据:多行|"
+   }
+  },
+  "bp-f7b20eada5": {
+   "en": {
+    "[BACKGROUND COLOR]": "Background color"
+   },
+   "zh": {
+    "[BACKGROUND COLOR]": "背景颜色"
+   }
+  },
+  "bp-b1db502420": {
+   "en": {
+    "[INSERT YOUR DATASET HERE]": "Dataset:multiline",
+    "[e.g., Binary Classification]": "ML task",
+    "[e.g., \"price\"]": "Target column",
+    "[e.g., XGBoost / LinearRegression / Neural Network]": "Model type"
+   },
+   "zh": {
+    "[在此插入您的数据集]": "数据集:多行",
+    "[例如，二分类]": "机器学习任务",
+    "[例如，\"price\"]": "目标列",
+    "[例如，XGBoost / LinearRegression / 神经网络]": "模型类型"
+   }
+  },
+  "bp-fc5c2f56b6": {
+   "en": {
+    "[Paste your text here]": "Text:multiline",
+    "[describe target audience here]": "Target audience"
+   },
+   "zh": {
+    "[在此粘贴你的文本]": "文本:多行",
+    "[[描述目标受众]]": "目标受众"
+   }
+  },
+  "bp-54f35ca4da": {
+   "en": {
+    "[System Name, e.g., Weapon Resonance System]": "System name",
+    "[e.g., Action RPG]": "Genre",
+    "[e.g., Vertical Power Progression]": "Player goal",
+    "[Combat/Economy]": "Connected systems|Combat/Economy"
+   },
+   "zh": {
+    "[System Name，例如：Weapon Resonance System]": "系统名称",
+    "[例如：Action RPG]": "游戏类型",
+    "[例如：垂直能力成长]": "玩家目标",
+    "[Combat/Economy]": "关联系统|战斗/经济"
+   }
+  },
+  "bp-1f659e7ad2": {
+   "en": {
+    "[PASTE OTTER.AI TRANSCRIPT HERE]": "Transcript:multiline"
+   },
+   "zh": {
+    "[PASTE OTTER.AI TRANSCRIPT HERE]": "会议转录:多行"
+   }
+  },
+  "bp-00199003a6": {
+   "en": {
+    "[DD/MM/YYYY]": "Birth date (DD/MM/YYYY)",
+    "[HH:MM AM/PM, include timezone]": "Birth time with timezone",
+    "[City, Country]": "Birthplace"
+   },
+   "zh": {
+    "[DD/MM/YYYY]": "出生日期（日/月/年）",
+    "[HH:MM AM/PM，包含时区]": "出生时间（含时区）",
+    "[城市, 国家]": "出生地"
+   }
+  },
+  "bp-676a7ad3b4": {
+   "en": {
+    "[MOTHER_NAME]": "Mother name",
+    "[CHILD_NAME]": "Child name"
+   },
+   "zh": {
+    "[MOTHER_NAME]": "母亲姓名",
+    "[CHILD_NAME]": "孩子姓名"
+   }
+  },
+  "bp-5b3378cc4d": {
+   "en": {
+    "[PASTE RESUME BELOW THIS LINE]": "Resume:multiline"
+   },
+   "zh": {
+    "[在此行下方粘贴简历]": "简历:多行"
+   }
+  },
+  "bp-7ebda6b562": {
+   "en": {
+    "[e.g., SaaS, Manufacturing]": "Target industry",
+    "[e.g., 50-200 employees]": "Company size",
+    "[e.g., North America]": "Geography",
+    "[e.g., CTO, VP of Sales]": "Key contacts"
+   },
+   "zh": {
+    "[例如，SaaS、制造业]": "目标行业",
+    "[例如，50-200 名员工]": "公司规模",
+    "[例如，北美]": "地理位置",
+    "[例如，CTO、销售副总裁]": "关键联系人"
+   }
+  },
+  "bp-ec579d9990": {
+   "en": {
+    "[INSERT SUBJECT/TOPIC]": "Subject or topic"
+   },
+   "zh": {
+    "[INSERT SUBJECT/TOPIC]": "学习主题"
+   }
+  },
+  "bp-839f0c5006": {
+   "en": {
+    "[Insert your topic, concept, or process here]": "Topic"
+   },
+   "zh": {
+    "[在此插入你要讨论的主题、概念或过程]": "主题"
+   }
+  },
+  "bp-e9e6acced3": {
+   "en": {
+    "[INSERT CLICHÉ HERE]": "Cliché"
+   },
+   "zh": {
+    "[INSERT CLICHÉ HERE]": "陈词滥调"
+   }
+  },
+  "bp-9ca9715a75": {
+   "en": {
+    "[Insert your actual question here]": "Question:multiline"
+   },
+   "zh": {
+    "[在此插入你实际的问题]": "问题:多行"
+   }
+  },
+  "bp-9ed6c5d9ec": {
+   "en": {
+    "[ENTER YOUR TEXT HERE]": "Text:multiline"
+   },
+   "zh": {
+    "[在此输入你的文本]": "文本:多行"
+   }
+  },
+  "bp-b3a572298b": {
+   "en": {
+    "[Weight loss / Weight gain / Weight maintenance]": "Goal:Weight loss/Weight gain/Weight maintenance",
+    "[e.g., 1800 to 2000]": "Daily calories",
+    "[e.g., 3 main meals + 1 snack / or just 3 main meals]": "Meals per day",
+    "[e.g., 50 Euros / or: low budget / medium budget]": "Weekly budget",
+    "[e.g., stove, oven, microwave / or: no oven]": "Kitchen appliances",
+    "[e.g., oatmeal, chicken, rice, eggs, quark]": "Must-include foods",
+    "[e.g., mushrooms, fish, celery]": "Foods to avoid",
+    "[e.g., lactose-free, gluten-free – or \"none\"]": "Allergies or intolerances|none"
+   },
+   "zh": {
+    "[减重 / 增重 / 维持体重]": "目标:减重/增重/维持体重",
+    "[例如：1800至2000]": "每日热量",
+    "[例如：3顿正餐+1次加餐 / 或仅3顿正餐]": "每日餐数",
+    "[例如：50欧元 / 或：低预算 / 中等预算]": "每周预算",
+    "[例如：炉灶、烤箱、微波炉 / 或：无烤箱]": "厨房电器",
+    "[例如：燕麦片、鸡肉、米饭、鸡蛋、夸克奶酪]": "必吃食物",
+    "[例如：蘑菇、鱼、芹菜]": "忌口食物",
+    "[例如：无乳糖、无麸质——或“无”]": "过敏或不耐受|无"
+   }
+  },
+  "bp-9c85163505": {
+   "en": {
+    "[FRUIT]": "Fruit"
+   },
+   "zh": {
+    "[FRUIT]": "水果"
+   }
+  },
+  "bp-e45bf08c8e": {
+   "en": {
+    "[10]": "Minutes:number|10",
+    "[time and time zone]": "Time and time zone",
+    "[paste the log]": "Log:multiline"
+   },
+   "zh": {
+    "[10]": "分钟数:数字|10",
+    "[时间及时区]": "时间及时区",
+    "[粘贴日志]": "日志:多行"
+   }
+  },
+  "bp-24302cf342": {
+   "en": {
+    "[CITY / COUNTRY / LANDMARK]": "Destination",
+    "[DESTINATION]": "Destination",
+    "[CITY / LANDMARK]": "Title city or landmark",
+    "[COUNTRY]": "Country",
+    "[SHORT POETIC TRAVEL QUOTE]": "Tagline"
+   },
+   "zh": {
+    "[CITY / COUNTRY / LANDMARK]": "目的地",
+    "[DESTINATION]": "目的地",
+    "[CITY / LANDMARK]": "标题城市或地标",
+    "[COUNTRY]": "国家",
+    "[SHORT POETIC TRAVEL QUOTE]": "标语"
+   }
+  },
+  "bp-f4acdfdb10": {
+   "en": {
+    "[Your character]": "Character"
+   },
+   "zh": {
+    "[你的角色]": "角色"
+   }
+  },
+  "bp-aca6eed1bb": {
+   "en": {
+    "[LANDMARK NAME]": "Landmark",
+    "[CITY/COUNTRY]": "City and country",
+    "[CITY]": "City",
+    "[REGIONAL]": "Regional style",
+    "[DEFINING CHARACTERISTICS]": "Defining characteristics"
+   },
+   "zh": {
+    "[LANDMARK NAME]": "地标",
+    "[CITY/COUNTRY]": "城市和国家",
+    "[CITY]": "城市",
+    "[REGIONAL]": "地域风格",
+    "[DEFINING CHARACTERISTICS]": "标志性特征"
+   }
+  },
+  "bp-10fdbc1884": {
+   "en": {
+    "[COMPANY / INDUSTRY, e.g. \"a mid-size fintech lender\"]": "Company or industry",
+    "[STAKEHOLDER ROLE, e.g. \"VP of Growth\"]": "Stakeholder role",
+    "[e.g. \"Churn seems to be rising. Figure out why.\"]": "Business problem",
+    "[e.g. 30-day retention, revenue per user, default rate]": "Primary KPIs",
+    "[e.g. \"whether to change the pricing tier\"]": "Decision this informs",
+    "[files / tables / schema / row counts / time range]": "Data provided:multiline",
+    "[privacy, sampling, known tracking changes, deadlines]": "Known constraints|",
+    "[executives / product team / risk team]": "Audience",
+    "[low/med/high]": "Technical level:low/med/high"
+   },
+   "zh": {
+    "[公司/行业，例如“中型金融科技贷款机构”]": "公司或行业",
+    "[利益相关者角色，例如“增长副总裁”]": "利益相关者角色",
+    "[例如“流失率似乎在上升。找出原因。”]": "业务问题",
+    "[例如30天留存率、每用户收入、违约率]": "主要KPI",
+    "[例如“是否更改定价层级”]": "决策用途",
+    "[文件/表/模式/行数/时间范围]": "提供的数据:多行",
+    "[隐私、抽样、已知的跟踪变更、截止日期]": "已知约束|",
+    "[高管/产品团队/风险团队]": "受众",
+    "[低/中/高]": "技术级别:低/中/高"
+   }
+  },
+  "bp-224f333acd": {
+   "en": {
+    "[DESCRIBE YOUR SCENE]": "Scene"
+   },
+   "zh": {
+    "[描述你的场景]": "场景"
+   }
+  },
+  "bp-4b4d8a5986": {
+   "en": {
+    "[describe the mistake in plain words]": "What happened:multiline",
+    "[details]": "When noticed and who knows"
+   },
+   "zh": {
+    "[用简单的语言描述错误]": "发生了什么:多行",
+    "[细节]": "发现时间与知情人"
+   }
+  },
+  "bp-27b6dcc045": {
+   "en": {
+    "[TYPE YOUR SUBJECT / OBJECT / CITY / SCENE]": "Subject"
+   },
+   "zh": {
+    "[输入你的主题/物体/城市/场景]": "主题"
+   }
+  },
+  "bp-ea3f912714": {
+   "en": {
+    "[LANDMARK NAME]": "Landmark",
+    "[CITY]": "City",
+    "[COUNTRY]": "Country",
+    "[CITY NAME]": "City",
+    "[COUNTRY NAME]": "Country"
+   },
+   "zh": {
+    "[LANDMARK NAME]": "地标",
+    "[CITY]": "城市",
+    "[COUNTRY]": "国家",
+    "[CITY NAME]": "城市",
+    "[COUNTRY NAME]": "国家"
+   }
+  },
+  "bp-3f74fae703": {
+   "en": {
+    "[LANDMARK NAME]": "Landmark",
+    "[CITY]": "City",
+    "[COUNTRY]": "Country",
+    "[CITY / DESTINATION NAME]": "City"
+   },
+   "zh": {
+    "[LANDMARK NAME]": "地标",
+    "[CITY]": "城市",
+    "[COUNTRY]": "国家",
+    "[CITY / DESTINATION NAME]": "城市"
+   }
+  },
+  "bp-fdaa5a9ab1": {
+   "en": {
+    "[NAME]": "Product name",
+    "[DESCRIPTION]": "What it does",
+    "[TARGET USERS]": "Target users"
+   },
+   "zh": {
+    "[NAME]": "产品名称",
+    "[DESCRIPTION]": "功能描述",
+    "[TARGET USERS]": "目标用户"
+   }
+  }
+ }
+}

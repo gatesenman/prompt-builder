@@ -4,7 +4,7 @@
 
 #define MyAppName "提示词 Builder"
 #define MyAppNameEn "PromptBuilder"
-#define MyAppVersion "2.21.0"
+#define MyAppVersion "2.22.0"
 #define MyAppPublisher "Allen49 Thompson"
 #define MyAppExeName "PromptBuilder.exe"
 #define MyAppId "PromptBuilder-Allen49-WebUI-200"

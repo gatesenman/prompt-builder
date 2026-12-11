@@ -5,6 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from builtin_variables import normalize_prompt_variables
 from paths import builtins_path
 
 _BUILTINS_CACHE: dict | None = None
@@ -163,7 +164,7 @@ def load_builtins() -> dict:
             cats.append(cc)
     for p in raw.get("prompts") or []:
         if isinstance(p, dict):
-            prompts.append(p)  # cleaned later by store._clean_prompt
+            prompts.append(normalize_prompt_variables(p))  # cleaned later by store._clean_prompt
     # Tests / constrained runs can cap bundled size
     try:
         import os

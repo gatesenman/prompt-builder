@@ -25,6 +25,7 @@ a = Analysis(
         ('web', 'web'),
         ('data/examples.json', 'data'),
         ('data/builtins.json.gz', 'data'),
+        ('data/builtin_variables.json', 'data'),
         ('data/plugin_marketplace.json', 'data'),
         ('data/plugin_packs.tar.xz', 'data'),
         ('assets/icon.png', 'assets'),
