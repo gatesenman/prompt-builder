@@ -76,12 +76,6 @@ class TestEditorChrome2121(unittest.TestCase):
         self.assertIn("buildEditorHL", js)
         self.assertIn("roleName === \"我的提示\"", js)
 
-    def test_no_item_meta_in_rows(self):
-        js = (ROOT / "web" / "js" / "app.js").read_text(encoding="utf-8")
-        # promptRowHTML should not inject item-meta
-        self.assertNotIn("item-meta", js[js.find("function promptRowHTML"): js.find("function promptRowHTML") + 800]
-                         if "function promptRowHTML" in js else "")
-
     def test_ai_tabs_no_parallel(self):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         # AI drawer tabs should not advertise 并行测
@@ -295,18 +289,16 @@ class TestPruneObsoleteBuiltins(unittest.TestCase):
         self.assertNotIn("role-pm", {r["id"] for r in s2.roles()})
 
 
-class TestNoItemMeta(unittest.TestCase):
-    def test_list_row_has_no_item_meta(self):
+class TestItemMeta(unittest.TestCase):
+    def test_list_row_only_shows_path_metadata(self):
         js = (ROOT / "web" / "js" / "app.js").read_text(encoding="utf-8")
-        self.assertNotIn("item-meta", js)
         i = js.find("function promptRowHTML")
         j = js.find("function renderList", i)
-        block = js[i:j if j > i else i + 2500]
+        block = js[i:j]
         self.assertIn("item-name", block)
+        self.assertIn('${path ? `<div class="item-meta">${highlight(path, S.query)}</div>` : ""}', block)
         self.assertNotIn("变量 ·", block)
-        # relativeTime helper may still mention 天前; list rows must not
         self.assertNotIn("${n} 天前", block)
-        self.assertNotIn("变量 ·", block)
 
 
 

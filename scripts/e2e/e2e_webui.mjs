@@ -755,9 +755,12 @@ async function run() {
       prompts: document.querySelector("#listCount").textContent,
       range: document.querySelector('[data-page-group="cat:group"] .tree-pager span').textContent,
       cleared: document.querySelector("#search").value === "",
+      inCategory: !!document.querySelector('[data-id="library-61"].depth-2'),
+      pathHidden: !document.querySelector('[data-id="library-61"] .item-meta'),
     }));
     check("library_paging_and_locate", firstPageCount === 30 && resultPath.includes(" › Examples")
-      && totals.prompts === "64" && totals.range === "61–62 / 62" && totals.cleared, JSON.stringify(totals));
+      && totals.prompts === "64" && totals.range === "61–62 / 62" && totals.cleared
+      && totals.inCategory && totals.pathHidden, JSON.stringify(totals));
 
     await libraryPage.click("#editorPreviewTab");
     await libraryPage.waitForSelector("#mdLivePreview h1");
