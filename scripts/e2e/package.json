@@ -11,6 +11,6 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "puppeteer-core": "^23.11.1"
+    "puppeteer-core": "26.1.0"
   }
 }
