@@ -14,6 +14,7 @@ MAX_RUNS = 20
 _LOCK = RLock()
 _HISTORY_NAME = "evaluations.json"
 MAX_HISTORY_BYTES = 8 * 1024 * 1024
+MAX_FIXTURE_BYTES = 8 * 1024 * 1024
 
 CHANGES = {
     "regression": "新增失败",
@@ -60,8 +61,8 @@ def validate_fixture(value: object) -> dict:
 
 def read_fixture(path: Path) -> dict:
     with path.open("rb") as file:
-        content = file.read(MAX_BACKUP_FILE_BYTES + 1)
-    if len(content) > MAX_BACKUP_FILE_BYTES:
+        content = file.read(MAX_FIXTURE_BYTES + 1)
+    if len(content) > MAX_FIXTURE_BYTES:
         raise ValueError("用例 JSON 超过文件大小上限")
     return validate_fixture(json.loads(content.decode("utf-8-sig")))
 
