@@ -79,12 +79,18 @@ class TestAgentSkills(unittest.TestCase):
         self.skill.unlink()
         self.assertIn("缺少 SKILL.md", agent_skills.inspect(self.root).errors[0])
 
-    def test_reports_experimental_and_extension_fields(self):
-        self.write_skill("name: format-report\ndescription: dates\nallowed-tools: Read\nx-extension: note")
+    def test_unicode_name_and_standard_fields(self):
+        renamed = self.root.with_name("报告-整理")
+        self.root.rename(renamed)
+        self.root = renamed
+        self.skill = renamed / "SKILL.md"
+        self.write_skill("name: 报告-整理\ndescription: dates\nallowed-tools: Read\nmetadata: {extension: note}")
         preview = agent_skills.inspect(self.root)
         self.assertFalse(preview.errors)
         self.assertEqual(preview.fields["allowed-tools"], "Read")
-        self.assertTrue(any("x-extension" in item for item in preview.warnings))
+        self.assertTrue(any("实验" in item for item in preview.warnings))
+        self.write_skill("name: 报告-整理\ndescription: dates\nx-extension: note")
+        self.assertIn("x-extension", agent_skills.inspect(self.root).errors[0])
 
     def test_refuses_to_copy_an_unreviewed_change_or_overwrite(self):
         note = self.root / "reference.txt"

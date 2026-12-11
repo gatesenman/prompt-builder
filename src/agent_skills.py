@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import os
-import re
 import shutil
 import stat
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,7 +13,6 @@ import yaml
 
 _SKILL_FILE = "SKILL.md"
 _MAX_SKILL_BYTES = 1024 * 1024
-_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 
 
@@ -41,9 +40,11 @@ def _metadata(source: str, folder_name: str, errors: list[str], warnings: list[s
         return {}
 
     name = fields.get("name")
-    if not isinstance(name, str) or len(name) > 64 or not _NAME.fullmatch(name):
-        errors.append("name 必须为 1–64 个小写英文字母、数字或连字符，连字符不能连续或位于首尾。")
-    elif name != folder_name:
+    name = unicodedata.normalize("NFKC", name) if isinstance(name, str) else ""
+    if (not 1 <= len(name) <= 64 or name != name.lower() or "--" in name
+            or any(not part.isalnum() for part in name.split("-"))):
+        errors.append("name 必须为 1–64 个小写字母、数字或连字符，连字符不能连续或位于首尾。")
+    elif name != unicodedata.normalize("NFKC", folder_name):
         errors.append(f"name 必须与技能目录名「{folder_name}」一致。")
     for key, limit in (("description", 1024), ("compatibility", 500)):
         if key == "compatibility" and key not in fields:
@@ -62,7 +63,7 @@ def _metadata(source: str, folder_name: str, errors: list[str], warnings: list[s
             errors.append("metadata 的键和值必须为文本。")
     unknown = sorted(fields.keys() - _FIELDS)
     if unknown:
-        warnings.append("标准未定义的字段：" + "、".join(unknown))
+        errors.append("标准未定义的字段：" + "、".join(unknown) + "。自定义字段可放在 metadata 中。")
     if fields.get("allowed-tools"):
         warnings.append("allowed-tools 为实验字段，支持情况取决于目标客户端。")
     if not any(line.strip() for line in lines[end + 1:]):
@@ -78,8 +79,11 @@ def _is_link(info: os.stat_result) -> bool:
 
 
 def _file_digest(path: Path) -> str:
+    digest = hashlib.sha256()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 @dataclass(frozen=True)
