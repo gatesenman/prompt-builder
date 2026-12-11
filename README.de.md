@@ -4,7 +4,7 @@
 
 Arbeitsplatz zum Erstellen und Verwalten von Prompts. Katalog **Anbieter › Gruppe › Prompt** und integrierter **Plugin-Marktplatz**. Dateien werden nur aus dem internen Store gelesen (keine Schreibzugriffe auf globale IDE-Skills).
 
-Version **2.19.0** in `VERSION.txt`.
+Version **2.20.0** in `VERSION.txt`.
 
 ## Neu in 2.14
 
@@ -30,7 +30,7 @@ Version **2.19.0** in `VERSION.txt`.
 
 ### Windows-Installer (empfohlen)
 
-**`PromptBuilder-Setup-2.19.0.exe`** aus dem [Release v2.19.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.19.0) laden.
+**`PromptBuilder-Setup-2.20.0.exe`** aus dem [Release v2.20.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.20.0) laden.
 
 ### Aus dem Quellcode starten
 
@@ -61,7 +61,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.19.0**).
+- **Current**: `VERSION.txt` / About (**2.20.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 
