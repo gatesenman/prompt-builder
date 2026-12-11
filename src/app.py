@@ -119,11 +119,15 @@ def _arg(name: str, default=None):
     return default
 
 
+_REPORT_LOCK = threading.Lock()
+
+
 def _write_json(path: str, data) -> None:
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2, default=str)
-    os.replace(tmp, path)
+    with _REPORT_LOCK:
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2, default=str)
+        os.replace(tmp, path)
 
 
 INSTANCE_MUTEX = "Local\\PromptBuilder.SingleInstance"
