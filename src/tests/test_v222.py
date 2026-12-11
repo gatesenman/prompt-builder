@@ -42,8 +42,12 @@ class TestDollarVariableConversion(unittest.TestCase):
 
     def test_fences_and_inline_code(self):
         from builtin_variables import convert_dollar_vars
-        shell = "```bash\necho ${HOME}\n```"
-        self.assertEqual(convert_dollar_vars(shell), shell)
+        for example in (
+            "```bash\necho ${HOME}\n```",
+            '```python\nmessage = "${name}"\n```',
+            "```${language}\n// ${generated_code}\n```",
+        ):
+            self.assertEqual(convert_dollar_vars(example), example)
         self.assertEqual(convert_dollar_vars("```\nHi ${name}\n```"),
                          "```\nHi {{name}}\n```")
         code_like = "```\n${c.repo} ${name}\n```"
@@ -129,6 +133,27 @@ class TestBuiltinVariableData(unittest.TestCase):
         self.assertEqual(meeting_vars["Minutes"]["control"], "number")
         self.assertEqual(meeting_vars["Minutes"]["default"], "10")
 
+    def test_output_examples_do_not_become_required_fields(self):
+        from builtin_variables import normalize_prompt_variables
+        from prompt_syntax import analyze
+        prompts = {p["id"]: p for p in _load_builtins()["prompts"]}
+        for prompt_id, values, example in (
+            ("bp-c8f284d711", {"location": "London", "niche_1": "bakeries", "niche_2": "cafés"},
+             "${suggested_price_technical}"),
+            ("bp-004230fdd4", {"topic": "Procurement"}, "${main_conclusion}"),
+        ):
+            prompt = normalize_prompt_variables(prompts[prompt_id])
+            for key in ("body_en", "body_zh"):
+                with self.subTest(prompt=prompt_id, field=key):
+                    result = analyze(prompt[key], values)
+                    self.assertEqual({v["name"] for v in result["variables"]}, values.keys())
+                    self.assertFalse(result["missing"])
+                    self.assertIn(example, result["rendered"])
+
+        for prompt_id in ("bp-8d5c1cf122", "bp-b0ba1b3291", "bp-2aa0d6f2c2"):
+            original = prompts[prompt_id]
+            self.assertEqual(normalize_prompt_variables(original), original)
+
 
 class TestBuiltinLoadingAndMerge(unittest.TestCase):
     def setUp(self):
@@ -163,6 +188,34 @@ class TestBuiltinLoadingAndMerge(unittest.TestCase):
         loaded = {p["id"]: p for p in load_builtins()["prompts"]}
         self.assertIn("{{背景颜色}}", loaded["bp-4ec624ab46"]["body"])
         self.assertNotEqual(loaded["bp-4ec624ab46"]["body"], raw["bp-4ec624ab46"]["body"])
+
+    def test_load_builtins_normalizes_the_online_overlay(self):
+        from library_model import load_builtins
+        from prompt_catalog import apply_remote_update
+        from prompts_store import PromptStore
+        from unittest.mock import patch
+
+        original = load_builtins()
+        skill = next(p for p in original["prompts"] if p["source"] != "prompts.chat")
+        store = PromptStore()
+        saved = store.update(skill["id"], {"test_values": {"example": "keep me"}})
+        self.assertIsNotNone(saved)
+
+        csv = b"act,prompt,for_devs,type,contributor\nOnline Regression,Update about ${topic},FALSE,TEXT,\n"
+        with patch("prompt_catalog._http_get", return_value=(csv, {})), \
+                patch("prompt_translate.fill_missing_zh", return_value={}):
+            self.assertTrue(apply_remote_update(include_zh=False)["ok"])
+
+        updated = load_builtins()
+        by_id = {p["id"]: p for p in updated["prompts"]}
+        self.assertTrue({p["id"] for p in original["prompts"]} <= by_id.keys())
+        self.assertTrue({r["id"] for r in original["roles"]} <= {r["id"] for r in updated["roles"]})
+        self.assertTrue({c["id"] for c in original["categories"]} <= {c["id"] for c in updated["categories"]})
+        added = next(p for p in updated["prompts"] if p["name_en"] == "Online Regression")
+        self.assertEqual(added["body"], "Update about {{topic}}")
+        refreshed = PromptStore()
+        self.assertEqual(refreshed.get(skill["id"])["test_values"], {"example": "keep me"})
+        self.assertIsNotNone(refreshed.get(added["id"]))
 
     def test_store_refreshes_builtin_body_and_preserves_test_values(self):
         from prompts_store import PromptStore

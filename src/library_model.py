@@ -95,18 +95,39 @@ def _clean_category(item: dict, *, fallback_order: int = 0) -> dict | None:
 
 
 def _read_builtins_raw() -> dict | None:
-    """Prefer online overlay, then gzipped bundle, then plain JSON."""
-    global _BUILTINS_CACHE
-    # Overlay changes invalidate; bundled stays cached
+    """Read the bundled catalog and supplement it with online entries."""
+    overlay = None
     try:
-        from paths import prompt_db_path, builtins_gz_path
-        overlay = prompt_db_path()
-        if overlay.is_file():
-            raw = json.loads(overlay.read_text(encoding="utf-8-sig"))
+        from paths import prompt_db_path
+        path = prompt_db_path()
+        if path.is_file():
+            raw = json.loads(path.read_text(encoding="utf-8-sig"))
             if isinstance(raw, dict) and raw.get("prompts"):
-                return raw
+                overlay = raw
     except Exception:
         pass
+    bundled = _read_bundled_catalog()
+    if overlay is None or bundled is None:
+        return overlay or bundled
+    combined = dict(bundled)
+    for field in ("roles", "categories", "prompts"):
+        seed = bundled.get(field) or []
+        remote = overlay.get(field)
+        if not isinstance(remote, list):
+            continue
+        entries = {
+            item["id"]: item
+            for item in remote
+            if isinstance(item, dict) and isinstance(item.get("id"), str) and item["id"]
+        }
+        for item in seed:
+            if isinstance(item, dict) and isinstance(item.get("id"), str):
+                entries.pop(item["id"], None)
+        combined[field] = [*seed, *entries.values()]
+    return combined
+
+
+def _read_bundled_catalog() -> dict | None:
     try:
         from paths import builtins_gz_path
         import gzip
