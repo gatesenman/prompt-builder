@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from atomic_io import read_json_safe, snapshot, write_json_atomic
-from paths import backups_dir, data_dir, examples_path, legacy_dir, prompts_path
+from paths import backups_dir, data_dir, examples_path, history_path, legacy_dir, prompts_path, revisions_path
 from library_model import (
     DEFAULT_CAT_ID, DEFAULT_ROLE_ID, VERSION as TREE_VERSION,
     _clean_category, _clean_role, default_user_category, default_user_role,
@@ -462,6 +462,38 @@ class PromptStore:
                 p["category_id"] = self._storage_cat_id(p["role_id"])
                 cat_by_id = {c["id"]: c for c in self._categories}
 
+    def _retained_online_prompts(self, seed_ids: set[str], aliases: dict) -> set[str]:
+        local = {p["id"]: p for p in self._prompts if p.get("builtin") and p.get("source") == "prompts.chat"
+                 and p["id"].startswith("bp-pc-") and p["id"] not in seed_ids}
+        if not local:
+            return set()
+        retained = set()
+        for pid, p in local.items():
+            alias = aliases.get(pid)
+            moved = alias and any(p.get(k) != alias.get(k) for k in ("role_id", "category_id"))
+            if moved or p.get("updated_at") != p.get("created_at") or any(
+                    p.get(k) for k in ("favorite", "pinned", "use_count", "last_used_at",
+                                               "test_values", "last_values", "cases", "archived", "last_ai_run")):
+                retained.add(pid)
+        # Records can reference a prompt even when it has no saved form or favorite.
+        try:
+            def data(path: Path) -> dict:
+                if not path.is_file():
+                    return {}
+                value = json.loads(path.read_text(encoding="utf-8-sig"))
+                if not isinstance(value, dict):
+                    raise ValueError("Invalid local history")
+                return value
+
+            retained.update(data(revisions_path()).get("items") or {})
+            for item in data(history_path()).get("items") or []:
+                retained.add(item.get("prompt_id"))
+            for run in data(data_dir() / "evaluations.json").get("runs") or []:
+                retained.add(run["fixture"].get("prompt_id"))
+        except (OSError, ValueError, AttributeError, KeyError, TypeError):
+            return set(local)
+        return set(local) & retained
+
     def _merge_builtins(self) -> bool:
         """Add missing builtins; refresh fields; prune obsolete. True if library changed."""
         from settings_store import load_settings, save_settings
@@ -504,8 +536,10 @@ class PromptStore:
                                       "last_used_at": cur.get("last_used_at"),
                                       "test_values": cur.get("test_values"),
                                       "last_values": cur.get("last_values"),
+                                      "last_ai_run": cur.get("last_ai_run"),
                                       "cases": cur.get("cases"),
                                       "created_at": cur.get("created_at"),
+                                      "updated_at": cur.get("updated_at"),
                                       "archived": cur.get("archived"),
                                       "archived_at": cur.get("archived_at")})
                 # preserve placement
@@ -542,12 +576,13 @@ class PromptStore:
         # User-custom prompts (builtin=False) are never removed — except retired examples
         # and legacy-migrated old builtins handled below.
         seed_ids = {str(p.get("id") or "") for p in bun["prompts"] if isinstance(p, dict) and p.get("id")}
+        retained_online = self._retained_online_prompts(seed_ids, bun.get("online_aliases") or {})
         seed_role_ids = {str(r.get("id") or "") for r in bun["roles"] if isinstance(r, dict) and r.get("id")}
         seed_cat_ids = {str(c.get("id") or "") for c in bun["categories"] if isinstance(c, dict) and c.get("id")}
         kept: list[dict] = []
         pruned = 0
         for p in self._prompts:
-            if p.get("builtin") and str(p.get("id") or "") not in seed_ids:
+            if p.get("builtin") and p["id"] not in seed_ids and p["id"] not in retained_online:
                 pruned += 1
                 continue
             kept.append(p)
@@ -583,7 +618,7 @@ class PromptStore:
             kept_p2: list[dict] = []
             for p in self._prompts:
                 if p.get("role_id") in obsolete_role_ids:
-                    if p.get("builtin"):
+                    if p.get("builtin") and p["id"] not in retained_online:
                         pruned += 1
                         continue
                     p["role_id"] = DEFAULT_ROLE_ID

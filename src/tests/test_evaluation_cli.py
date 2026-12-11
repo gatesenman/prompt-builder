@@ -109,3 +109,11 @@ class TestEvaluationCli(unittest.TestCase):
         self.fixture.write_text("{}", encoding="utf-8")
         self.assertEqual(self.cli().returncode, 2)
         self.assertEqual(self.requests, [])
+
+    def test_fixture_retains_size_limit_independent_of_backups(self):
+        original = self.fixture.read_bytes()
+        self.fixture.write_bytes(original + b" " * (8 * 1024 * 1024))
+        completed = self.cli()
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertIn("cannot read fixture", completed.stderr)
+        self.assertEqual(self.requests, [])

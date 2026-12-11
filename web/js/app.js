@@ -2318,13 +2318,13 @@
       else if (r && !r.cancelled) toast(r.error || "导出失败", { type: "error" });
     } else if (io === "backup") {
       r = await call("backup_data");
-      if (r && r.ok) toast("完整备份已保存");
+      if (r && r.ok) toast("数据备份已保存");
       else if (r && !r.cancelled) toast(r.error || "备份失败", { type: "error" });
     } else if (io === "restore") {
-      const ok = await confirmDialog({ title: "从备份恢复？", message: "将用备份中的提示词、设置、版本与历史覆盖当前数据。当前库会先自动快照。", ok: "恢复", danger: true });
+      const ok = await confirmDialog({ title: "从备份恢复？", message: "将覆盖备份中包含的提示词、设置、历史版本、填写记录和评测结果。恢复前会保存当前数据的安全备份。插件和模型密钥文件不会导入。", ok: "恢复", danger: true });
       if (!ok) return;
       r = await call("restore_data_backup");
-      if (r && r.ok) { toast(`已恢复 ${r.count} 个文件，建议重启应用`, { type: "info", ms: 5000 }); await refreshList(); if (S.list[0]) openPrompt(S.list[0].id); }
+      if (r && r.ok) { toast(`已恢复 ${r.count} 个文件，建议重启。恢复前备份保存在数据目录的 recovery 文件夹。`, { type: "info", ms: 6500 }); await refreshList(); if (S.list[0]) openPrompt(S.list[0].id); }
       else if (r && !r.cancelled) toast(r.error || "恢复失败", { type: "error" });
     }
   }

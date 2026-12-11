@@ -1,6 +1,7 @@
 """JavaScript bridge for the PromptBuilder main window."""
 from __future__ import annotations
-import json, os, re, shutil, uuid, zipfile
+import json, os, re, shutil, uuid
+from contextlib import ExitStack
 from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
@@ -9,12 +10,12 @@ from typing import Any, Callable
 import evaluation_store
 from evaluation_runner import evaluate_case, run_comparison
 from agent_skills import SkillPreview, export as export_agent_skill, inspect as inspect_agent_skill
-from paths import backups_dir, data_dir, history_path, prompts_path, revisions_path, settings_path
+from paths import data_dir
 from prompt_syntax import analyze, format_rendered_prompt, normalize_newlines, sample_values, variables_of
 from prompts_store import CASES_CAP, CASE_CHECKS, PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.22.0"
+APP_VERSION = "2.23.0"
 
 
 # Starter templates the user can dismiss (Markdown + variables only — not a wizard).
@@ -716,22 +717,15 @@ class Api:
         return self._store.health_check()
 
     def backup_data(self) -> dict:
-        """Zip the whole data folder (prompts, settings, revisions, history, backups)."""
+        """Save the prompt library, settings, history and evaluation data."""
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         path = self._save_dialog(f"PromptBuilder-backup-{stamp}.zip", ("ZIP (*.zip)",))
         if not path:
             return {"ok": False, "cancelled": True}
-        root = data_dir()
         try:
-            with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-                for fp in root.rglob("*"):
-                    if not fp.is_file():
-                        continue
-                    # skip nested backup zips the user may have saved inside data_dir
-                    if fp.suffix.lower() == ".zip" and "backup" in fp.name.lower():
-                        continue
-                    zf.write(fp, arcname=str(fp.relative_to(root)))
-            return {"ok": True, "path": path, "bytes": Path(path).stat().st_size}
+            from atomic_io import create_backup_zip
+            size = create_backup_zip(Path(path), data_dir())
+            return {"ok": True, "path": path, "bytes": size}
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
@@ -741,25 +735,22 @@ class Api:
         if not path:
             return {"ok": False, "cancelled": True}
         root = data_dir()
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        recovery = root / "recovery" / f"before-restore-{stamp}-{uuid.uuid4().hex[:8]}.zip"
         try:
-            # safety snapshot of current library first
-            from atomic_io import snapshot
-            try:
-                snapshot(prompts_path(), backups_dir(), keep=10, min_interval_s=0)
-            except Exception:
-                pass
             from atomic_io import extract_backup_zip
-            extracted = extract_backup_zip(Path(path), root)
-            # reload in-memory stores
-            self._store.load()
-            if self._revisions:
-                self._revisions.load()
-            if self._history:
-                self._history.load()
+            with ExitStack() as locked:
+                stores = [s for s in (self._store, self._revisions, self._history) if s is not None]
+                for store in stores:
+                    locked.enter_context(store._lock)
+                locked.enter_context(evaluation_store._LOCK)
+                extracted = extract_backup_zip(Path(path), root, require_library=True, recovery_zip=recovery)
+                for store in stores:
+                    store.load()
             return {"ok": True, "extracted": extracted, "count": len(extracted),
-                    "restart_hint": True}
+                    "recovery_path": str(recovery), "restart_hint": True}
         except Exception as e:
-            return {"ok": False, "error": str(e)}
+            return {"ok": False, "error": str(e), "recovery_path": str(recovery) if recovery.exists() else ""}
 
     # ------------------------------------------------------------ debug
     def analyze(self, body: str, values: dict | None = None) -> dict:
@@ -1093,10 +1084,11 @@ class Api:
         try:
             import library_model as _lm
             _lm._BUILTINS_CACHE = None
-            changed = self._store._merge_builtins()
-            self._store._normalize_prompt_placement()
-            if changed:
-                self._store.save()
+            with self._store._lock:
+                changed = self._store._merge_builtins()
+                self._store._normalize_prompt_placement()
+                if changed:
+                    self._store.save()
         except Exception as e:
             return {"ok": False, "error": f"提示词库已下载，但合并失败：{e}", "meta": r.get("meta")}
         sort = load_settings().get("library_sort") or "recent"

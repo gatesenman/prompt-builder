@@ -6,13 +6,15 @@ import re
 from pathlib import Path
 from threading import RLock
 
-from atomic_io import MAX_BACKUP_FILE_BYTES, read_json_safe, write_json_atomic
+from atomic_io import read_json_safe, write_json_atomic
 from paths import data_dir
 from prompts_store import CASES_CAP, CASE_CHECKS
 
 MAX_RUNS = 20
 _LOCK = RLock()
 _HISTORY_NAME = "evaluations.json"
+MAX_HISTORY_BYTES = 8 * 1024 * 1024
+MAX_FIXTURE_BYTES = 8 * 1024 * 1024
 
 CHANGES = {
     "regression": "新增失败",
@@ -59,8 +61,8 @@ def validate_fixture(value: object) -> dict:
 
 def read_fixture(path: Path) -> dict:
     with path.open("rb") as file:
-        content = file.read(MAX_BACKUP_FILE_BYTES + 1)
-    if len(content) > MAX_BACKUP_FILE_BYTES:
+        content = file.read(MAX_FIXTURE_BYTES + 1)
+    if len(content) > MAX_FIXTURE_BYTES:
         raise ValueError("用例 JSON 超过文件大小上限")
     return validate_fixture(json.loads(content.decode("utf-8-sig")))
 
@@ -90,7 +92,7 @@ def save(run: dict) -> None:
     with _LOCK:
         runs = [run, *_read()[:MAX_RUNS - 1]]
         data = {"version": 1, "runs": runs}
-        while len(json.dumps(data, ensure_ascii=False).encode("utf-8")) > MAX_BACKUP_FILE_BYTES:
+        while len(json.dumps(data, ensure_ascii=False).encode("utf-8")) > MAX_HISTORY_BYTES:
             if len(runs) == 1:
                 raise ValueError("评测记录超过本地存储上限")
             runs.pop()

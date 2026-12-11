@@ -11,7 +11,7 @@ read_json_safe():
   <name>.corrupt-<timestamp>.json before anything else happens.
 """
 from __future__ import annotations
-import json, os, shutil, threading, time
+import json, os, re, shutil, tempfile, threading, time, zipfile
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
@@ -131,9 +131,11 @@ ALLOWED_BACKUP_FILES = {
     "prompts.json", "settings.json", "revisions.json", "fill_history.json", "evaluations.json",
     "prompts.json.bak", "settings.json.bak", "revisions.json.bak",
     "fill_history.json.bak", "evaluations.json.bak",
+    "prompt_db.json", "prompt_db_meta.json",
 }
-MAX_BACKUP_FILE_BYTES = 8 * 1024 * 1024
-MAX_BACKUP_TOTAL_BYTES = 32 * 1024 * 1024
+MAX_BACKUP_FILE_BYTES = 64 * 1024 * 1024
+MAX_BACKUP_TOTAL_BYTES = 512 * 1024 * 1024
+MAX_BACKUP_MEMBERS = 128
 
 
 def safe_backup_target(root: Path, name: str) -> Path | None:
@@ -145,61 +147,143 @@ def safe_backup_target(root: Path, name: str) -> Path | None:
     """
     root = Path(root).resolve()
     norm = str(name or "").replace("\\", "/")
-    if not norm or norm.startswith("/") or norm.startswith("\\\\"):
-        return None
-    parts = [part for part in norm.split("/") if part and part != "."]
-    if not parts:
-        return None
-    first = parts[0]
-    if first in ("..",) or any(part == ".." for part in parts):
-        return None
-    if len(first) >= 2 and first[1] == ":":
-        return None  # Windows drive or UNC-like "C:"
-    if first.startswith("\\\\") or first.startswith("//"):
-        return None
+    parts = norm.split("/")
     base = parts[-1]
     allowed_root_file = len(parts) == 1 and base in ALLOWED_BACKUP_FILES
-    allowed_snapshot = len(parts) >= 2 and parts[0] == "backups" and base.endswith(".json")
+    allowed_snapshot = (len(parts) == 2 and parts[0] == "backups"
+                        and re.fullmatch(r"[a-zA-Z0-9_-]+\.json", base)
+                        and not re.fullmatch(r"(?:con|prn|aux|nul|(?:com|lpt)[0-9])\.json", base, re.I))
     if not allowed_root_file and not allowed_snapshot:
         return None
-    target = root.joinpath(*parts).resolve()
-    try:
-        target.relative_to(root)
-    except ValueError:
-        return None
-    return target
+    target = root.joinpath(*parts)
+    return target if not target.is_symlink() and target.resolve() == target else None
 
 
-def extract_backup_zip(zip_path: Path, root: Path) -> list[str]:
-    """Extract a PromptBuilder data backup into `root`. Skips unsafe members."""
-    import zipfile
-    root = Path(root)
-    root.mkdir(parents=True, exist_ok=True)
-    extracted: list[str] = []
+def _backup_size(size: int, total: int) -> int:
+    if size > MAX_BACKUP_FILE_BYTES or total + size > MAX_BACKUP_TOTAL_BYTES:
+        raise ValueError("备份文件超过大小上限")
+    return total + size
+
+
+def create_backup_zip(zip_path: Path, root: Path) -> int:
+    """Save the restorable data only; replace the destination after a complete write."""
+    path, root = Path(zip_path), Path(root).resolve()
+    if path.suffix.lower() != ".zip":
+        raise ValueError("请选择 ZIP 备份文件")
     total = 0
-    with zipfile.ZipFile(zip_path, "r") as zf:
-        for info in zf.infolist():
-            if info.is_dir():
-                continue
-            target = safe_backup_target(root, info.filename)
-            if target is None:
-                continue
-            size = info.file_size
-            if size > MAX_BACKUP_FILE_BYTES or total + size > MAX_BACKUP_TOTAL_BYTES:
-                raise ValueError("备份文件过大，已拒绝解压")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with zf.open(info, "r") as src, open(target, "wb") as dst:
-                remaining = MAX_BACKUP_FILE_BYTES
-                while True:
-                    chunk = src.read(min(65536, remaining + 1))
-                    if not chunk:
-                        break
-                    remaining -= len(chunk)
-                    if remaining < 0:
-                        raise ValueError("备份文件过大，已拒绝解压")
-                    dst.write(chunk)
-                    total += len(chunk)
-                    if total > MAX_BACKUP_TOTAL_BYTES:
-                        raise ValueError("备份文件过大，已拒绝解压")
-            extracted.append(str(target.relative_to(Path(root).resolve())))
-    return extracted
+    count = 0
+    with _lock, tempfile.TemporaryDirectory(prefix=".pb-backup-", dir=path.parent) as tmp:
+        archive = Path(tmp) / "backup.zip"
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            candidates = [*(root / name for name in sorted(ALLOWED_BACKUP_FILES)),
+                          *sorted((root / "backups").glob("*.json"))]
+            for fp in candidates:
+                member = fp.relative_to(root).as_posix()
+                if safe_backup_target(root, member) != fp or not fp.is_file():
+                    continue
+                if count >= MAX_BACKUP_MEMBERS:
+                    raise ValueError("备份文件数量超过上限")
+                total = _backup_size(fp.stat().st_size, total)
+                zf.write(fp, member)
+                count += 1
+        os.replace(archive, path)
+    return path.stat().st_size
+
+
+def _check_backup_json(path: Path, member: Path) -> None:
+    try:
+        with path.open(encoding="utf-8-sig") as stream:
+            value = json.load(stream)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f"备份中的 {member} 不是有效 JSON") from exc
+    if member.name == "prompts.json":
+        from prompts_store import FORMAT, VERSION
+        if (not isinstance(value, dict) or value.get("format") != FORMAT
+                or type(value.get("version")) is not int or not 1 <= value["version"] <= VERSION
+                or not isinstance(value.get("prompts"), list)
+                or any(not isinstance(value.get(key, []), list) for key in ("roles", "categories"))):
+            raise ValueError("备份中的提示词库格式不受支持")
+    fields = {"fill_history.json": ("items", list), "revisions.json": ("items", dict),
+              "evaluations.json": ("runs", list), "prompt_db.json": ("prompts", list)}
+    if len(member.parts) == 1 and not member.name.endswith(".bak"):
+        field = fields.get(member.name)
+        if not isinstance(value, dict) or (field and not isinstance(value.get(field[0]), field[1])):
+            raise ValueError(f"备份中的 {member} 格式不受支持")
+
+
+def extract_backup_zip(zip_path: Path, root: Path, *,
+                       require_library: bool = False, recovery_zip: Path | None = None) -> list[str]:
+    """Validate and stage accepted members before replacing any live files."""
+    root = Path(root).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".pb-restore-", dir=root) as tmp:
+        stage = Path(tmp)
+        files: dict[Path, Path] = {}
+        seen: set[str] = set()
+        total = 0
+        with zipfile.ZipFile(zip_path) as zf:
+            for info in zf.infolist():
+                name = info.orig_filename.replace("\\", "/")
+                if require_library and (name.startswith("/") or ":" in name or "\0" in name
+                                        or ".." in name.split("/")):
+                    raise ValueError("备份包含不安全的路径")
+                target = safe_backup_target(root, info.filename)
+                if info.is_dir() or target is None:
+                    continue
+                member = target.relative_to(root)
+                key = member.as_posix().casefold()
+                if key in seen:
+                    raise ValueError(f"备份包含重复文件：{member}")
+                if len(seen) >= MAX_BACKUP_MEMBERS:
+                    raise ValueError("备份文件数量超过上限")
+                seen.add(key)
+                size = info.file_size
+                total = _backup_size(size, total)
+                staged = stage / str(len(files))
+                remaining = size
+                with zf.open(info) as src, staged.open("wb") as dst:
+                    while chunk := src.read(65536):
+                        remaining -= len(chunk)
+                        if remaining < 0:
+                            raise ValueError(f"备份文件大小不符：{member}")
+                        dst.write(chunk)
+                if remaining:
+                    raise ValueError(f"备份文件不完整：{member}")
+                _check_backup_json(staged, member)
+                files[member] = staged
+        if require_library and Path("prompts.json") not in files:
+            raise ValueError("备份中没有 PromptBuilder 提示词库")
+
+        with _lock:
+            previous = {}
+            for member, staged in files.items():
+                target = safe_backup_target(root, member.as_posix())
+                if target is None or (target.exists() and not target.is_file()):
+                    raise ValueError(f"无法覆盖当前文件：{member}")
+                if target.exists():
+                    previous[member] = staged.with_suffix(".before")
+                    shutil.copy2(target, previous[member])
+            if recovery_zip is not None:
+                recovery_zip.parent.mkdir(parents=True, exist_ok=True)
+                create_backup_zip(recovery_zip, root)
+            applied = []
+            try:
+                for member, staged in files.items():
+                    target = root / member
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(staged, target)
+                    applied.append(member)
+            except OSError as exc:
+                failed = []
+                for member in reversed(applied):
+                    try:
+                        if member in previous:
+                            os.replace(previous[member], root / member)
+                        else:
+                            (root / member).unlink()
+                    except OSError:
+                        failed.append(str(member))
+                if failed:
+                    raise OSError(f"还原当前文件失败：{', '.join(failed)}；恢复前备份：{recovery_zip}") from exc
+                raise
+        return [str(member) for member in files]

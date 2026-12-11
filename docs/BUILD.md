@@ -27,6 +27,7 @@ dist\PromptBuilder\PromptBuilder.exe --smoke smoke.json --seconds 8
 - selftest：模块导入、变量语法、WebView2 运行时、web 资源、低级键盘钩子安装、// 识别、UIA 可用性、光标捕获、剪贴板快照/恢复往返、界面地址（不带参数、文件与引用资源齐全）。verify-ui：按正常启动方式加载两个窗口，检查页面标记 `window.__pbPage`，结果含实际 URL；也可设环境变量 `PB_VERIFY_UI=输出.json` 后通过开始菜单快捷方式启动来验证。设置环境变量 `PB_SELFTEST_MIGRATE_DIR` 可同时测试 2.x 数据迁移。
 - smoke：隐藏启动主窗口与浮框窗口，记录加载事件与钩子状态后自动退出（独立互斥名，不影响正在运行的实例）。
 - `PROMPTBUILDER_DATA_DIR` 可把数据目录指到临时目录。
+- 安装器覆盖升级：在没有现有安装的隔离 Windows 环境运行 `.\scripts\verify_upgrade.ps1 -PreviousInstaller <旧包.exe> -CurrentInstaller <新包.exe>`，验证两个窗口、自建提示词、收藏、用例、设置及卸载后数据保留。
 - `PB_POPUP_MODE=classic` 强制使用旧的显示/隐藏方式（用于对比测速；默认 `fast` = 预渲染 + DWM 隐身停放）。
 - 浮框延迟测试：`python pb_e2e2.py dist\PromptBuilder\PromptBuilder.exe out.json`（只向自己创建的测试窗口发送按键；统计「成为前台」与「像素完全画好」两种耗时）。
 
