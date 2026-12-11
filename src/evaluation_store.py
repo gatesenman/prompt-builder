@@ -6,13 +6,14 @@ import re
 from pathlib import Path
 from threading import RLock
 
-from atomic_io import MAX_BACKUP_FILE_BYTES, read_json_safe, write_json_atomic
+from atomic_io import read_json_safe, write_json_atomic
 from paths import data_dir
 from prompts_store import CASES_CAP, CASE_CHECKS
 
 MAX_RUNS = 20
 _LOCK = RLock()
 _HISTORY_NAME = "evaluations.json"
+MAX_HISTORY_BYTES = 8 * 1024 * 1024
 
 CHANGES = {
     "regression": "新增失败",
@@ -90,7 +91,7 @@ def save(run: dict) -> None:
     with _LOCK:
         runs = [run, *_read()[:MAX_RUNS - 1]]
         data = {"version": 1, "runs": runs}
-        while len(json.dumps(data, ensure_ascii=False).encode("utf-8")) > MAX_BACKUP_FILE_BYTES:
+        while len(json.dumps(data, ensure_ascii=False).encode("utf-8")) > MAX_HISTORY_BYTES:
             if len(runs) == 1:
                 raise ValueError("评测记录超过本地存储上限")
             runs.pop()

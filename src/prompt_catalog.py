@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from atomic_io import write_json_atomic
 from paths import prompt_db_meta_path, prompt_db_path
 
 csv.field_size_limit(min(sys.maxsize, 16 * 1024 * 1024))
@@ -69,9 +70,7 @@ def load_meta() -> dict:
 
 
 def save_meta(meta: dict) -> None:
-    prompt_db_meta_path().write_text(
-        json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    write_json_atomic(prompt_db_meta_path(), meta, backup=False)
 
 
 def load_overlay() -> dict | None:
@@ -92,6 +91,8 @@ def _sha256(data: bytes) -> str:
 def check_remote(meta: dict | None = None) -> dict:
     """HEAD-ish check via GET with If-None-Match. Returns status for UI."""
     meta = meta or load_meta()
+    if not load_overlay():
+        meta = {}
     etag = str(meta.get("etag") or "")
     try:
         data, info = _http_get(UPSTREAM_CSV, etag=etag)
@@ -149,7 +150,8 @@ def _build_from_csv_bytes(en_bytes: bytes, zh_en_bytes: bytes | None, zh_bytes: 
             zh_p.write_bytes(zh_bytes)
         else:
             zh_p.write_text("行动,提示\n", encoding="utf-8")
-        return build(en_p, zh_en_p, zh_p)
+        previous = (load_overlay() or {}).get("prompts")
+        return build(en_p, zh_en_p, zh_p, previous=previous if isinstance(previous, list) else ())
 
 
 def apply_remote_update(*, include_zh: bool = True) -> dict:
@@ -174,6 +176,8 @@ def apply_remote_update(*, include_zh: bool = True) -> dict:
         catalog = _build_from_csv_bytes(en_data, zh_en, zh)
     except Exception as e:
         return {"ok": False, "error": f"解析提示词库失败：{e}"}
+    if not catalog.get("prompts"):
+        return {"ok": False, "error": "远程目录没有可用的提示词，保留当前目录"}
 
     # Full bilingual: fill any remaining EN-only rows when a translate key is available
     translate_stats = {}
@@ -198,10 +202,11 @@ def apply_remote_update(*, include_zh: bool = True) -> dict:
         "license": "CC0-1.0 (prompt data)",
     }
     # Persist compact overlay (same shape as builtins)
-    prompt_db_path().write_text(
-        json.dumps(catalog, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-    save_meta(meta)
+    try:
+        write_json_atomic(prompt_db_path(), catalog, backup=False, indent=None)
+        save_meta(meta)
+    except OSError as e:
+        return {"ok": False, "error": f"保存在线目录失败：{e}"}
     msg = f"已更新提示词库（{meta['prompt_count']} 条）"
     if translate_stats.get("filled"):
         msg += f"；{translate_stats.get('message') or ''}"
@@ -221,10 +226,9 @@ def catalog_status(bundled_count: int = 0) -> dict:
     meta = load_meta()
     overlay = load_overlay()
     active = "overlay" if overlay else "bundled"
-    count = len((overlay or {}).get("prompts") or []) if overlay else bundled_count
     return {
         "active": active,
-        "prompt_count": count,
+        "prompt_count": bundled_count or len((overlay or {}).get("prompts") or []),
         "version_label": meta.get("version_label") or ("bundled" if active == "bundled" else ""),
         "updated_at": meta.get("updated_at") or "",
         "etag": meta.get("etag") or "",
