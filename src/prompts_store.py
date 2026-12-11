@@ -669,7 +669,8 @@ class PromptStore:
         """Public library rows.
 
         sort: recent | used | name | updated | created
-        Multi-word query: every term must match name, body, tags, keywords, or summary (AND).
+        Multi-word query: every term must match name, body, tags, keywords, summary, role, or category.
+        Title matches rank first, with the selected sort used within each rank.
         """
         with self._lock:
             items = list(self._prompts)
@@ -683,6 +684,7 @@ class PromptStore:
             tl = tag.strip().casefold()
             items = [p for p in items if any(t.casefold() == tl for t in (p.get("tags") or []))]
         terms = [t for t in (query or "").strip().casefold().split() if t]
+        items = self._sort_items(items, sort)
         if terms:
             with self._lock:
                 role_names = {r["id"]: r["name"] for r in self._roles}
@@ -699,9 +701,17 @@ class PromptStore:
                 ).casefold()
                 return all(t in blob for t in terms)
             items = [p for p in items if matches(p)]
-            # name hits float first within the chosen sort
-            items.sort(key=lambda p: (0 if any(t in (p.get("name") or "").casefold() for t in terms) else 1))
-        items = self._sort_items(items, sort)
+
+            phrase = " ".join(terms)
+
+            def title_rank(p):
+                names = [" ".join((p.get(key) or "").casefold().split())
+                         for key in ("name", "name_en", "name_zh")]
+                if phrase in names:
+                    return 0
+                return 1 if any(all(term in name for term in terms) for name in names) else 2
+
+            items.sort(key=title_rank)
         return [self._summary(p) for p in items]
 
     @staticmethod
@@ -729,7 +739,6 @@ class PromptStore:
         reverse = sort != "name"
         key = {"used": k_used, "name": k_name, "updated": k_updated,
                "created": k_created}.get(sort, k_recent)
-        # stable: apply secondary sort after any query name-boost already applied
         items.sort(key=key, reverse=reverse)
         return items
 

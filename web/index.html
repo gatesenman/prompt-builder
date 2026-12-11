@@ -99,7 +99,7 @@
       <div class="lib-search">
         <div class="search">
           <i class="ic search-ic" data-icon="search" data-size="14"></i>
-          <input class="input" id="search" placeholder="搜索名称、关键词、标签或正文" autocomplete="off" spellcheck="false" aria-label="搜索提示词">
+          <input class="input" id="search" placeholder="搜索提示词、厂商或分组" autocomplete="off" spellcheck="false" aria-label="搜索提示词、厂商或分组">
           <kbd class="search-kbd" id="searchKbd">Ctrl F</kbd>
           <button class="search-clear hidden" id="searchClear" title="清除 (Esc)" aria-label="清除搜索"><i class="ic" data-icon="x" data-size="14"></i></button>
         </div>
@@ -109,9 +109,13 @@
         <button type="button" role="tab" class="lib-scope-tab" id="libScopeFav" data-scope="fav" aria-selected="false" tabindex="-1">收藏</button>
         <button type="button" role="tab" class="lib-scope-tab" id="libScopeArch" data-scope="archived" aria-selected="false" tabindex="-1">归档</button>
       </div>
+      <div class="lib-tree-tools" id="libTreeTools">
+        <button type="button" class="btn ghost sm" id="locatePrompt" disabled><i class="ic" data-icon="locate" data-size="14"></i>定位当前</button>
+        <button type="button" class="btn ghost sm" id="collapseTree"><i class="ic" data-icon="chevrons" data-size="14"></i>全部折叠</button>
+      </div>
       <div class="tag-bar" id="tagBar" hidden></div>
       <div class="starters" id="starters" hidden></div>
-      <div class="list tree" id="list" role="tree" tabindex="0" aria-label="厂商 › 提示词"></div>
+      <div class="list tree" id="list" role="tree" tabindex="0" aria-label="厂商、分组和提示词"></div>
     </section>
 
     <div class="splitter" id="splitList" data-split="list" role="separator" aria-orientation="vertical" aria-label="调整提示词库宽度" title="拖动调整宽度 · 双击恢复默认"></div>
@@ -144,19 +148,25 @@
           </div>
         </div>
       </div>
+      <div class="editor-view-tabs" id="editorViewTabs" role="tablist" aria-label="正文视图" hidden>
+        <button type="button" class="editor-view-tab" role="tab" id="editorEditTab" data-editor-view="edit" aria-controls="editorWrap" aria-selected="true"><i class="ic" data-icon="edit" data-size="15"></i>编辑</button>
+        <button type="button" class="editor-view-tab" role="tab" id="editorPreviewTab" data-editor-view="preview" aria-controls="mdPreviewPane" aria-selected="false" tabindex="-1"><i class="ic" data-icon="eye" data-size="15"></i>预览</button>
+      </div>
+      <div class="editor-language" id="editorLanguage" hidden>
+        <span class="meta-label">语言</span>
+        <div class="seg sm" id="localeToggle" role="group" aria-label="正文语言">
+          <button type="button" data-loc="zh" class="active" aria-pressed="true" lang="zh">中文</button>
+          <button type="button" data-loc="en" aria-pressed="false" lang="en">English</button>
+        </div>
+      </div>
       <div class="meta-row" id="metaRow" hidden>
         <div class="meta-block tags-row" id="tagsRow">
-          <span class="meta-label" title="双语显示">语言</span>
-          <div class="seg sm" id="localeToggle" role="group" aria-label="提示词语言">
-            <button type="button" data-loc="zh" class="active">中文</button>
-            <button type="button" data-loc="en">EN</button>
-          </div>
-          <span class="meta-label" title="分类标签">标签</span>
+          <span class="meta-label">标签</span>
           <div class="tags-chips" id="tagsChips"></div>
           <input class="input tags-input" id="tagsInput" placeholder="添加标签" maxlength="32" spellcheck="false" aria-label="添加标签">
         </div>
       </div>
-      <div class="md-toolbar" id="mdToolbar" role="toolbar" aria-label="Markdown 格式">
+      <div class="md-toolbar" id="mdToolbar" role="toolbar" aria-label="Markdown 格式" hidden>
         <button type="button" class="btn ghost icon md-tool" data-md="h2" title="标题" aria-label="标题" disabled><i class="ic" data-icon="hash" data-size="14"></i></button>
         <button type="button" class="btn ghost icon md-tool" data-md="bold" title="粗体" aria-label="粗体" disabled><i class="ic" data-icon="bold" data-size="14"></i></button>
         <button type="button" class="btn ghost icon md-tool" data-md="italic" title="斜体" aria-label="斜体" disabled><i class="ic" data-icon="italic" data-size="14"></i></button>
@@ -171,11 +181,9 @@
         <button type="button" class="btn ghost icon md-tool" data-md="link" title="链接" aria-label="链接" disabled><i class="ic" data-icon="link" data-size="14"></i></button>
         <button type="button" class="btn ghost icon md-tool" data-md="table" title="表格" aria-label="表格" disabled><i class="ic" data-icon="table" data-size="14"></i></button>
         <button type="button" class="btn ghost icon md-tool" data-md="hr" title="分隔线" aria-label="分隔线" disabled><i class="ic" data-icon="minus" data-size="14"></i></button>
-        <span class="spacer"></span>
-        <button type="button" class="btn ghost sm" id="mdPreviewToggle" title="显示/隐藏正文 Markdown 预览" aria-pressed="true" disabled><i class="ic" data-icon="eye" data-size="14"></i>预览</button>
       </div>
       <div class="editor-stack" id="editorStack">
-        <div class="editor" id="editorWrap">
+        <div class="editor" id="editorWrap" role="tabpanel" aria-labelledby="editorEditTab">
           <div class="gutter" id="gutter" aria-hidden="true">1</div>
           <div class="editor-body">
             <pre class="editor-hl" id="editorHL" aria-hidden="true"></pre>
@@ -183,10 +191,8 @@
           </div>
           <div class="editor-empty hidden" id="editorEmpty"></div>
         </div>
-        <div class="splitter h-split" id="splitMd" role="separator" aria-orientation="horizontal" aria-label="调整正文预览高度" title="拖动调整高度 · 双击恢复默认"></div>
-        <div class="md-preview-pane" id="mdPreviewPane" aria-label="正文 Markdown">
-          <div class="md-preview-label">正文 Markdown</div>
-          <div class="markdown md-live" id="mdLivePreview" tabindex="-1"></div>
+        <div class="md-preview-pane" id="mdPreviewPane" role="tabpanel" aria-labelledby="editorPreviewTab" tabindex="0" hidden>
+          <div class="markdown md-live" id="mdLivePreview"></div>
         </div>
       </div>
       <div class="statusbar">
