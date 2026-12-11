@@ -43,6 +43,7 @@
     hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
     textarea: '<path d="M4 6h16M4 10h16M4 14h10M4 18h6"/>',
     chevrons: '<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',
+    locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
     circle: '<circle cx="12" cy="12" r="9"/>',
     checkSquare: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/>',
     cornerDownLeft: '<path d="m9 10-5 5 5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>',

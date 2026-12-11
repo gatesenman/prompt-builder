@@ -104,15 +104,17 @@ class TestReorderRoles(TempStore):
 
 
 class TestUiMarkers2127(unittest.TestCase):
-    def test_html_md_toolbar_and_split(self):
+    def test_html_md_toolbar_and_editor_views(self):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="mdToolbar"', html)
         self.assertIn('data-md="bold"', html)
         self.assertIn('data-md="table"', html)
         self.assertIn('id="editorStack"', html)
         self.assertIn('id="mdLivePreview"', html)
-        self.assertIn('id="splitMd"', html)
-        self.assertIn('id="mdPreviewToggle"', html)
+        self.assertIn('id="editorViewTabs"', html)
+        self.assertIn('id="editorEditTab"', html)
+        self.assertIn('id="editorPreviewTab"', html)
+        self.assertLess(html.index('id="editorViewTabs"'), html.index('id="localeToggle"'))
         # 2.12.6 tabs still there
         self.assertIn('id="libScopeArch"', html)
         self.assertNotIn('id="libMoreBtn"', html)
@@ -131,9 +133,7 @@ class TestUiMarkers2127(unittest.TestCase):
         self.assertIn("已移到「", js)
         self.assertIn("已调整分组顺序", js)
         self.assertIn("MiniMD.render", js)
-        self.assertIn("pb.editor.mdSplit", js)
         self.assertIn("function applyMdAction", js)
-        self.assertIn("md-preview-collapsed", js)
         # flat mode disables drag
         self.assertIn("if (S.flatMode)", js)
 
