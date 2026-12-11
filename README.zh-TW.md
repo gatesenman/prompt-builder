@@ -4,7 +4,7 @@
 
 提示詞構建與技能管理工作臺：以 **廠商 › 分組 › 提示詞** 瀏覽大型中英雙語目錄，並在應用內 **外掛市場** 管理技能包。提示詞在 PromptBuilder 內即用即走，相關檔案從程式內部外掛商店讀取——**不會**安裝到 IDE 全域 Skills 目錄。
 
-版本 **2.19.0** 記錄在 `VERSION.txt`。
+版本 **2.20.0** 記錄在 `VERSION.txt`。
 
 ## 2.14 新特性
 
@@ -30,7 +30,7 @@
 
 ### Windows 安裝包（建議）
 
-從 [v2.19.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.19.0) 下載 **`PromptBuilder-Setup-2.19.0.exe`**。
+從 [v2.20.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.20.0) 下載 **`PromptBuilder-Setup-2.20.0.exe`**。
 
 ### 從原始碼執行
 
@@ -61,7 +61,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.19.0**).
+- **Current**: `VERSION.txt` / About (**2.20.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 

@@ -9,7 +9,7 @@ from pathlib import Path
 
 APP_NAME = "提示词 Builder"
 APP_NAME_EN = "PromptBuilder"
-APP_VERSION = "2.19.0"
+APP_VERSION = "2.20.0"
 EXE_NAME = "PromptBuilder.exe"
 
 def resource_path(*parts: str) -> Path:

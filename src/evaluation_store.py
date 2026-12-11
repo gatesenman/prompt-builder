@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from threading import RLock
 
 from atomic_io import MAX_BACKUP_FILE_BYTES, read_json_safe, write_json_atomic
@@ -26,7 +27,7 @@ FIXTURE_FORMAT = "promptbuilder-comparison"
 
 
 def validate_fixture(value: object) -> dict:
-    """Return only recognized fixture fields. Model configuration comes from settings."""
+    """Return fixture data only; callers resolve model configuration separately."""
     def strings(row: object, *keys: str) -> dict:
         if not isinstance(row, dict) or any(not isinstance(row.get(k), str) for k in keys):
             raise ValueError("用例 JSON 的字段格式无效")
@@ -54,6 +55,14 @@ def validate_fixture(value: object) -> dict:
     if not fixture["prompt_name"].strip() or fixture["current"]["body"] == fixture["baseline"]["body"]:
         raise ValueError("用例 JSON 缺少提示词名称或两个不同的版本")
     return fixture
+
+
+def read_fixture(path: Path) -> dict:
+    with path.open("rb") as file:
+        content = file.read(MAX_BACKUP_FILE_BYTES + 1)
+    if len(content) > MAX_BACKUP_FILE_BYTES:
+        raise ValueError("用例 JSON 超过文件大小上限")
+    return validate_fixture(json.loads(content.decode("utf-8-sig")))
 
 
 def classify(baseline: str, current: str) -> str:

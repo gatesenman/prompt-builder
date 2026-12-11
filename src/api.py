@@ -7,30 +7,15 @@ from pathlib import Path
 from typing import Any, Callable
 
 import evaluation_store
+from evaluation_runner import evaluate_case, run_comparison
 from agent_skills import SkillPreview, export as export_agent_skill, inspect as inspect_agent_skill
 from paths import backups_dir, data_dir, history_path, prompts_path, revisions_path, settings_path
-from prompt_syntax import analyze, normalize_newlines, sample_values, variables_of
+from prompt_syntax import analyze, format_rendered_prompt, normalize_newlines, sample_values, variables_of
 from prompts_store import CASES_CAP, CASE_CHECKS, PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.19.0"
+APP_VERSION = "2.20.0"
 
-
-def _reject_json_constant(value: str) -> None:
-    raise ValueError(f"{value} is not JSON")
-
-
-def _check_case_output(output: str, expect: str, check: str) -> bool | None:
-    if check == "json":
-        try:
-            json.loads(output, parse_constant=_reject_json_constant)
-        except (ValueError, RecursionError):
-            return False
-        return True
-    if check in ("contains", "not_contains") and expect:
-        contains = expect.casefold() in output.casefold()
-        return contains if check == "contains" else not contains
-    return None
 
 # Starter templates the user can dismiss (Markdown + variables only — not a wizard).
 STARTERS = [
@@ -385,7 +370,7 @@ class Api:
         template = p["body"] if body is None else body
         results = []
         for case in selected:
-            result = self._evaluate_case(case, template, system, target)
+            result = evaluate_case(case, template, system, target)
             results.append(result)
             if target:
                 case["last_run"] = result["last_run"]
@@ -395,48 +380,6 @@ class Api:
             updated = self._store.update_cases(prompt_id, previous, cases, body=normalize_newlines(template))
         return {"ok": True, "results": results, "cases": updated["cases"] if updated else None,
                 "persisted": bool(updated)}
-
-    @staticmethod
-    def _evaluate_case(case: dict, template: str, system: str, target: dict | None) -> dict:
-        from ai_service import run_parallel_test
-
-        report = analyze(template, case["values"])
-        rendered = report["rendered"]
-        final = Api._format_rendered_prompt(rendered, system)["final"]
-        expect = case["expect"].strip()
-        check = case["check"]
-        output = error = ""
-        soft = None
-        if report["missing"]:
-            error = "缺少必填变量：" + "、".join(report["missing"])
-        elif report["issue_counts"]["error"]:
-            error = next(issue["message"] for issue in report["issues"] if issue["level"] == "error")
-        elif not rendered.strip():
-            error = "渲染内容为空"
-        elif target:
-            try:
-                rows = run_parallel_test([target], rendered=rendered, system=system,
-                                         temperature=0, timeout=30.0)
-                row = (rows or [{}])[0]
-                if row.get("ok"):
-                    output = row.get("text") or ""
-                    if output.strip():
-                        soft = _check_case_output(output, expect, check)
-                    else:
-                        error = "模型返回了空输出"
-                else:
-                    error = row.get("error") or "模型请求失败"
-            except Exception as exc:
-                error = str(exc) or "模型请求失败"
-        match = "error" if error else {True: "pass", False: "fail", None: "n/a"}[soft]
-        model = target["model"] if target else ""
-        last_run = {"at": datetime.now().isoformat(timespec="seconds"), "output": output[:8000],
-                    "ok": match in ("pass", "n/a"), "match": match, "error": error[:500], "model": model}
-        return {"id": case["id"], "name": case["name"], "used_ai": target is not None,
-                "rendered": rendered[:8000], "final": final[:8000], "output": output[:8000],
-                "expect": expect, "check": check, "match": match, "soft_match": soft,
-                "error": error[:500], "model": model, "applied_role_system": bool(system),
-                "last_run": last_run, "dry_run": target is None}
 
     def _evaluation_target(self) -> dict | None:
         targets = self._resolve_targets({})
@@ -489,16 +432,11 @@ class Api:
         return self._run_comparison(run["fixture"])
 
     def load_comparison_fixture(self) -> dict:
-        from atomic_io import MAX_BACKUP_FILE_BYTES
         path = self._open_dialog(("JSON (*.json)",))
         if not path:
             return {"ok": False, "cancelled": True}
         try:
-            with Path(path).open("rb") as file:
-                content = file.read(MAX_BACKUP_FILE_BYTES + 1)
-            if len(content) > MAX_BACKUP_FILE_BYTES:
-                raise ValueError("用例 JSON 超过文件大小上限")
-            fixture = evaluation_store.validate_fixture(json.loads(content.decode("utf-8-sig")))
+            fixture = evaluation_store.read_fixture(Path(path))
         except (OSError, ValueError, RecursionError) as exc:
             return {"ok": False, "error": f"无法读取用例 JSON：{exc}"}
         return {"ok": True, "fixture": fixture}
@@ -517,18 +455,7 @@ class Api:
         target = self._evaluation_target()
         if target is None:
             return self._evaluation_model_error()
-        fixture["model"] = {"name": target["model"], "provider": target.get("provider", ""),
-                            "temperature": 0}
-        summary = dict.fromkeys(evaluation_store.CHANGES, 0)
-        results = []
-        for case in fixture["cases"]:
-            baseline = self._evaluate_case(case, fixture["baseline"]["body"], fixture["system"], target)
-            current = self._evaluate_case(case, fixture["current"]["body"], fixture["system"], target)
-            change = evaluation_store.classify(baseline["match"], current["match"])
-            summary[change] += 1
-            results.append({"name": case["name"], "baseline": baseline, "current": current, "change": change})
-        run = {"id": "e-" + uuid.uuid4().hex, "at": datetime.now().astimezone().isoformat(timespec="seconds"),
-               "fixture": fixture, "summary": summary, "results": results}
+        run = run_comparison(fixture, target)
         try:
             evaluation_store.save(run)
         except (OSError, ValueError) as exc:
@@ -861,13 +788,7 @@ class Api:
         settings = self.get_settings()
         use = settings.get("apply_role_system_prompt", True) if apply_role_system is None else bool(apply_role_system)
         sp = self._role_system_prompt_for(prompt_id, role_id) if use else ""
-        return self._format_rendered_prompt(rendered, sp)
-
-    @staticmethod
-    def _format_rendered_prompt(rendered: str, sp: str) -> dict:
-        final = sp + "\n\n---\n\n" + rendered if sp else rendered
-        return {"ok": True, "rendered": rendered, "final": final, "system_prompt": sp,
-                "applied": bool(sp), "separator": "---"}
+        return format_rendered_prompt(rendered, sp)
 
     def copy_text(self, text: str, prompt_id: str = "", values: dict | None = None) -> dict:
         try:
