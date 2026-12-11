@@ -4,9 +4,14 @@
 
 提示词构建与技能管理工作台：以 **厂商 › 分组 › 提示词** 浏览大型中英双语目录，并在应用内 **插件市场** 管理技能包。提示词在 PromptBuilder 内即用即走，相关文件从程序内部插件商店读取——**不会**安装到 IDE 全局 Skills 目录。
 
-版本 **2.18.0** 记录在 `VERSION.txt`。
+版本 **2.19.0** 记录在 `VERSION.txt`。
 
-## 2.18 提示词回归对比
+## 2.19 Agent Skills 目录检查与导出
+
+- 从「插件 → 检查技能目录」选择包含 `SKILL.md` 的本地目录，检查 YAML 元数据、名称及兼容要求。
+- 核对文件清单和 `SKILL.md` 源文后，可将技能及其资料完整复制到指定目录。导出不覆盖同名目录，应用不会执行技能脚本。
+
+## 提示词回归对比
 
 - 在「表单 → 提示词评测 → 版本对比」选择历史版本，使用相同的用例、规则、角色设定和默认模型评测基线与当前稿。
 - 查看新增失败、修复和运行错误，并逐条展开两边的渲染输入和模型输出。
@@ -47,7 +52,7 @@
 
 ### Windows 安装包（推荐）
 
-从 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest) 下载 **`PromptBuilder-Setup-2.18.0.exe`**。安装包未签名，Windows 可能提示 SmartScreen。
+从 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest) 下载 **`PromptBuilder-Setup-2.19.0.exe`**。安装包未签名，Windows 可能提示 SmartScreen。
 
 ### 从源码运行
 
@@ -92,7 +97,7 @@ Windows 也可双击 `启动.bat`。详见 [docs/INSTALL.md](docs/INSTALL.md) �
 
 ## 版本检查与更新
 
-- **当前版本**：`VERSION.txt` / 关于对话框（**2.18.0**）。
+- **当前版本**：`VERSION.txt` / 关于对话框（**2.19.0**）。
 - **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在设置 → 关于使用「检查应用更新」。
 - **在线更新**：桌面安装版可从关于页下载最新 Release 安装包；源码运行请 `git pull` 后按需重装依赖。
 - **命令行检查（可选）**：

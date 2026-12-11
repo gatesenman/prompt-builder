@@ -506,13 +506,10 @@
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-<script src="js/icons.js"></script>
-<script src="js/md.js"></script>
-<script src="js/app.js"></script>
-
-  <div class="overlay modal-back hidden" id="pluginsModal" aria-hidden="true">
+  <div class="overlay modal-back hidden" id="pluginsModal">
     <div class="modal lg" role="dialog" aria-modal="true" aria-labelledby="pluginsTitle">
       <div class="modal-head"><h2 id="pluginsTitle">插件市场</h2><span class="spacer"></span>
+        <button class="btn secondary sm" id="pluginsInspectSkill">检查技能目录</button>
         <button class="btn ghost icon" id="pluginsOpenDirBtn" title="打开内部插件目录">目录</button>
         <button class="btn ghost icon modal-x" data-close="pluginsModal" aria-label="关闭">×</button>
       </div>
@@ -522,6 +519,26 @@
       </div>
     </div>
   </div>
+
+  <div class="overlay modal-back hidden" id="skillOverlay">
+    <div class="modal lg" role="dialog" aria-modal="true" aria-labelledby="skillTitle">
+      <div class="modal-head"><h2 id="skillTitle">Agent Skills 目录检查</h2><span class="spacer"></span>
+        <button class="btn ghost icon" data-close aria-label="关闭"><i class="ic" data-icon="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="small" id="skillStatus" role="status"></p>
+        <div id="skillPreview"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary sm" id="skillChoose">选择目录</button>
+        <button class="btn primary sm" id="skillExport" disabled>导出到…</button>
+      </div>
+    </div>
+  </div>
+
+<script src="js/icons.js"></script>
+<script src="js/md.js"></script>
+<script src="js/app.js"></script>
 
 </body>
 </html>
