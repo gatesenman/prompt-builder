@@ -27,7 +27,7 @@ function Remove-Quiet([string[]]$Paths) {
 
 $appModules = @("app", "api", "paths", "settings_store", "prompt_syntax", "prompts_store", "library_model", "atomic_io", "applog",
                 "winapi", "winput", "keyhook", "caret", "quickpick", "tray_icon", "autostart", "textcheck", "elevation",
-                "revisions_store", "history_store", "evaluation_store", "agent_skills", "ai_crypto", "ai_providers", "ai_service", "prompt_catalog", "prompts_chat_import", "github_release_update", "prompt_translate")
+                "revisions_store", "history_store", "evaluation_store", "evaluation_runner", "agent_skills", "ai_crypto", "ai_providers", "ai_service", "prompt_catalog", "prompts_chat_import", "github_release_update", "prompt_translate")
 $webFiles = @("web\index.html", "web\quick.html", "web\css\base.css", "web\css\app.css", "web\css\quick.css",
               "web\js\app.js", "web\js\quick.js", "web\js\md.js", "web\js\icons.js")
 

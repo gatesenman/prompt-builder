@@ -630,7 +630,7 @@ def selftest(out: str) -> int:
         mods = ["webview", "api", "prompts_store", "prompt_syntax", "settings_store", "paths",
                 "quickpick", "keyhook", "caret", "winput", "winapi", "tray_icon",
                 "autostart", "atomic_io", "applog", "textcheck", "elevation", "pystray", "PIL", "clr",
-                "webview.platforms.edgechromium", "webview.platforms.winforms", "agent_skills", "yaml"]
+                "webview.platforms.edgechromium", "webview.platforms.winforms", "evaluation_runner", "agent_skills", "yaml"]
         got = {}
         import importlib
         for m in mods:

@@ -4,9 +4,27 @@
 
 提示词构建与技能管理工作台：以 **厂商 › 分组 › 提示词** 浏览大型中英双语目录，并在应用内 **插件市场** 管理技能包。提示词在 PromptBuilder 内即用即走，相关文件从程序内部插件商店读取——**不会**安装到 IDE 全局 Skills 目录。
 
-版本 **2.19.0** 记录在 `VERSION.txt`。
+版本 **2.20.0** 记录在 `VERSION.txt`。
 
-## 2.19 Agent Skills 目录检查与导出
+## 在 CI 中复跑提示词评测
+
+在桌面的版本对比中选择「导出用例 JSON」。从发行页下载源码压缩包或检出仓库，使用 Python 3.10 或更新版本运行。把 `PROMPTBUILDER_EVAL_API_KEY` 配置为 CI 密钥。
+
+```bash
+python scripts/evaluate.py comparison.json --model gpt-4o-mini --base-url https://api.openai.com/v1 --json-out report.json
+```
+
+命令只使用 Python 标准库。省略 `--json-out` 时，JSON 报告写到标准输出。复跑使用命令行指定的模型和接口。Anthropic 和 Gemini 接口分别指定 `--kind anthropic` 和 `--kind gemini`。
+
+| 退出码 | 含义 |
+| --- | --- |
+| 0 | 没有新增失败或运行错误 |
+| 1 | 至少有一个用例从基线通过变为当前稿未通过 |
+| 2 | 用例无法完成评测，或输入、配置、报告写入出错 |
+
+两版都失败以及待人工核对的用例仍会出现在报告中。用例和报告包含提示词、输入或模型输出，分享前请检查内容。
+
+## Agent Skills 目录检查与导出
 
 - 从「插件 → 检查技能目录」选择包含 `SKILL.md` 的本地目录，检查 YAML 元数据、名称及兼容要求。
 - 核对文件清单和 `SKILL.md` 源文后，可将技能及其资料完整复制到指定目录。导出不覆盖同名目录，应用不会执行技能脚本。
@@ -52,7 +70,7 @@
 
 ### Windows 安装包（推荐）
 
-从 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest) 下载 **`PromptBuilder-Setup-2.19.0.exe`**。安装包未签名，Windows 可能提示 SmartScreen。
+从 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest) 下载 **`PromptBuilder-Setup-2.20.0.exe`**。安装包未签名，Windows 可能提示 SmartScreen。
 
 ### 从源码运行
 
@@ -97,7 +115,7 @@ Windows 也可双击 `启动.bat`。详见 [docs/INSTALL.md](docs/INSTALL.md) �
 
 ## 版本检查与更新
 
-- **当前版本**：`VERSION.txt` / 关于对话框（**2.19.0**）。
+- **当前版本**：`VERSION.txt` / 关于对话框（**2.20.0**）。
 - **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在设置 → 关于使用「检查应用更新」。
 - **在线更新**：桌面安装版可从关于页下载最新 Release 安装包；源码运行请 `git pull` 后按需重装依赖。
 - **命令行检查（可选）**：

@@ -4,9 +4,27 @@
 
 A prompt building and management workbench: browse a large bilingual catalog, organize prompts as **Vendor › Group › Prompt**, and manage skill packs through an **in-app plugin marketplace**. Prompts are used inside PromptBuilder and read related files from the app’s internal plugin store — they are never installed into IDE global skill directories.
 
-Version **2.19.0** is recorded in `VERSION.txt`.
+Version **2.20.0** is recorded in `VERSION.txt`.
 
-## What's new in 2.19
+## Replay prompt comparisons in CI
+
+Export **Fixture JSON** from a desktop comparison, then run this command from the release source archive or a checkout with Python 3.10 or later. Set `PROMPTBUILDER_EVAL_API_KEY` in your CI secret store.
+
+```bash
+python scripts/evaluate.py comparison.json --model gpt-4o-mini --base-url https://api.openai.com/v1 --json-out report.json
+```
+
+The command uses Python's standard library and writes the result to stdout when `--json-out` is omitted. It uses the model and endpoint supplied on the command line. Use `--kind anthropic` or `--kind gemini` for those API protocols.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | No new failures or evaluation errors |
+| 1 | At least one case passed on the baseline and failed on the current version |
+| 2 | A case could not be evaluated, or the command could not read its configuration or write the report |
+
+Existing failures and cases for manual review appear in the report. Reports contain prompt inputs and outputs, so check both the fixture and the report before sharing them.
+
+## Agent Skills directory inspection
 
 - Open **Plugins → Inspect skill directory** to check a local Agent Skills folder against the specification.
 - Review compatibility, the file tree, and the original `SKILL.md`, then export a copy to a folder you choose. Supporting files stay in their original locations. The app does not run the skills' scripts.
@@ -51,7 +69,7 @@ Version **2.19.0** is recorded in `VERSION.txt`.
 
 ### Windows installer (recommended)
 
-Download **`PromptBuilder-Setup-2.19.0.exe`** from [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest). Windows may show a SmartScreen prompt for the unsigned installer.
+Download **`PromptBuilder-Setup-2.20.0.exe`** from [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest). Windows may show a SmartScreen prompt for the unsigned installer.
 
 ### Run from source
 
@@ -96,7 +114,7 @@ This project is licensed under the MIT license. See the [LICENSE](LICENSE) file 
 
 ## Version check and updates
 
-- **Current version**: `VERSION.txt` / About dialog (**2.19.0**).
+- **Current version**: `VERSION.txt` / About dialog (**2.20.0**).
 - **Latest release**: [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest), or **检查应用更新** in Settings → About.
 - **Online update**: desktop builds can download the latest Release installer; for source runs use `git pull` and reinstall deps as needed.
 - **CLI check (optional)**:

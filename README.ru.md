@@ -4,7 +4,7 @@
 
 Рабочее место для создания и управления промптами. Каталог **Вендор › Группа › Промпт** и встроенный **маркетплейс плагинов**. Файлы читаются только из внутреннего хранилища (не пишутся в глобальные IDE skills).
 
-Версия **2.19.0** в `VERSION.txt`.
+Версия **2.20.0** в `VERSION.txt`.
 
 ## Новое в 2.14
 
@@ -30,7 +30,7 @@
 
 ### Установщик Windows (рекомендуется)
 
-Скачайте **`PromptBuilder-Setup-2.19.0.exe`** из [Release v2.19.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.19.0).
+Скачайте **`PromptBuilder-Setup-2.20.0.exe`** из [Release v2.20.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.20.0).
 
 ### Запуск из исходников
 
@@ -61,7 +61,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.19.0**).
+- **Current**: `VERSION.txt` / About (**2.20.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 

@@ -4,7 +4,7 @@
 
 プロンプト構築・管理ワークベンチ。カタログは **ベンダー › グループ › プロンプト**。スキルはアプリ内 **プラグインマーケット** で管理し、関連ファイルは内部ストアからのみ読みます（IDE のグローバル skills には書き込みません）。
 
-版 **2.19.0** は `VERSION.txt` に記録されています。
+版 **2.20.0** は `VERSION.txt` に記録されています。
 
 ## 2.14 の要点
 
@@ -30,7 +30,7 @@
 
 ### Windows インストーラー（推奨）
 
-[v2.19.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.19.0) から **`PromptBuilder-Setup-2.19.0.exe`** を入手。
+[v2.20.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.20.0) から **`PromptBuilder-Setup-2.20.0.exe`** を入手。
 
 ### ソースから実行
 
@@ -61,7 +61,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.19.0**).
+- **Current**: `VERSION.txt` / About (**2.20.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 

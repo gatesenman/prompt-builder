@@ -20,6 +20,13 @@ from dataclasses import dataclass, field, asdict
 from functools import lru_cache
 from typing import Any
 
+
+def format_rendered_prompt(rendered: str, sp: str) -> dict:
+    final = sp + "\n\n---\n\n" + rendered if sp else rendered
+    return {"ok": True, "rendered": rendered, "final": final, "system_prompt": sp,
+            "applied": bool(sp), "separator": "---"}
+
+
 MULTILINE_ALIASES = {"多行", "长文本", "long", "multiline", "textarea", "text*"}
 NUMBER_ALIASES = {"数字", "number", "num"}
 TEXT_ALIASES = {"", "单行", "文本", "text"}
