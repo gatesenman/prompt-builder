@@ -647,6 +647,15 @@ def selftest(out: str) -> int:
         return {"vars": [v["name"] for v in r["variables"]], "issues": r["issue_counts"]}
     check("syntax", syntax)
 
+    def builtin_variables():
+        from library_model import load_builtins
+        from prompt_syntax import analyze
+        photo = next(p for p in load_builtins()["prompts"] if p["id"] == "bp-4ec624ab46")
+        variables = [v["name"] for v in analyze(photo["body_zh"])["variables"]]
+        assert {"背景颜色", "服装风格"} <= set(variables), variables
+        return variables
+    check("builtin_variables", builtin_variables)
+
     def webview2():
         v = webview2_version()
         assert v, "WebView2 runtime missing"

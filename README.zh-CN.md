@@ -4,7 +4,7 @@
 
 提示词构建与技能管理工作台：以 **厂商 › 分组 › 提示词** 浏览大型中英双语目录，并在应用内 **插件市场** 管理技能包。提示词在 PromptBuilder 内即用即走，相关文件从程序内部插件商店读取——**不会**安装到 IDE 全局 Skills 目录。
 
-版本 **2.21.0** 记录在 `VERSION.txt`。
+版本 **2.22.0** 记录在 `VERSION.txt`。
 
 ## 在 CI 中复跑提示词评测
 
@@ -70,7 +70,7 @@ python scripts/evaluate.py comparison.json --model gpt-4o-mini --base-url https:
 
 ### Windows 安装包（推荐）
 
-从 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest) 下载 **`PromptBuilder-Setup-2.21.0.exe`**。安装包未签名，Windows 可能提示 SmartScreen。
+从 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest) 下载 **`PromptBuilder-Setup-2.22.0.exe`**。安装包未签名，Windows 可能提示 SmartScreen。
 
 ### 从源码运行
 
@@ -115,7 +115,7 @@ Windows 也可双击 `启动.bat`。详见 [docs/INSTALL.md](docs/INSTALL.md) �
 
 ## 版本检查与更新
 
-- **当前版本**：`VERSION.txt` / 关于对话框（**2.21.0**）。
+- **当前版本**：`VERSION.txt` / 关于对话框（**2.22.0**）。
 - **检查最新版**：打开 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest)，或在设置 → 关于使用「检查应用更新」。
 - **在线更新**：桌面安装版可从关于页下载最新 Release 安装包；源码运行请 `git pull` 后按需重装依赖。
 - **命令行检查（可选）**：

@@ -4,7 +4,7 @@
 
 Atelier pour créer et gérer des prompts. Catalogue **Fournisseur › Groupe › Prompt** et **marketplace de plugins** intégré. Les fichiers sont lus uniquement depuis le magasin interne (jamais écrits dans les skills IDE globaux).
 
-Version **2.21.0** dans `VERSION.txt`.
+Version **2.22.0** dans `VERSION.txt`.
 
 ## Nouveautés 2.14
 
@@ -30,7 +30,7 @@ Version **2.21.0** dans `VERSION.txt`.
 
 ### Installateur Windows (recommandé)
 
-Téléchargez **`PromptBuilder-Setup-2.21.0.exe`** depuis la [Release v2.21.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.21.0).
+Téléchargez **`PromptBuilder-Setup-2.22.0.exe`** depuis la [Release v2.22.0](https://github.com/gatesenman/prompt-builder/releases/tag/v2.22.0).
 
 ### Exécuter depuis les sources
 
@@ -61,7 +61,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.21.0**).
+- **Current**: `VERSION.txt` / About (**2.22.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 
