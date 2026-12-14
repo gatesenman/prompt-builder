@@ -4,9 +4,14 @@
 
 A prompt building and management workbench: browse a large bilingual catalog, organize prompts as **Vendor › Group › Prompt**, and manage skill packs through an **in-app plugin marketplace**. Prompts are used inside PromptBuilder and read related files from the app’s internal plugin store — they are never installed into IDE global skill directories.
 
-Version **2.18.0** is recorded in `VERSION.txt`.
+Version **2.19.0** is recorded in `VERSION.txt`.
 
-## What’s new in 2.18
+## What's new in 2.19
+
+- Open **Plugins → Inspect skill directory** to check a local Agent Skills folder against the specification.
+- Review compatibility, the file tree, and the original `SKILL.md`, then export a copy to a folder you choose. Supporting files stay in their original locations. The app does not run the skills' scripts.
+
+## Prompt regression checks
 
 - Compare an earlier revision with the current draft using the same saved test cases, checks, role instructions, and default model.
 - See new failures, fixes, provider or input errors, and cases for manual review. Open either result to inspect the rendered input and model output.
@@ -46,7 +51,7 @@ Version **2.18.0** is recorded in `VERSION.txt`.
 
 ### Windows installer (recommended)
 
-Download **`PromptBuilder-Setup-2.18.0.exe`** from [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest). Windows may show a SmartScreen prompt for the unsigned installer.
+Download **`PromptBuilder-Setup-2.19.0.exe`** from [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest). Windows may show a SmartScreen prompt for the unsigned installer.
 
 ### Run from source
 
@@ -91,7 +96,7 @@ This project is licensed under the MIT license. See the [LICENSE](LICENSE) file 
 
 ## Version check and updates
 
-- **Current version**: `VERSION.txt` / About dialog (**2.18.0**).
+- **Current version**: `VERSION.txt` / About dialog (**2.19.0**).
 - **Latest release**: [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest), or **检查应用更新** in Settings → About.
 - **Online update**: desktop builds can download the latest Release installer; for source runs use `git pull` and reinstall deps as needed.
 - **CLI check (optional)**:

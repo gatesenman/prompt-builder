@@ -3622,8 +3622,7 @@
   async function openPluginsMarketplace() {
     const modal = $("#pluginsModal");
     if (!modal) return toast("插件市场界面缺失", { type: "error" });
-    modal.classList.remove("hidden");
-    modal.setAttribute("aria-hidden", "false");
+    openModal("pluginsModal");
     await refreshPluginsList();
   }
   async function refreshPluginsList() {
@@ -3704,11 +3703,6 @@
       if (!r || !r.ok) toast((r && r.error) || "无法打开目录", { type: "error" });
     };
     document.addEventListener("click", (e) => {
-      const close = e.target.closest('[data-close="pluginsModal"]');
-      if (close) {
-        const modal = $("#pluginsModal");
-        if (modal) { modal.classList.add("hidden"); modal.setAttribute("aria-hidden", "true"); }
-      }
       const actBtn = e.target.closest("#pluginsList [data-plug]");
       if (actBtn) {
         e.preventDefault();
@@ -3716,6 +3710,76 @@
       }
     });
   }
+
+  let skillInspection = null;
+  MODAL_CLOSE.skillOverlay = () => { skillInspection = null; };
+
+  function paintSkillPreview(preview) {
+    const labels = { description: "说明", compatibility: "兼容要求", license: "许可证", "allowed-tools": "允许的工具" };
+    const fields = Object.entries(labels).filter(([key]) => preview.fields[key]).map(([key, label]) =>
+      `<dt>${label}</dt><dd>${esc(preview.fields[key])}</dd>`).join("");
+    const issues = [...preview.errors.map((line) => ["error", line]), ...preview.warnings.map((line) => ["warn", line])];
+    const files = preview.entries.map(({ path, size }) =>
+      `<li><code>${esc(path)}${size === null ? "/" : ""}</code></li>`).join("");
+    const count = preview.entries.filter(({ size }) => size !== null).length;
+    $("#skillPreview").innerHTML = `<p class="muted small skill-path">${esc(preview.directory)}</p>
+      ${fields ? `<dl class="skill-fields">${fields}</dl>` : ""}
+      ${issues.map(([kind, line]) => `<p class="issue ${kind}">${esc(line)}</p>`).join("")}
+      <details class="case-result" open>
+        <summary>目录清单 · ${count} 个文件</summary>
+        <ul class="skill-files">${files}</ul>
+      </details>
+      ${preview.source ? `<details class="case-result"><summary>SKILL.md 源文</summary>
+        <pre class="skill-source">${esc(preview.source)}</pre></details>` : ""}`;
+  }
+
+  $("#pluginsInspectSkill").onclick = () => {
+    skillInspection = { preview: null };
+    $("#skillPreview").replaceChildren();
+    $("#skillStatus").textContent = "选择包含 SKILL.md 的本地技能目录。";
+    $("#skillChoose").disabled = false;
+    $("#skillExport").disabled = true;
+    openModal("skillOverlay", "#skillChoose");
+  };
+
+  $("#skillChoose").onclick = async () => {
+    const inspection = skillInspection;
+    if (!inspection) return;
+    $("#skillChoose").disabled = true;
+    $("#skillExport").disabled = true;
+    const oldStatus = $("#skillStatus").textContent;
+    $("#skillStatus").textContent = "正在检查技能目录…";
+    const result = await call("inspect_skill_directory");
+    if (skillInspection !== inspection) return;
+    if (result?.ok) {
+      inspection.preview = result;
+      paintSkillPreview(result);
+      $("#skillStatus").textContent = result.errors.length ? "请修正以下问题后重新检查。" : "规范检查通过";
+    } else if (result?.cancelled) {
+      $("#skillStatus").textContent = oldStatus;
+    } else {
+      inspection.preview = null;
+      $("#skillPreview").replaceChildren();
+      $("#skillStatus").textContent = result?.error || "无法读取技能目录";
+    }
+    $("#skillChoose").disabled = false;
+    $("#skillExport").disabled = !inspection.preview || !!inspection.preview.errors.length;
+  };
+
+  $("#skillExport").onclick = async () => {
+    const inspection = skillInspection;
+    if (!inspection?.preview) return;
+    $("#skillChoose").disabled = true;
+    $("#skillExport").disabled = true;
+    $("#skillStatus").textContent = "选择父目录。应用会创建一个同名的技能目录。";
+    const result = await call("export_skill_directory", inspection.preview.id);
+    if (result?.ok) toast("技能目录已导出");
+    if (skillInspection !== inspection) return;
+    $("#skillChoose").disabled = false;
+    $("#skillExport").disabled = false;
+    $("#skillStatus").textContent = result?.ok ? `已导出到 ${result.path}` :
+      result?.cancelled ? "已取消导出" : result?.error || "导出失败";
+  };
 
   function bindPromptDbUI() {
     const a1 = $("#aboutCheckPromptDb"); if (a1) a1.onclick = () => checkPromptDbUpdate();

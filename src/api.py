@@ -7,12 +7,13 @@ from pathlib import Path
 from typing import Any, Callable
 
 import evaluation_store
+from agent_skills import SkillPreview, export as export_agent_skill, inspect as inspect_agent_skill
 from paths import backups_dir, data_dir, history_path, prompts_path, revisions_path, settings_path
 from prompt_syntax import analyze, normalize_newlines, sample_values, variables_of
 from prompts_store import CASES_CAP, CASE_CHECKS, PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.18.0"
+APP_VERSION = "2.19.0"
 
 
 def _reject_json_constant(value: str) -> None:
@@ -142,6 +143,7 @@ class Api:
         self._on_settings_changed = on_settings_changed
         self._get_quick_status = get_quick_status
         self._window = None
+        self._skill_preview: tuple[str, SkillPreview] | None = None
         self._restart: Callable[[bool], dict] | None = None
 
     def set_restart(self, fn: Callable[[bool], dict]) -> None:
@@ -894,6 +896,40 @@ class Api:
         if not res:
             return None
         return list(res) if multiple else _dialog_path(res)
+
+    def _folder_dialog(self) -> str | None:
+        import webview
+        if not self._window:
+            return None
+        return _dialog_path(self._window.create_file_dialog(webview.FileDialog.FOLDER, allow_multiple=False))
+
+    def inspect_skill_directory(self) -> dict:
+        source = self._folder_dialog()
+        if not source:
+            return {"ok": False, "cancelled": True}
+        self._skill_preview = None
+        try:
+            preview = inspect_agent_skill(Path(source))
+        except (OSError, ValueError) as exc:
+            return {"ok": False, "error": str(exc)}
+        preview_id = uuid.uuid4().hex
+        self._skill_preview = (preview_id, preview)
+        return {"ok": True, "id": preview_id, **preview.as_dict()}
+
+    def export_skill_directory(self, preview_id: str) -> dict:
+        selected = self._skill_preview
+        if not selected or selected[0] != preview_id or selected[1].errors:
+            return {"ok": False, "error": "请先检查并预览要导出的技能目录。"}
+        parent = self._folder_dialog()
+        if not parent:
+            return {"ok": False, "cancelled": True}
+        if self._skill_preview is not selected:
+            return {"ok": False, "error": "技能预览已切换，请重新选择要导出的目录。"}
+        try:
+            destination = export_agent_skill(selected[1], Path(parent))
+        except (OSError, ValueError) as exc:
+            return {"ok": False, "error": str(exc)}
+        return {"ok": True, "path": str(destination)}
 
     def export_library(self) -> dict:
         path = self._save_dialog("promptbuilder_prompts.json", ("JSON (*.json)",))
