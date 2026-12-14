@@ -56,6 +56,18 @@ class CatalogRefreshTests(unittest.TestCase):
         self.assertEqual(set(prompts), {"bp-bundle", "bp-pc-different", "bp-other-provider"})
         self.assertEqual(prompts["bp-bundle"]["body_zh"], "你好 {{name}}")
 
+    def test_truncated_builtin_metadata_does_not_resave_on_every_load(self):
+        self.set_catalogs([self.prompt(
+            "bp-long-metadata", "a" * 119 + " tail", "Body",
+            summary="b" * 119 + " tail", keywords=["c" * 31 + " tail"],
+            tags=["d" * 47 + " tail"],
+        )], [])
+        self.assertEqual(PromptStore().get("bp-long-metadata")["name"], "a" * 119)
+        with patch.object(PromptStore, "save") as save:
+            reopened = PromptStore()
+            self.assertEqual(reopened.get("bp-long-metadata")["keywords"], ["c" * 31])
+            save.assert_not_called()
+
     def test_profiles_from_previous_release_keep_personalized_aliases_and_history_links(self):
         original = [self.prompt("bp-" + title, title, "Body " + title) for title in ("Plain", "Saved", "Revision")]
         remote = [self.prompt("bp-pc-" + title, title, "Body " + title) for title in ("Plain", "Saved", "Revision")]

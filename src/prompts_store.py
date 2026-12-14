@@ -98,7 +98,7 @@ def _norm_keywords(raw) -> list[str]:
         return []
     seen, out = set(), []
     for t in raw:
-        s = str(t or "").strip()[:32]
+        s = str(t or "").strip()[:32].rstrip()
         if not s:
             continue
         key = s.casefold()
@@ -118,7 +118,7 @@ def _norm_tags(raw) -> list[str]:
         return []
     seen, out = set(), []
     for t in raw:
-        s = str(t or "").strip()[:48]
+        s = str(t or "").strip()[:48].rstrip()
         if not s:
             continue
         key = s.casefold()
@@ -188,8 +188,8 @@ def _clean_prompt(item: dict) -> dict:
     archived = bool(item.get("archived"))
     role_id = str(item.get("role_id") or DEFAULT_ROLE_ID).strip() or DEFAULT_ROLE_ID
     category_id = str(item.get("category_id") or DEFAULT_CAT_ID).strip() or DEFAULT_CAT_ID
-    name_en = (str(item.get("name_en") or "").strip())[:120]
-    name_zh = (str(item.get("name_zh") or "").strip())[:120]
+    name_en = str(item.get("name_en") or "").strip()[:120].rstrip()
+    name_zh = str(item.get("name_zh") or "").strip()[:120].rstrip()
     body_en = normalize_newlines(str(item.get("body_en") or ""))
     body_zh = normalize_newlines(str(item.get("body_zh") or ""))
     locale = (str(item.get("locale") or "").strip().lower() or "")
@@ -197,7 +197,7 @@ def _clean_prompt(item: dict) -> dict:
         locale = ""
     out = {
         "id": str(item.get("id") or _new_id()),
-        "name": (str(item.get("name") or "未命名提示词").strip() or "未命名提示词")[:120],
+        "name": (str(item.get("name") or "未命名提示词").strip() or "未命名提示词")[:120].rstrip(),
         "name_en": name_en,
         "name_zh": name_zh,
         "body": normalize_newlines(str(item.get("body") or "")),
@@ -213,7 +213,7 @@ def _clean_prompt(item: dict) -> dict:
         "system": bool(item.get("system") or item.get("builtin")),
         "tags": _norm_tags(tags),
         "keywords": _norm_keywords(item.get("keywords")),
-        "summary": (str(item.get("summary") or "").strip())[:120],
+        "summary": str(item.get("summary") or "").strip()[:120].rstrip(),
         "favorite": bool(favorite),
         "pinned": bool(pinned),
         "archived": archived,
@@ -674,10 +674,23 @@ class PromptStore:
                 pass
 
     # --- queries -----------------------------------------------------
+    @staticmethod
+    def _tree_row(p: dict) -> dict:
+        return {
+            "id": p["id"], "name": p["name"],
+            "favorite": bool(p.get("favorite")), "pinned": bool(p.get("pinned")),
+            "archived": bool(p.get("archived")),
+            "role_id": p.get("role_id") or DEFAULT_ROLE_ID,
+            "category_id": p.get("category_id") or DEFAULT_CAT_ID,
+            "order": int(p.get("order") or 0),
+            "builtin": bool(p.get("builtin")),
+            "system": bool(p.get("system") or p.get("builtin")),
+        }
+
     def _summary(self, p: dict) -> dict:
         vars_ = variables_of(p["body"])
         return {
-            "id": p["id"], "name": p["name"], "updated_at": p["updated_at"],
+            **self._tree_row(p), "updated_at": p["updated_at"],
             "last_used_at": p.get("last_used_at") or "",
             "created_at": p.get("created_at") or "",
             "use_count": int(p.get("use_count") or 0),
@@ -687,20 +700,12 @@ class PromptStore:
             "tags": list(p.get("tags") or []),
             "keywords": list(p.get("keywords") or []),
             "summary": str(p.get("summary") or ""),
-            "favorite": bool(p.get("favorite")),
-            "pinned": bool(p.get("pinned")),
-            "archived": bool(p.get("archived")),
             "archived_at": p.get("archived_at") or "",
-            "role_id": p.get("role_id") or DEFAULT_ROLE_ID,
-            "category_id": p.get("category_id") or DEFAULT_CAT_ID,
-            "order": int(p.get("order") or 0),
-            "builtin": bool(p.get("builtin")),
-            "system": bool(p.get("system") or p.get("builtin")),
         }
 
     def list(self, query: str = "", *, include_archived: bool = False,
              archived_only: bool = False, tag: str | None = None,
-             favorites_only: bool = False, sort: str = "recent") -> list[dict]:
+             favorites_only: bool = False, sort: str = "recent", compact: bool = False) -> list[dict]:
         """Public library rows.
 
         sort: recent | used | name | updated | created
@@ -747,7 +752,8 @@ class PromptStore:
                 return 1 if any(all(term in name for term in terms) for name in names) else 2
 
             items.sort(key=title_rank)
-        return [self._summary(p) for p in items]
+        summarize = self._tree_row if compact else self._summary
+        return [summarize(p) for p in items]
 
     @staticmethod
     def _sort_items(items: list[dict], sort: str) -> list[dict]:
@@ -1247,20 +1253,12 @@ class PromptStore:
         return self.create(name=p.stem, body=normalize_newlines(body))
 
     # --- Role › Category tree (2.8) ----------------------------------
-    def tree(self, query: str = "", *, include_archived: bool = False) -> dict:
+    def tree(self, query: str = "", *, include_archived: bool = False, compact: bool = False) -> dict:
         """Full navigation payload for the sidebar."""
-        summaries = self.list(query=query, include_archived=include_archived, sort="name")
-        # list() already filters; re-attach order/placement from live prompts for sorting
         with self._lock:
-            by_id = {p["id"]: p for p in self._prompts}
+            summaries = self.list(query=query, include_archived=include_archived, sort="name", compact=compact)
             roles = deepcopy(self._roles)
             cats = deepcopy(self._categories)
-        for s in summaries:
-            live = by_id.get(s["id"])
-            if live:
-                s["order"] = int(live.get("order") or 0)
-                s["role_id"] = live.get("role_id") or DEFAULT_ROLE_ID
-                s["category_id"] = live.get("category_id") or DEFAULT_CAT_ID
         from settings_store import load_settings
         hidden = set(load_settings().get("hidden_builtins") or [])
         return tree_payload(roles, cats, summaries, hidden_builtins=hidden)

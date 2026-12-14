@@ -468,7 +468,8 @@ class AppController:
             end = time.time() + float(self.smoke.get("seconds") or 25)
             while time.time() < end and not all(k in self.page_checks for k in ("main", "quick")):
                 time.sleep(0.25)
-            time.sleep(0.3)
+            if self.page_checks.get("main", {}).get("ok"):
+                self._verify_main_startup(end)
             self._flush_smoke(final=True)
             self.quit(flush=False)
             return
@@ -481,6 +482,28 @@ class AppController:
                 self._flush_smoke()
             self._flush_smoke(final=True)
             self.quit()
+
+    def _verify_main_startup(self, deadline: float) -> None:
+        check = self.page_checks["main"]
+        while time.time() < deadline:
+            try:
+                state = self.window.evaluate_js("""({
+                    startup: document.querySelector('#app')?.dataset.startup,
+                    library_count: Number(document.querySelector('#listCount')?.textContent),
+                    visible_roles: document.querySelectorAll('#list .tree-role').length
+                })""")
+                if isinstance(state, dict):
+                    check.update(state)
+                    if state.get("startup") in ("ready", "error"):
+                        break
+            except Exception as error:
+                log.warning("could not read startup status: %s", error)
+            time.sleep(0.1)
+        check["startup_ms"] = round((time.perf_counter() - T_START) * 1000)
+        check["ok"] = (check.get("startup") == "ready" and bool(check.get("visible_roles"))
+                       and bool(check.get("library_count")))
+        log.info("main startup: %s, %s prompts, %s ms", check.get("startup"),
+                 check.get("library_count"), check["startup_ms"])
 
     # ------------------------------------------------------------ page verification
     def _verify_page_async(self, page: str, win) -> None:

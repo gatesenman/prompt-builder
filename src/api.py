@@ -15,7 +15,7 @@ from prompt_syntax import analyze, format_rendered_prompt, normalize_newlines, s
 from prompts_store import CASES_CAP, CASE_CHECKS, PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.23.0"
+APP_VERSION = "2.23.1"
 
 
 # Starter templates the user can dismiss (Markdown + variables only — not a wizard).
@@ -166,32 +166,16 @@ class Api:
     def get_bootstrap(self) -> dict[str, Any]:
         from settings_store import ONBOARDING_VERSION
         settings = self.get_settings()
-        sort = settings.get("library_sort") or "recent"
-        from prompt_catalog import catalog_status
-        from library_model import load_builtins
-        try:
-            from plugin_store import ensure_seed_installed
-            ensure_seed_installed()
-        except Exception:
-            pass
-        bun = load_builtins()
         return {
             "onboarding": int(settings.get("onboarding") or 0) < ONBOARDING_VERSION,
             "version": APP_VERSION,
             "settings": settings,
-            "prompts": self._store.list(sort=sort),
-            "tree": self._store.tree(""),
-            "tags": self._store.all_tags(),
-            "starters": [] if settings.get("starters_dismissed") else list(STARTERS),
-            "stats": self._store.local_stats(),
+            "tree": self.get_tree(),
             "quick": self.quick_status(),
             "migration": self._store.migration,
             "recovered": self._store.recovered,
             "data_dir": str(data_dir()),
             "log_path": _log_path(),
-            "prompt_db": catalog_status(bundled_count=len(bun.get("prompts") or [])),
-            "builtins_source": bun.get("source") or {},
-            "plugins": self.list_plugins(),
         }
 
     # ------------------------------------------------------------ prompts
@@ -506,7 +490,7 @@ class Api:
 
     # ------------------------------------------------------------ tree (2.8)
     def get_tree(self, query: str = "") -> dict:
-        return self._store.tree(query or "")
+        return self._store.tree(query or "", compact=True)
 
     def list_roles(self) -> list:
         return self._store.roles()

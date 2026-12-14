@@ -22,7 +22,7 @@
 </head>
 <body>
 <a class="skip" href="#editor">跳到编辑器</a>
-<div id="app">
+<div id="app" data-startup="loading">
   <header class="titlebar">
     <div class="brand">
       <div class="logo" aria-hidden="true">//</div>
@@ -56,7 +56,7 @@
       </div>
       <span class="tb-sep" aria-hidden="true"></span>
       <div class="tb-group" role="group" aria-label="AI">
-        <button class="btn ghost sm" id="aiBtn" title="AI 工作室 (Ctrl+Shift+A)：生成 / 改写 / 评审" aria-pressed="false" aria-label="AI 工作室"><i class="ic" data-icon="sparkles" data-size="14"></i><span class="tb-ai-label">AI</span></button>
+        <button class="btn ghost sm" id="aiBtn" title="AI 工作室 (Ctrl+Shift+A)：生成 / 改写 / 评审" aria-controls="aiPanel" aria-expanded="false" aria-label="AI 工作室"><i class="ic" data-icon="sparkles" data-size="14"></i><span class="tb-ai-label">AI</span></button>
       </div>
       <span class="tb-sep" aria-hidden="true"></span>
       <div class="tb-group" role="group" aria-label="插件">
@@ -70,6 +70,10 @@
     </div>
   </header>
 
+  <div class="startup-status" id="startupStatus">
+    <p id="startupMessage" role="status">正在加载本地提示词库…</p>
+    <button type="button" class="btn secondary sm" id="startupRetry" hidden>重新加载</button>
+  </div>
   <main class="layout">
     <!-- left: prompt library -->
     <section class="panel" id="listPanel" aria-label="提示词库">
@@ -236,24 +240,23 @@
       </div>
     </section>
 
-    <!-- AI studio: right drawer with independent width -->
-    <aside class="panel ai-drawer" id="aiPanel" hidden aria-label="AI 工作室">
+    <aside class="panel ai-drawer" id="aiPanel" hidden aria-labelledby="aiTitle">
       <div class="ai-resize" id="aiResize" title="拖动调整宽度 · 双击恢复默认" aria-hidden="true"></div>
-      <div class="panel-head ai-drawer-head">
-        <div class="seg ai-tabs" role="tablist" id="aiTabs" aria-label="AI 工作室">
-          <button type="button" data-ai="gen" class="active">生成</button>
-          <button type="button" data-ai="rewrite">改写</button>
-          <button type="button" data-ai="review">评审</button>
+      <div class="ai-drawer-head">
+        <div class="ai-title-row">
+          <i class="ic" data-icon="sparkles" data-size="18"></i>
+          <div class="ai-heading"><h2 id="aiTitle">AI 工作室</h2><p id="aiModelStatus"></p></div>
+          <button type="button" class="btn ghost icon" id="aiOpenSettings" title="在设置中配置默认模型与 API Key" aria-label="AI 模型设置"><i class="ic" data-icon="settings" data-size="16"></i></button>
+          <button type="button" class="btn ghost icon" id="aiCloseBtn" aria-label="关闭 AI 工作室"><i class="ic" data-icon="x"></i></button>
         </div>
-        <span class="spacer"></span>
-        <button class="btn ghost icon" id="aiOpenSettings" title="在设置中配置默认模型与 API Key" aria-label="AI 模型设置"><i class="ic" data-icon="settings" data-size="14"></i></button>
-        <button class="btn ghost icon" id="aiCloseBtn" aria-label="关闭 AI 工作室"><i class="ic" data-icon="x"></i></button>
+        <div class="seg ai-tabs" role="tablist" id="aiTabs" aria-label="AI 工作室">
+          <button type="button" id="aiTabGen" data-ai="gen" role="tab" aria-controls="aiBody" aria-selected="true" class="active">生成</button>
+          <button type="button" id="aiTabRewrite" data-ai="rewrite" role="tab" aria-controls="aiBody" aria-selected="false" tabindex="-1">改写</button>
+          <button type="button" id="aiTabReview" data-ai="review" role="tab" aria-controls="aiBody" aria-selected="false" tabindex="-1">评审</button>
+        </div>
       </div>
-      <div class="ai-drawer-body" id="aiBody"></div>
-      <div class="panel-foot" id="aiFoot">
-        <span class="muted small" id="aiStatus"></span>
-        <span class="spacer"></span>
-      </div>
+      <div class="ai-drawer-body" id="aiBody" role="tabpanel" aria-labelledby="aiTabGen"></div>
+      <div id="aiFoot"></div>
     </aside>
   </main>
 </div>

@@ -212,11 +212,11 @@ class TestAiApiBridge(unittest.TestCase):
 class TestAiWorkshopUI(unittest.TestCase):
     def test_html_and_js_wired(self):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('id="aiPanel"', html)  # 2.11.1: right drawer, not overlay
+        self.assertIn('id="aiPanel"', html)
         self.assertIn('id="aiBtn"', html)
         self.assertIn('data-pane="ai"', html)
         js = (ROOT / "web" / "js" / "app.js").read_text(encoding="utf-8")
-        for needle in ("openAiStudio", "ai_generate", "ai_rewrite", "ai_review",
+        for needle in ("toggleAiStudio", "ai_generate", "ai_rewrite", "ai_review",
                        "ai_parallel_test", "save_ai_profile", "renderAiProfiles"):
             self.assertIn(needle, js)
 

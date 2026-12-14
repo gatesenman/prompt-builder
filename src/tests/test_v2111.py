@@ -168,14 +168,14 @@ class TestAiJudgeAndSaveRun(TempData):
 
 
 class TestUiDrawerAndMm(unittest.TestCase):
-    def test_ai_drawer_not_overlay(self):
+    def test_ai_drawer_and_model_debug_are_wired(self):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         css = (ROOT / "web" / "css" / "app.css").read_text(encoding="utf-8")
         js = (ROOT / "web" / "js" / "app.js").read_text(encoding="utf-8")
         self.assertIn('id="aiPanel"', html)
-        self.assertNotIn("aiOverlay", html)
+        self.assertIn('aria-controls="aiPanel"', html)
         self.assertIn("--ai-w", css)
-        self.assertIn("ai-open", css)
+        self.assertRegex(css, r"\.ai-drawer\s*\{\s*position: fixed")
         self.assertIn("closeAiDrawer", js)
         self.assertIn("function renderMmSection", js)
         self.assertIn("开始试跑", js)
