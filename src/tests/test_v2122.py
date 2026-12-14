@@ -56,13 +56,11 @@ class TestAiStudioSlim2122(unittest.TestCase):
         self.assertNotIn("aiAudience", js)
         self.assertNotIn("aiExtra", js)
         self.assertNotIn("aiModelSel", js)
-        self.assertIn("resolveDefaultAiTarget", js)
-        self.assertIn('call("ai_generate", $("#aiGoal").value, "", "", t.profile_id, t.model)', js)
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn(">AI</span>", html)
         self.assertIn('id="aiBtn"', html)
         self.assertIn("AI 工作室", html)  # aria/tooltip
-        self.assertNotIn('id="aiTitle"', html)
+        self.assertIn('id="aiModelStatus"', html)
 
 
 class TestAiStudioLabel(unittest.TestCase):

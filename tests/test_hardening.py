@@ -9,12 +9,12 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(ROOT))
 
 from atomic_io import (  # noqa: E402
-    MAX_BACKUP_FILE_BYTES,
     extract_backup_zip,
     safe_backup_target,
     write_json_atomic,
@@ -73,8 +73,8 @@ class BackupExtractTests(unittest.TestCase):
         self.assertFalse(any(p.name == "pwned.json" for p in Path(self._tmp.name).rglob("*")))
 
     def test_extract_rejects_oversized_member(self):
-        zpath = self._zip_with({"settings.json": b"x" * (MAX_BACKUP_FILE_BYTES + 1)})
-        with self.assertRaises(ValueError):
+        zpath = self._zip_with({"settings.json": b"x" * 33})
+        with patch("atomic_io.MAX_BACKUP_FILE_BYTES", 32), self.assertRaises(ValueError):
             extract_backup_zip(zpath, self.root)
         self.assertFalse((self.root / "settings.json").exists())
 

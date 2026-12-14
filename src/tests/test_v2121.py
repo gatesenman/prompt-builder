@@ -79,7 +79,7 @@ class TestEditorChrome2121(unittest.TestCase):
     def test_ai_tabs_no_parallel(self):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         # AI drawer tabs should not advertise 并行测
-        ai = html[html.find('id="aiPanel"'): html.find('id="aiPanel"') + 1200]
+        ai = html.split('id="aiTabs"', 1)[1].split("</div>", 1)[0]
         self.assertNotIn("并行测", ai)
         self.assertIn("生成", ai)
         self.assertIn("改写", ai)

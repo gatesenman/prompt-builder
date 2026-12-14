@@ -153,6 +153,11 @@
   // ---------------------------------------------------------------- list / tree
   const LIB_PAGE_SIZE = 30;
   let libraryRequest = 0;
+  function treeRows() {
+    return S.tree.roles.flatMap((role) => [
+      ...(role.prompts || []), ...(role.categories || []).flatMap((cat) => cat.prompts || []),
+    ]);
+  }
   let treeMenu = "";
   async function refreshList({ revealId = "", reset = false } = {}) {
     const request = ++libraryRequest;
@@ -167,9 +172,7 @@
     } else {
       S.tree = result || { roles: [] };
       ensureExpandedDefaults();
-      S.list = S.tree.roles.flatMap((role) => [
-        ...(role.prompts || []), ...(role.categories || []).flatMap((cat) => cat.prompts || []),
-      ]);
+      S.list = treeRows();
     }
     if (reset) { S.pages.delete("results"); S.cursor = 0; $("#list").scrollTop = 0; }
     const located = !flatMode && !!revealId && positionInTree(revealId);
@@ -839,6 +842,7 @@
     S.mmRendered = (p.last_ai_run && p.last_ai_run.rendered_preview) || "";
     renderList(); updateCrumb(); updateGutter(); updateEditorHL(); updateCursor(); runAnalyze.flush();
     setValuesState();
+    paintAiResult();
   }
   function showEmptyEditor() {
     S.cur = null; title.value = ""; syncTitleWidth(); editor.value = ""; setEditorEnabled(false);
@@ -847,6 +851,7 @@
     const crumb = $("#crumb"); if (crumb) crumb.hidden = true;
     S.analysis = null; S.varSig = ""; updateGutter(); updateEditorHL(); renderSide(); setSaveState("");
     S.mmResults = null;
+    paintAiResult();
   }
   function renderEditorEmpty() {
     const k = (keys, label) => `<span>${keys.map((x) => `<kbd>${x}</kbd>`).join(" ")}</span><span>${label}</span>`;
@@ -2318,13 +2323,13 @@
       else if (r && !r.cancelled) toast(r.error || "导出失败", { type: "error" });
     } else if (io === "backup") {
       r = await call("backup_data");
-      if (r && r.ok) toast("完整备份已保存");
+      if (r && r.ok) toast("数据备份已保存");
       else if (r && !r.cancelled) toast(r.error || "备份失败", { type: "error" });
     } else if (io === "restore") {
-      const ok = await confirmDialog({ title: "从备份恢复？", message: "将用备份中的提示词、设置、版本与历史覆盖当前数据。当前库会先自动快照。", ok: "恢复", danger: true });
+      const ok = await confirmDialog({ title: "从备份恢复？", message: "将覆盖备份中包含的提示词、设置、历史版本、填写记录和评测结果。恢复前会保存当前数据的安全备份。插件和模型密钥文件不会导入。", ok: "恢复", danger: true });
       if (!ok) return;
       r = await call("restore_data_backup");
-      if (r && r.ok) { toast(`已恢复 ${r.count} 个文件，建议重启应用`, { type: "info", ms: 5000 }); await refreshList(); if (S.list[0]) openPrompt(S.list[0].id); }
+      if (r && r.ok) { toast(`已恢复 ${r.count} 个文件，建议重启。恢复前备份保存在数据目录的 recovery 文件夹。`, { type: "info", ms: 6500 }); await refreshList(); if (S.list[0]) openPrompt(S.list[0].id); }
       else if (r && !r.cancelled) toast(r.error || "恢复失败", { type: "error" });
     }
   }
@@ -2415,6 +2420,7 @@
     $$(".settings-pane section").forEach((p) => p.classList.toggle("hidden", p.dataset.pane !== sec));
     if (sec === "startup") refreshAdmin();
     if (sec === "ai") renderAiProfiles();
+    if (sec === "about") call("get_prompt_db_status").then((status) => { if (status?.ok) renderPromptDbStatus(status); });
   }
   $$(".settings-nav button").forEach((b) => b.onclick = () => settingsSection(b.dataset.sec));
   async function openSettings(sec) {
@@ -2862,6 +2868,7 @@
       AI.profiles = prof.profiles || [];
       AI.defaultId = prof.default_profile || (AI.profiles[0] && AI.profiles[0].id) || "";
     }
+    paintAiResult();
   }
 
   function aiProfileOptions(selected) {
@@ -3102,127 +3109,141 @@
     }
   });
 
-  function setAiStatus(msg, ok) {
-    const el = $("#aiStatus"); if (!el) return;
-    el.textContent = msg || "";
-    el.style.color = ok === false ? "var(--danger)" : "";
+  const AI_MODES = {
+    gen: { input: "目标描述", output: "生成结果", run: "生成模板", apply: "写入当前提示词",
+      placeholder: "例如，创建一份周报模板，包含进展、风险和下周计划。",
+      send: (input, _instruction, target) => call("ai_generate", input, "", "", target.profile_id, target.model) },
+    rewrite: { input: "原文", output: "改写结果", run: "开始改写", apply: "替换当前正文",
+      send: (input, instruction, target) => call("ai_rewrite", input, instruction, target.profile_id, target.model) },
+    review: { input: "待评审正文", output: "评审意见", run: "开始评审",
+      send: (input, _instruction, target) => call("ai_review", input, target.profile_id, target.model) },
+  };
+  const aiDrafts = new Map();
+  let aiApplying = false;
+
+  function defaultAiTarget() {
+    const profile = AI.profiles.find((p) => p.id === AI.defaultId) || AI.profiles[0];
+    const model = profile?.default_model || profile?.models?.[0];
+    if (!profile?.has_key || !model) return null;
+    return { profile_id: profile.id, model, label: `${profile.name || profile.id} · ${model}` };
+  }
+
+  function aiDraft() {
+    if (!aiDrafts.has(AI.tab)) {
+      const fromEditor = AI.tab !== "gen";
+      aiDrafts.set(AI.tab, { input: fromEditor ? editor.value : "", sourceId: fromEditor ? S.cur?.id : undefined,
+        instruction: "结构更清晰，变量与输出格式更专业", text: "", meta: "", status: "" });
+    }
+    return aiDrafts.get(AI.tab);
+  }
+
+  function paintAiResult() {
+    if (!isAiOpen() || !$("#aiRun")) return;
+    const draft = aiDraft();
+    const mode = AI_MODES[AI.tab];
+    const target = defaultAiTarget();
+    const model = $("#aiModelStatus");
+    model.textContent = target?.label || "在模型设置中配置 API Key 和默认模型";
+    model.title = model.textContent;
+    const run = $("#aiRun");
+    run.disabled = AI.busy || aiApplying || !draft.input.trim();
+    run.textContent = draft.pending ? "运行中…" : mode.run;
+    $("#aiOut").textContent = draft.text;
+    $("#aiOutputEmpty").hidden = !!draft.text;
+    $("#aiOutputEmpty").textContent = draft.pending ? "正在等待模型返回…" : "运行后，结果将显示在这里。";
+    $("#aiOut").hidden = !draft.text;
+    $("#aiResults").setAttribute("aria-busy", String(!!draft.pending));
+    $("#aiMeta").textContent = draft.meta;
+    $("#aiCopy").disabled = !draft.text;
+    const apply = $("#aiApplyCur");
+    const canWrite = !!(S.cur && S.cur.id === draft.promptId);
+    if (apply) {
+      apply.disabled = !draft.text || !canWrite || aiApplying || !!draft.pending;
+      apply.title = canWrite ? "" : "切回运行时打开的提示词后写入";
+    }
+    const create = $("#aiApplyNew");
+    if (create) create.disabled = !draft.text || aiApplying || !!draft.pending;
+    const status = $("#aiStatus");
+    status.textContent = draft.status;
+    status.classList.toggle("err", !!draft.error);
   }
 
   function renderAiBody() {
-    const body = $("#aiBody"), foot = $("#aiFoot");
-    if (!body) return;
-    const curBody = (S.cur && S.cur.body) || (editor && editor.value) || "";
-    if (AI.tab === "gen") {
-      body.innerHTML = `<div class="ai-layout">
-        <div class="ai-col">
-          <label>目标描述 *</label>
-          <textarea id="aiGoal" class="input" placeholder="描述要生成的提示词。可顺带写使用场景、约束、输出格式、需要的变量等"></textarea>
+    const mode = AI_MODES[AI.tab];
+    const draft = aiDraft();
+    $("#aiBody").innerHTML = `<div class="ai-inputs">
+        <div class="ai-section-head"><label for="aiInput">${mode.input}</label>
+          ${AI.tab === "gen" ? "" : '<button type="button" class="btn ghost sm" id="aiUseCurrent">载入当前正文</button>'}
         </div>
-        <div class="ai-col">
-          <label>生成结果</label>
-          <div class="ai-out" id="aiOut" contenteditable="false"></div>
-          <div class="ai-meta" id="aiMeta"></div>
+        <textarea id="aiInput" class="input" placeholder="${esc(mode.placeholder || "粘贴要处理的 Markdown 正文")}" required></textarea>
+        ${AI.tab === "rewrite" ? '<label for="aiInstr">改写要求</label><input class="input" id="aiInstr">' : ""}
+      </div>
+      <section class="ai-results" id="aiResults" aria-labelledby="aiResultTitle">
+        <div class="ai-section-head"><h3 id="aiResultTitle">${mode.output}</h3>
+          <button type="button" class="btn ghost sm" id="aiCopy" disabled>${I("copy", 14)}复制结果</button></div>
+        <div class="ai-result-content">
+          <p class="ai-result-empty" id="aiOutputEmpty"></p>
+          <div class="ai-out" id="aiOut" tabindex="0" hidden></div>
         </div>
+        <div class="ai-meta" id="aiMeta"></div>
+      </section>`;
+    $("#aiFoot").innerHTML = `<p id="aiStatus" role="status"></p><div class="ai-actions">
+        <button type="button" class="btn primary sm" id="aiRun"></button>
+        ${mode.apply ? `<button type="button" class="btn secondary sm" id="aiApplyCur" disabled>${mode.apply}</button>` : ""}
+        ${AI.tab === "gen" ? '<button type="button" class="btn secondary sm" id="aiApplyNew" disabled>新建提示词</button>' : ""}
       </div>`;
-      foot.innerHTML = `<span class="muted small" id="aiStatus"></span><span class="spacer"></span>
-        <button class="btn secondary sm" id="aiRun" ${AI.busy ? "disabled" : ""}>生成模板</button>
-        <button class="btn ghost sm" id="aiApplyCur" disabled>写入当前提示词</button>
-        <button class="btn primary sm" id="aiApplyNew" disabled>新建提示词</button>`;
-    } else if (AI.tab === "rewrite") {
-      body.innerHTML = `<div class="ai-layout">
-        <div class="ai-col">
-          <label>原文</label><textarea id="aiSrc" class="input">${esc(curBody)}</textarea>
-          <label>改写要求</label><input class="input" id="aiInstr" value="结构更清晰，变量与输出格式更专业">
-        </div>
-        <div class="ai-col">
-          <label>改写结果</label><div class="ai-out" id="aiOut"></div>
-          <div class="ai-meta" id="aiMeta"></div>
-        </div>
-      </div>`;
-      foot.innerHTML = `<span class="muted small" id="aiStatus"></span><span class="spacer"></span>
-        <button class="btn secondary sm" id="aiRun">开始改写</button>
-        <button class="btn primary sm" id="aiApplyCur" disabled>替换当前正文</button>`;
-    } else if (AI.tab === "review") {
-      body.innerHTML = `<div class="ai-layout">
-        <div class="ai-col">
-          <label>待评审正文</label><textarea id="aiSrc" class="input">${esc(curBody)}</textarea>
-        </div>
-        <div class="ai-col">
-          <label>评审意见</label><div class="ai-out" id="aiOut"></div>
-          <div class="ai-meta" id="aiMeta"></div>
-        </div>
-      </div>`;
-      foot.innerHTML = `<span class="muted small" id="aiStatus"></span><span class="spacer"></span>
-        <button class="btn primary sm" id="aiRun">开始评审</button>`;
-    } else {
-      // 并行测已并入右侧「调试」多模型试跑（2.12.1）
-      AI.tab = "gen";
-      $$("#aiTabs button").forEach((b) => b.classList.toggle("active", b.dataset.ai === "gen"));
-      return renderAiBody();
+    const input = $("#aiInput");
+    input.value = draft.input;
+    input.oninput = () => { draft.input = input.value; $("#aiRun").disabled = AI.busy || aiApplying || !input.value.trim(); };
+    const instruction = $("#aiInstr");
+    if (instruction) {
+      instruction.value = draft.instruction;
+      instruction.oninput = () => { draft.instruction = instruction.value; };
     }
-    window.PBIcons.fill(foot);
-    const run = $("#aiRun");
-    if (run) run.onclick = () => aiRun();
-    const ac = $("#aiApplyCur"); if (ac) ac.onclick = () => aiApply(false);
-    const an = $("#aiApplyNew"); if (an) an.onclick = () => aiApply(true);
-    const pick = $("#aiModelPick");
-    if (pick) pick.addEventListener("change", (e) => {
-      const lab = e.target.closest("label");
-      if (lab) lab.classList.toggle("on", e.target.checked);
-    });
+    const source = $("#aiUseCurrent");
+    if (source) source.onclick = () => {
+      draft.sourceId = S.cur?.id;
+      input.value = editor.value;
+      input.oninput();
+      input.focus();
+    };
+    $("#aiRun").onclick = aiRun;
+    $("#aiCopy").onclick = async () => {
+      const r = await call("copy_text", draft.text);
+      if (r?.ok) toast("已复制结果");
+      else toast(r?.error || "复制失败", { type: "error" });
+    };
+    const apply = $("#aiApplyCur"); if (apply) apply.onclick = () => aiApply(false);
+    const create = $("#aiApplyNew"); if (create) create.onclick = () => aiApply(true);
+    paintAiResult();
   }
 
-  function resolveDefaultAiTarget() {
-    const pid = AI.defaultId || ((AI.profiles || [])[0] && (AI.profiles || [])[0].id) || "";
-    const p = (AI.profiles || []).find((x) => x.id === pid) || (AI.profiles || [])[0];
-    if (!p) {
-      toast("请先在设置中配置 AI 模型", { type: "warn", action: "去设置", onAction: () => openSettings("ai") });
-      return null;
-    }
-    const model = p.default_model || (p.models && p.models[0]) || "";
-    if (!model) {
-      toast("请先在设置中为默认厂商选择模型", { type: "warn", action: "去设置", onAction: () => openSettings("ai") });
-      return null;
-    }
-    return { profile_id: p.id, model, label: `${p.name || p.id} · ${model}` };
-  }
-
-  let _aiLastText = "";
   async function aiRun() {
-    if (AI.busy) return;
-    await loadAiData();
-    const t = resolveDefaultAiTarget();
-    if (!t) return;
-    AI.busy = true;
-    setAiStatus("请求中…");
+    const draft = aiDraft();
+    if (AI.busy || aiApplying || !draft.input.trim()) return;
+    const mode = AI_MODES[AI.tab];
+    const { input, instruction } = draft;
+    const promptId = draft.sourceId ?? S.cur?.id;
+    AI.busy = draft.pending = true;
+    Object.assign(draft, { status: "正在请求模型…", error: false, text: "", meta: "" });
+    paintAiResult();
     try {
-      if (AI.tab === "gen") {
-        const r = await call("ai_generate", $("#aiGoal").value, "", "", t.profile_id, t.model);
-        if (!r || !r.ok) { setAiStatus((r && r.error) || "生成失败", false); return; }
-        _aiLastText = r.text || "";
-        $("#aiOut").textContent = _aiLastText;
-        $("#aiMeta").textContent = `${r.label || r.model || t.label} · ${r.latency_ms || 0} ms`;
-        ["aiApplyCur", "aiApplyNew"].forEach((id) => { const b = $("#" + id); if (b) b.disabled = !_aiLastText; });
-        setAiStatus("生成完成");
-      } else if (AI.tab === "rewrite") {
-        const r = await call("ai_rewrite", $("#aiSrc").value, $("#aiInstr").value, t.profile_id, t.model);
-        if (!r || !r.ok) { setAiStatus((r && r.error) || "改写失败", false); return; }
-        _aiLastText = r.text || "";
-        $("#aiOut").textContent = _aiLastText;
-        $("#aiMeta").textContent = `${r.model || t.model} · ${r.latency_ms || 0} ms`;
-        const b = $("#aiApplyCur"); if (b) b.disabled = !_aiLastText;
-        setAiStatus("改写完成 — 可对照左侧原文");
-      } else if (AI.tab === "review") {
-        const r = await call("ai_review", $("#aiSrc").value, t.profile_id, t.model);
-        if (!r || !r.ok) { setAiStatus((r && r.error) || "评审失败", false); return; }
-        $("#aiOut").textContent = r.text || "";
-        $("#aiMeta").textContent = `${r.model || t.model} · ${r.latency_ms || 0} ms`;
-        setAiStatus("评审完成");
-      } else {
-        setAiStatus("请使用右侧「调试」页的多模型试跑", false);
+      await loadAiData();
+      const target = defaultAiTarget();
+      if (!target) {
+        Object.assign(draft, { status: "请先在模型设置中配置 API Key 和默认模型。", error: true });
+        return;
       }
+      const r = await mode.send(input, instruction, target);
+      if (!r?.ok || !r.text?.trim()) {
+        Object.assign(draft, { status: r?.error || "模型没有返回可用结果，可以重试。", error: true });
+        return;
+      }
+      const duration = r.latency_ms == null ? "" : ` · ${r.latency_ms} 毫秒`;
+      Object.assign(draft, { promptId, text: r.text, meta: (r.label || target.label) + duration, status: "已完成" });
     } finally {
-      AI.busy = false;
+      AI.busy = draft.pending = false;
+      paintAiResult();
     }
   }
 
@@ -3248,39 +3269,49 @@
   }
 
   async function aiApply(asNew) {
-    if (!_aiLastText) return;
-    const meta = AI.tab === "gen" ? parseAiMeta(_aiLastText) : { name: "", keywords: [], body: _aiLastText };
-    const bodyText = meta.body || _aiLastText;
-    if (asNew) {
-      const suggested = meta.name || "AI 生成的模板";
-      const name = prompt("新提示词名称", suggested) || suggested;
-      const r = await call("create_prompt", name, bodyText, S.activeRole || "", "", meta.keywords || [], "");
-      if (r && r.id) {
+    const draft = aiDraft(), current = S.cur;
+    if (!draft.text || draft.pending || aiApplying || (!asNew && (!current || current.id !== draft.promptId))) return;
+    const meta = AI.tab === "gen" ? parseAiMeta(draft.text) : { name: "", keywords: [], body: draft.text };
+    aiApplying = true;
+    paintAiResult();
+    try {
+      if (asNew) {
+        const suggested = meta.name || "AI 生成的模板";
+        const name = prompt("新提示词名称", suggested);
+        if (name === null) return;
+        const role = S.tree.roles.find((r) => r.id === S.activeRole && !r.builtin);
+        const r = await call("create_prompt", name.trim() || suggested, meta.body, role?.id || "", "", meta.keywords, "");
+        if (!r?.id) return toast(r?.error || "创建失败", { type: "error" });
         closeAiDrawer();
         await refreshList();
         await openPrompt(r.id);
-        toast(meta.keywords && meta.keywords.length ? "已新建（含关键词）" : "已新建提示词");
-      } else toast((r && r.error) || "创建失败", { type: "error" });
-      return;
+        return toast("已新建提示词");
+      }
+      const go = await confirmDialog({
+        title: current.builtin ? "复制并写入结果？" : "替换当前正文？",
+        message: current.builtin ? "将保存为可编辑副本。" : "将使用结果替换「" + current.name + "」的正文。",
+        ok: current.builtin ? "复制并写入" : "替换",
+      });
+      if (!go || S.cur !== current) return;
+      if (current.builtin) {
+        const copy = await call("copy_builtin", current.id);
+        if (!copy?.ok) return toast(copy?.error || "复制失败", { type: "error" });
+        await refreshList();
+        await openPrompt(copy.prompt.id);
+        if (S.cur?.id !== copy.prompt.id) return;
+      }
+      editor.value = meta.body;
+      if (meta.name) { title.value = meta.name; syncTitleWidth(); }
+      editor.dispatchEvent(new Event("input"));
+      await flushSave();
+      if (S.dirty) return toast("写入结果后保存失败，请重试保存。", { type: "error" });
+      if (meta.keywords.length) await persistKeywords(meta.keywords);
+      closeAiDrawer();
+      toast("已写入正文");
+    } finally {
+      aiApplying = false;
+      paintAiResult();
     }
-    if (!S.cur) { toast("没有打开的提示词", { type: "warn" }); return; }
-    if (S.cur.builtin) {
-      const go = await confirmDialog({ title: "内置提示词只读", message: "将复制为可编辑副本再写入改写结果。", ok: "复制并写入" });
-      if (!go) return;
-      const c = await call("copy_builtin", S.cur.id);
-      if (!c || !c.ok) return toast((c && c.error) || "复制失败", { type: "error" });
-      await refreshList();
-      await openPrompt(c.prompt.id);
-    }
-    editor.value = bodyText;
-    if (meta.name && !S.cur.builtin) { title.value = meta.name; syncTitleWidth(); S.cur.name = meta.name; }
-    markDirty();
-    await flushSave();
-    if (meta.keywords && meta.keywords.length && S.cur && !S.cur.builtin) {
-      await persistKeywords(meta.keywords);
-    }
-    closeAiDrawer();
-    toast("已写入正文");
   }
 
   function isAiOpen() {
@@ -3290,36 +3321,48 @@
   function closeAiDrawer() {
     const lay = $(".layout");
     const panel = $("#aiPanel");
+    const restoreFocus = panel.contains(document.activeElement);
     if (lay) lay.classList.remove("ai-open");
     if (panel) panel.hidden = true;
-    const btn = $("#aiBtn"); if (btn) btn.setAttribute("aria-pressed", "false");
+    const btn = $("#aiBtn");
+    btn.setAttribute("aria-expanded", "false");
+    if (restoreFocus) btn.focus();
   }
-  async function openAiStudio(tab) {
-    if (tab === "test") { setTab("debug"); return; }
-    await loadAiData();
-    AI.tab = tab || AI.tab || "gen";
-    _aiLastText = "";
-    const lay = $(".layout");
-    const panel = $("#aiPanel");
-    if (panel) panel.hidden = false;
-    if (lay) {
-      if (!lay.style.getPropertyValue("--ai-w")) lay.style.setProperty("--ai-w", (LAYOUT && LAYOUT.defaults ? LAYOUT.defaults.ai : 420) + "px");
-      lay.classList.add("ai-open");
+  function setAiTab(tab) {
+    AI.tab = tab;
+    for (const button of $$("#aiTabs button")) {
+      const active = button.dataset.ai === tab;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+      button.tabIndex = active ? 0 : -1;
+      if (active) $("#aiBody").setAttribute("aria-labelledby", button.id);
     }
-    $$("#aiTabs button").forEach((b) => b.classList.toggle("active", b.dataset.ai === AI.tab));
     renderAiBody();
-    const btn = $("#aiBtn"); if (btn) btn.setAttribute("aria-pressed", "true");
-    setTimeout(() => { const f = $("#aiGoal") || $("#aiSrc") || $("#aiTestBody"); if (f) f.focus(); }, 0);
   }
-  function toggleAiStudio(tab) {
-    // 2.12.1: 并行测已并入调试页
-    if (tab === "test") { setTab("debug"); closeAiDrawer(); return; }
-    if (isAiOpen() && (!tab || tab === AI.tab)) closeAiDrawer();
-    else openAiStudio(tab || "gen");
+  async function toggleAiStudio() {
+    if (isAiOpen()) { closeAiDrawer(); return; }
+    if ($("#app").dataset.startup !== "ready") return;
+    $(".layout").classList.add("ai-open");
+    $("#aiPanel").hidden = false;
+    $("#aiBtn").setAttribute("aria-expanded", "true");
+    setAiTab(AI.tab);
+    $("#aiInput").focus();
+    await loadAiData();
+    paintAiResult();
   }
-  $$("#aiTabs button").forEach((b) => b.onclick = () => { AI.tab = b.dataset.ai; $$("#aiTabs button").forEach((x) => x.classList.toggle("active", x === b)); renderAiBody(); });
+  const aiTabs = $$("#aiTabs button");
+  aiTabs.forEach((button) => button.onclick = () => setAiTab(button.dataset.ai));
+  $("#aiTabs").addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const index = aiTabs.indexOf(e.target);
+    const next = e.key === "Home" ? 0 : e.key === "End" ? aiTabs.length - 1 :
+      (index + aiTabs.length + (e.key === "ArrowRight" ? 1 : -1)) % aiTabs.length;
+    setAiTab(aiTabs[next].dataset.ai);
+    aiTabs[next].focus();
+  });
   const aiBtn = $("#aiBtn");
-  if (aiBtn) aiBtn.onclick = () => toggleAiStudio("gen");
+  if (aiBtn) aiBtn.onclick = toggleAiStudio;
   const aiCloseBtn = $("#aiCloseBtn");
   if (aiCloseBtn) aiCloseBtn.onclick = () => closeAiDrawer();
   const aiOpenSettings = $("#aiOpenSettings");
@@ -3369,16 +3412,13 @@
     const lay = layoutEl(); if (!lay) return LAYOUT.max.list;
     const total = lay.getBoundingClientRect().width;
     const side = lay.classList.contains("side-collapsed") ? 0 : (parseInt(getComputedStyle(lay).getPropertyValue("--side-w"), 10) || LAYOUT.defaults.side);
-    const ai = lay.classList.contains("ai-open") ? (parseInt(getComputedStyle(lay).getPropertyValue("--ai-w"), 10) || LAYOUT.defaults.ai) : 0;
-    const splitters = 10 + (lay.classList.contains("ai-open") && !lay.classList.contains("side-collapsed") ? 0 : 0);
-    return Math.max(LAYOUT.min.list, Math.min(LAYOUT.max.list, total - side - ai - editorFloor() - 15));
+    return Math.max(LAYOUT.min.list, Math.min(LAYOUT.max.list, total - side - editorFloor() - 15));
   }
   function maxSideAllowed() {
     const lay = layoutEl(); if (!lay) return LAYOUT.max.side;
     const total = lay.getBoundingClientRect().width;
     const list = lay.classList.contains("list-collapsed") ? 0 : (parseInt(getComputedStyle(lay).getPropertyValue("--list-w"), 10) || LAYOUT.defaults.list);
-    const ai = lay.classList.contains("ai-open") ? (parseInt(getComputedStyle(lay).getPropertyValue("--ai-w"), 10) || LAYOUT.defaults.ai) : 0;
-    return Math.max(LAYOUT.min.side, Math.min(LAYOUT.max.side, total - list - ai - editorFloor() - 15));
+    return Math.max(LAYOUT.min.side, Math.min(LAYOUT.max.side, total - list - editorFloor() - 15));
   }
   function bindColumnSplitter(handle, kind) {
     if (!handle) return;
@@ -3445,8 +3485,7 @@
       e.preventDefault();
       const lay = layoutEl(); if (!lay) return;
       startX = e.clientX;
-      startW = parseInt(getComputedStyle(lay).getPropertyValue("--ai-w"), 10)
-        || lay.querySelector("#aiPanel")?.getBoundingClientRect().width || LAYOUT.defaults.ai;
+      startW = $("#aiPanel").getBoundingClientRect().width;
       lay.classList.add("ai-resizing", "is-resizing");
       document.addEventListener("mousemove", onMove);
       document.addEventListener("mouseup", onUp);
@@ -3491,23 +3530,9 @@
         : (parseInt(cs.getPropertyValue("--list-w"), 10) || LAYOUT.defaults.list);
       let side = lay.classList.contains("side-collapsed") ? 0
         : (parseInt(cs.getPropertyValue("--side-w"), 10) || LAYOUT.defaults.side);
-      let ai = lay.classList.contains("ai-open")
-        ? (parseInt(cs.getPropertyValue("--ai-w"), 10) || LAYOUT.defaults.ai) : 0;
       const splits = 10; // two column splitters when both side panels visible
       const floor = editorFloor();
-      // Prefer closing AI when the viewport is too tight for 4 columns
-      if (ai && list + side + ai + floor + splits + 5 > total) {
-        closeAiDrawer();
-        ai = 0;
-      }
-      // Shrink AI, then side, then list to keep editor floor
-      let budget = total - floor - splits - 5;
-      if (ai) {
-        const maxAi = Math.max(LAYOUT.min.ai, budget - (list || LAYOUT.min.list) - (side || LAYOUT.min.side));
-        ai = Math.min(ai, Math.max(LAYOUT.min.ai, maxAi));
-        lay.style.setProperty("--ai-w", clampWidth("ai", ai) + "px");
-        budget -= ai;
-      }
+      const budget = total - floor - splits - 5;
       if (!lay.classList.contains("side-collapsed")) {
         side = Math.min(side, Math.max(LAYOUT.min.side, budget - (list || LAYOUT.min.list)));
         side = clampWidth("side", side);
@@ -3596,7 +3621,7 @@
     if (e.key === "Escape" && typeof isAiOpen === "function" && isAiOpen()) { e.preventDefault(); closeAiDrawer(); return; }
     if (e.key === "F1") { e.preventDefault(); if (modal === "helpOverlay") closeModal(modal); else if (!modal) openHelp("keys"); return; }
     if (modal) return;
-    if (e.ctrlKey && e.shiftKey && !e.altKey && k === "a") { e.preventDefault(); toggleAiStudio("gen"); return; }
+    if (e.ctrlKey && e.shiftKey && !e.altKey && k === "a") { e.preventDefault(); toggleAiStudio(); return; }
     if (e.ctrlKey && !e.shiftKey && !e.altKey) {
       if (k === "s") { e.preventDefault(); markDirty(); flushSave(); return; }
       if (k === "n") { e.preventDefault(); newPrompt(); return; }
@@ -3869,12 +3894,12 @@
 
   // ---------------------------------------------------------------- boot
   async function boot() {
-    window.PBIcons.fill();
     S.api = window.pywebview.api;
-    const b = await call("get_bootstrap");
-    if (!b) return;
-    S.version = b.version; S.settings = b.settings; S.list = b.prompts || [];
-    S.tree = b.tree || { roles: [] };
+    const b = await S.api.get_bootstrap();
+    if (!Array.isArray(b?.tree?.roles)) throw new Error("Missing prompt library");
+    S.version = b.version; S.settings = b.settings || {};
+    S.tree = b.tree;
+    S.list = treeRows();
     ensureExpandedDefaults();
     applyTheme(S.settings.theme);
     {
@@ -3889,7 +3914,6 @@
     $("#aboutVer").textContent = `版本 ${b.version}`;
     document.title = "提示词 Builder";
     const ac = $("#aboutCopyright"); if (ac) { ac.textContent = ""; ac.hidden = true; }
-    renderPromptDbStatus(b.prompt_db || {});
     syncLocaleToggle((b.settings && b.settings.prompt_locale) || "zh");
     {
       const spl = $("#setPromptLocale");
@@ -3898,12 +3922,12 @@
     $("#aboutNote").innerHTML = `数据目录：${esc(b.data_dir)}<br>自动备份：${esc(b.data_dir)}\\backups（最近 10 份）` + (b.log_path ? `<br>日志：${esc(b.log_path)}` : "");
     quickPill(b.quick);
     setTab("form");
-    // Prefer tree render; fall back to refresh if tree empty but prompts exist
-    if (S.tree.roles && S.tree.roles.length) renderList();
-    else await refreshList();
-    if (S.flatItems.length) await openPrompt(S.flatItems[0].id);
-    else if (S.list.length) await openPrompt(S.list[0].id);
-    else showEmptyEditor();
+    renderList();
+    const first = S.flatItems[0] || S.list[0];
+    if (first) {
+      await openPrompt(first.id);
+      if (!S.cur) throw new Error("Could not open the initial prompt");
+    } else showEmptyEditor();
     const m = b.migration;
     if (m && m.migrated) toast(`已从旧版本迁移 ${m.imported} 个提示词（原数据已备份到 legacy-2.x）`, { type: "info", ms: 5000 });
     else if (b.recovered) toast(b.recovered === "default" ? "提示词库文件损坏且没有可用备份，已保留损坏文件副本" : "提示词库文件损坏，已从自动备份恢复（损坏文件已另存）", { type: "warn", ms: 8000 });
@@ -3912,8 +3936,34 @@
     if (b.onboarding) setTimeout(openOnboarding, 250);
     setInterval(refreshQuick, 15000);
   }
+  function reportStartup(state, message) {
+    $("#app").dataset.startup = state;
+    $("#startupStatus").hidden = state === "ready";
+    $("#startupMessage").textContent = message;
+    $("#startupRetry").hidden = state === "loading" || state === "ready";
+    if (state === "error") {
+      $("#quickPill").classList.add("err");
+      $("#quickPillText").textContent = "启动失败";
+    }
+  }
+  async function start() {
+    clearTimeout(bridgeTimer);
+    reportStartup("loading", "正在加载本地提示词库…");
+    const timer = setTimeout(() => reportStartup("slow", "提示词库仍在加载。可以稍候，或重新加载。"), 10000);
+    try {
+      await boot();
+      reportStartup("ready", "");
+    } catch (error) {
+      console.error("PromptBuilder startup", error);
+      reportStartup("error", "提示词库加载失败，请重新加载。");
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  $("#startupRetry").onclick = () => location.reload();
+  const bridgeTimer = setTimeout(() => reportStartup("error", "未能连接到应用，请重新加载。"), 10000);
   window.PBIcons.fill();
   applyTheme((() => { try { return localStorage.getItem("pb.theme") || "system"; } catch (e) { return "system"; } })());
-  if (window.pywebview && window.pywebview.api) boot();
-  else window.addEventListener("pywebviewready", boot, { once: true });
+  if (window.pywebview && window.pywebview.api) start();
+  else window.addEventListener("pywebviewready", start, { once: true });
 })();

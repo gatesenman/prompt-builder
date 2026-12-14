@@ -20,7 +20,11 @@ import hashlib
 import json
 import re
 import sys
+from collections import defaultdict
+from collections.abc import Sequence
 from pathlib import Path
+
+from prompt_syntax import normalize_newlines
 
 csv.field_size_limit(sys.maxsize)
 
@@ -145,24 +149,32 @@ def title_zh_fallback(act: str) -> str:
     return act.strip()
 
 
-def load_zh_map(zh_en_path: Path, zh_path: Path) -> dict[str, dict]:
+def _content_key(title: str, body: str) -> tuple[str, str]:
+    return title.strip().casefold(), normalize_newlines(body).strip()
+
+
+def _body_suffix(body: str) -> str:
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
+
+
+def load_zh_map(zh_en_path: Path, zh_path: Path) -> dict[tuple[str, str], dict]:
     with zh_en_path.open(newline="", encoding="utf-8") as f:
         en_rows = list(csv.DictReader(f))
     with zh_path.open(newline="", encoding="utf-8-sig") as f:
         zh_rows = list(csv.DictReader(f))
-    out: dict[str, dict] = {}
+    out = {}
     for e, z in zip(en_rows, zh_rows):
         act = (e.get("act") or "").strip()
         if not act:
             continue
-        out[act.casefold()] = {
+        out[_content_key(act, e.get("prompt") or "")] = {
             "name_zh": (z.get("行动") or "").strip() or act,
             "body_zh": z.get("提示") or "",
         }
     return out
 
 
-def build(en_path: Path, zh_en_path: Path, zh_path: Path) -> dict:
+def build(en_path: Path, zh_en_path: Path, zh_path: Path, *, previous: Sequence[dict] = ()) -> dict:
     zh_map = load_zh_map(zh_en_path, zh_path)
     prompts = []
     skipped = {"type": 0, "long": 0, "empty": 0}
@@ -185,7 +197,7 @@ def build(en_path: Path, zh_en_path: Path, zh_path: Path) -> dict:
             continue
         for_devs = str(row.get("for_devs") or "").strip().upper() == "TRUE"
         role_id = classify(act, body_en, for_devs)
-        z = zh_map.get(act.casefold()) or {}
+        z = zh_map.get(_content_key(act, body_en)) or {}
         name_zh = (z.get("name_zh") or "").strip() or title_zh_fallback(act)
         body_zh = (z.get("body_zh") or "").strip()
         # Prefer ZH as default display when available
@@ -224,6 +236,23 @@ def build(en_path: Path, zh_en_path: Path, zh_path: Path) -> dict:
             "source_contributor": contributor,
             "locale": "zh" if body_zh else "en",
         })
+
+    previous_by_id = {
+        p["id"]: _content_key(p["name_en"], p["body_en"])
+        for p in previous
+        if isinstance(p, dict) and all(isinstance(p.get(k), str) for k in ("id", "name_en", "body_en"))
+    }
+    groups = defaultdict(dict)
+    for p in prompts:
+        groups[p["id"]][_content_key(p["name_en"], p["body_en"])] = p
+    prompts = []
+    for pid, group in groups.items():
+        legacy = previous_by_id.get(pid, next(reversed(group)))
+        for key, p in group.items():
+            variant_id = f"{pid}-{_body_suffix(key[1])}"
+            if key != legacy and (len(group) > 1 or variant_id in previous_by_id):
+                p["id"] = variant_id
+            prompts.append(p)
 
     roles = [{**r, "builtin": True, "system": True} for r in ROLES]
     cats = [{**c, "builtin": True, "system": True} for c in CATS]

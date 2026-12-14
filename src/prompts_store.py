@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from atomic_io import read_json_safe, snapshot, write_json_atomic
-from paths import backups_dir, data_dir, examples_path, legacy_dir, prompts_path
+from paths import backups_dir, data_dir, examples_path, history_path, legacy_dir, prompts_path, revisions_path
 from library_model import (
     DEFAULT_CAT_ID, DEFAULT_ROLE_ID, VERSION as TREE_VERSION,
     _clean_category, _clean_role, default_user_category, default_user_role,
@@ -98,7 +98,7 @@ def _norm_keywords(raw) -> list[str]:
         return []
     seen, out = set(), []
     for t in raw:
-        s = str(t or "").strip()[:32]
+        s = str(t or "").strip()[:32].rstrip()
         if not s:
             continue
         key = s.casefold()
@@ -118,7 +118,7 @@ def _norm_tags(raw) -> list[str]:
         return []
     seen, out = set(), []
     for t in raw:
-        s = str(t or "").strip()[:48]
+        s = str(t or "").strip()[:48].rstrip()
         if not s:
             continue
         key = s.casefold()
@@ -188,8 +188,8 @@ def _clean_prompt(item: dict) -> dict:
     archived = bool(item.get("archived"))
     role_id = str(item.get("role_id") or DEFAULT_ROLE_ID).strip() or DEFAULT_ROLE_ID
     category_id = str(item.get("category_id") or DEFAULT_CAT_ID).strip() or DEFAULT_CAT_ID
-    name_en = (str(item.get("name_en") or "").strip())[:120]
-    name_zh = (str(item.get("name_zh") or "").strip())[:120]
+    name_en = str(item.get("name_en") or "").strip()[:120].rstrip()
+    name_zh = str(item.get("name_zh") or "").strip()[:120].rstrip()
     body_en = normalize_newlines(str(item.get("body_en") or ""))
     body_zh = normalize_newlines(str(item.get("body_zh") or ""))
     locale = (str(item.get("locale") or "").strip().lower() or "")
@@ -197,7 +197,7 @@ def _clean_prompt(item: dict) -> dict:
         locale = ""
     out = {
         "id": str(item.get("id") or _new_id()),
-        "name": (str(item.get("name") or "未命名提示词").strip() or "未命名提示词")[:120],
+        "name": (str(item.get("name") or "未命名提示词").strip() or "未命名提示词")[:120].rstrip(),
         "name_en": name_en,
         "name_zh": name_zh,
         "body": normalize_newlines(str(item.get("body") or "")),
@@ -213,7 +213,7 @@ def _clean_prompt(item: dict) -> dict:
         "system": bool(item.get("system") or item.get("builtin")),
         "tags": _norm_tags(tags),
         "keywords": _norm_keywords(item.get("keywords")),
-        "summary": (str(item.get("summary") or "").strip())[:120],
+        "summary": str(item.get("summary") or "").strip()[:120].rstrip(),
         "favorite": bool(favorite),
         "pinned": bool(pinned),
         "archived": archived,
@@ -462,6 +462,38 @@ class PromptStore:
                 p["category_id"] = self._storage_cat_id(p["role_id"])
                 cat_by_id = {c["id"]: c for c in self._categories}
 
+    def _retained_online_prompts(self, seed_ids: set[str], aliases: dict) -> set[str]:
+        local = {p["id"]: p for p in self._prompts if p.get("builtin") and p.get("source") == "prompts.chat"
+                 and p["id"].startswith("bp-pc-") and p["id"] not in seed_ids}
+        if not local:
+            return set()
+        retained = set()
+        for pid, p in local.items():
+            alias = aliases.get(pid)
+            moved = alias and any(p.get(k) != alias.get(k) for k in ("role_id", "category_id"))
+            if moved or p.get("updated_at") != p.get("created_at") or any(
+                    p.get(k) for k in ("favorite", "pinned", "use_count", "last_used_at",
+                                               "test_values", "last_values", "cases", "archived", "last_ai_run")):
+                retained.add(pid)
+        # Records can reference a prompt even when it has no saved form or favorite.
+        try:
+            def data(path: Path) -> dict:
+                if not path.is_file():
+                    return {}
+                value = json.loads(path.read_text(encoding="utf-8-sig"))
+                if not isinstance(value, dict):
+                    raise ValueError("Invalid local history")
+                return value
+
+            retained.update(data(revisions_path()).get("items") or {})
+            for item in data(history_path()).get("items") or []:
+                retained.add(item.get("prompt_id"))
+            for run in data(data_dir() / "evaluations.json").get("runs") or []:
+                retained.add(run["fixture"].get("prompt_id"))
+        except (OSError, ValueError, AttributeError, KeyError, TypeError):
+            return set(local)
+        return set(local) & retained
+
     def _merge_builtins(self) -> bool:
         """Add missing builtins; refresh fields; prune obsolete. True if library changed."""
         from settings_store import load_settings, save_settings
@@ -504,8 +536,10 @@ class PromptStore:
                                       "last_used_at": cur.get("last_used_at"),
                                       "test_values": cur.get("test_values"),
                                       "last_values": cur.get("last_values"),
+                                      "last_ai_run": cur.get("last_ai_run"),
                                       "cases": cur.get("cases"),
                                       "created_at": cur.get("created_at"),
+                                      "updated_at": cur.get("updated_at"),
                                       "archived": cur.get("archived"),
                                       "archived_at": cur.get("archived_at")})
                 # preserve placement
@@ -542,12 +576,13 @@ class PromptStore:
         # User-custom prompts (builtin=False) are never removed — except retired examples
         # and legacy-migrated old builtins handled below.
         seed_ids = {str(p.get("id") or "") for p in bun["prompts"] if isinstance(p, dict) and p.get("id")}
+        retained_online = self._retained_online_prompts(seed_ids, bun.get("online_aliases") or {})
         seed_role_ids = {str(r.get("id") or "") for r in bun["roles"] if isinstance(r, dict) and r.get("id")}
         seed_cat_ids = {str(c.get("id") or "") for c in bun["categories"] if isinstance(c, dict) and c.get("id")}
         kept: list[dict] = []
         pruned = 0
         for p in self._prompts:
-            if p.get("builtin") and str(p.get("id") or "") not in seed_ids:
+            if p.get("builtin") and p["id"] not in seed_ids and p["id"] not in retained_online:
                 pruned += 1
                 continue
             kept.append(p)
@@ -583,7 +618,7 @@ class PromptStore:
             kept_p2: list[dict] = []
             for p in self._prompts:
                 if p.get("role_id") in obsolete_role_ids:
-                    if p.get("builtin"):
+                    if p.get("builtin") and p["id"] not in retained_online:
                         pruned += 1
                         continue
                     p["role_id"] = DEFAULT_ROLE_ID
@@ -639,10 +674,23 @@ class PromptStore:
                 pass
 
     # --- queries -----------------------------------------------------
+    @staticmethod
+    def _tree_row(p: dict) -> dict:
+        return {
+            "id": p["id"], "name": p["name"],
+            "favorite": bool(p.get("favorite")), "pinned": bool(p.get("pinned")),
+            "archived": bool(p.get("archived")),
+            "role_id": p.get("role_id") or DEFAULT_ROLE_ID,
+            "category_id": p.get("category_id") or DEFAULT_CAT_ID,
+            "order": int(p.get("order") or 0),
+            "builtin": bool(p.get("builtin")),
+            "system": bool(p.get("system") or p.get("builtin")),
+        }
+
     def _summary(self, p: dict) -> dict:
         vars_ = variables_of(p["body"])
         return {
-            "id": p["id"], "name": p["name"], "updated_at": p["updated_at"],
+            **self._tree_row(p), "updated_at": p["updated_at"],
             "last_used_at": p.get("last_used_at") or "",
             "created_at": p.get("created_at") or "",
             "use_count": int(p.get("use_count") or 0),
@@ -652,20 +700,12 @@ class PromptStore:
             "tags": list(p.get("tags") or []),
             "keywords": list(p.get("keywords") or []),
             "summary": str(p.get("summary") or ""),
-            "favorite": bool(p.get("favorite")),
-            "pinned": bool(p.get("pinned")),
-            "archived": bool(p.get("archived")),
             "archived_at": p.get("archived_at") or "",
-            "role_id": p.get("role_id") or DEFAULT_ROLE_ID,
-            "category_id": p.get("category_id") or DEFAULT_CAT_ID,
-            "order": int(p.get("order") or 0),
-            "builtin": bool(p.get("builtin")),
-            "system": bool(p.get("system") or p.get("builtin")),
         }
 
     def list(self, query: str = "", *, include_archived: bool = False,
              archived_only: bool = False, tag: str | None = None,
-             favorites_only: bool = False, sort: str = "recent") -> list[dict]:
+             favorites_only: bool = False, sort: str = "recent", compact: bool = False) -> list[dict]:
         """Public library rows.
 
         sort: recent | used | name | updated | created
@@ -712,7 +752,8 @@ class PromptStore:
                 return 1 if any(all(term in name for term in terms) for name in names) else 2
 
             items.sort(key=title_rank)
-        return [self._summary(p) for p in items]
+        summarize = self._tree_row if compact else self._summary
+        return [summarize(p) for p in items]
 
     @staticmethod
     def _sort_items(items: list[dict], sort: str) -> list[dict]:
@@ -1212,20 +1253,12 @@ class PromptStore:
         return self.create(name=p.stem, body=normalize_newlines(body))
 
     # --- Role › Category tree (2.8) ----------------------------------
-    def tree(self, query: str = "", *, include_archived: bool = False) -> dict:
+    def tree(self, query: str = "", *, include_archived: bool = False, compact: bool = False) -> dict:
         """Full navigation payload for the sidebar."""
-        summaries = self.list(query=query, include_archived=include_archived, sort="name")
-        # list() already filters; re-attach order/placement from live prompts for sorting
         with self._lock:
-            by_id = {p["id"]: p for p in self._prompts}
+            summaries = self.list(query=query, include_archived=include_archived, sort="name", compact=compact)
             roles = deepcopy(self._roles)
             cats = deepcopy(self._categories)
-        for s in summaries:
-            live = by_id.get(s["id"])
-            if live:
-                s["order"] = int(live.get("order") or 0)
-                s["role_id"] = live.get("role_id") or DEFAULT_ROLE_ID
-                s["category_id"] = live.get("category_id") or DEFAULT_CAT_ID
         from settings_store import load_settings
         hidden = set(load_settings().get("hidden_builtins") or [])
         return tree_payload(roles, cats, summaries, hidden_builtins=hidden)

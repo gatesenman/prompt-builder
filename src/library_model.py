@@ -7,6 +7,7 @@ from typing import Any
 
 from builtin_variables import normalize_prompt_variables
 from paths import builtins_path
+from prompt_syntax import normalize_newlines
 
 _BUILTINS_CACHE: dict | None = None
 
@@ -94,6 +95,20 @@ def _clean_category(item: dict, *, fallback_order: int = 0) -> dict | None:
     return out
 
 
+def _prompts_chat_identity(item: dict) -> tuple[str, str] | None:
+    if item.get("source") != "prompts.chat":
+        return None
+    title, body = item.get("name_en"), item.get("body_en")
+    if not isinstance(title, str) or not isinstance(body, str):
+        return None
+    body = normalize_newlines(body).strip()
+    if item.get("plugin_id") == "prompts-chat" and body.startswith("[PromptBuilder managed · install-and-go]\n"):
+        _, found, core = body.partition("\n---\n")
+        if found:
+            body = core.strip()
+    return (title.strip().casefold(), body) if title.strip() and body else None
+
+
 def _read_builtins_raw() -> dict | None:
     """Read the bundled catalog and supplement it with online entries."""
     overlay = None
@@ -108,8 +123,10 @@ def _read_builtins_raw() -> dict | None:
         pass
     bundled = _read_bundled_catalog()
     if overlay is None or bundled is None:
-        return overlay or bundled
+        catalog = overlay or bundled
+        return {**catalog, "online_aliases": {}} if catalog is not None else None
     combined = dict(bundled)
+    combined["online_aliases"] = {}
     for field in ("roles", "categories", "prompts"):
         seed = bundled.get(field) or []
         remote = overlay.get(field)
@@ -123,6 +140,22 @@ def _read_builtins_raw() -> dict | None:
         for item in seed:
             if isinstance(item, dict) and isinstance(item.get("id"), str):
                 entries.pop(item["id"], None)
+        if field == "prompts":
+            bundled_keys = {}
+            for item in seed:
+                if isinstance(item, dict) and isinstance(item.get("id"), str):
+                    key = _prompts_chat_identity(item)
+                    if key is not None:
+                        bundled_keys[key] = item["id"]
+            for pid, item in list(entries.items()):
+                key = _prompts_chat_identity(item)
+                if key in bundled_keys:
+                    combined["online_aliases"][pid] = {
+                        "id": bundled_keys[key],
+                        "role_id": item.get("role_id"),
+                        "category_id": item.get("category_id"),
+                    }
+                    del entries[pid]
         combined[field] = [*seed, *entries.values()]
     return combined
 
@@ -160,7 +193,7 @@ def load_builtins() -> dict:
         ov = prompt_db_path()
         import os as _os
         _lim = _os.environ.get("PROMPTBUILDER_BUILTINS_LIMIT") or "0"
-        key = (("overlay", ov.stat().st_mtime_ns) if ov.is_file() else ("bundled", 0)) + (_lim,)
+        key = ((str(ov.resolve()), ov.stat().st_mtime_ns) if ov.is_file() else ("bundled", 0)) + (_lim,)
     except Exception:
         key = ("bundled", 0)
     if _BUILTINS_CACHE and _BUILTINS_CACHE.get("_key") == key:
@@ -183,8 +216,14 @@ def load_builtins() -> dict:
             cc["builtin"] = True
             cc["system"] = True
             cats.append(cc)
+    seen_prompt_ids = set()
     for p in raw.get("prompts") or []:
         if isinstance(p, dict):
+            pid = p.get("id")
+            if isinstance(pid, str) and pid:
+                if pid in seen_prompt_ids:
+                    continue
+                seen_prompt_ids.add(pid)
             prompts.append(normalize_prompt_variables(p))  # cleaned later by store._clean_prompt
     # Tests / constrained runs can cap bundled size
     try:
@@ -198,6 +237,7 @@ def load_builtins() -> dict:
         "roles": roles,
         "categories": cats,
         "prompts": prompts,
+        "online_aliases": raw.get("online_aliases") or {},
         "source": raw.get("source") if isinstance(raw.get("source"), dict) else {},
         "version": raw.get("version"),
         "note": raw.get("note") or "",

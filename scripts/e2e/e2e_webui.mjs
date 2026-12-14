@@ -111,7 +111,9 @@ async function run() {
     check("three_column_layout", cols.hasLayout && cols.listVisible && cols.editorVisible && cols.sideVisible,
       JSON.stringify(cols));
 
-    // AI drawer open/close
+    const panelWidths = () => page.$$eval("#listPanel, #editorPanel, #sidePanel",
+      (panels) => panels.map((panel) => panel.getBoundingClientRect().width));
+    const closedWidths = await panelWidths();
     await page.click("#aiBtn");
     await page.waitForFunction(() => {
       const lay = document.querySelector(".layout");
@@ -120,6 +122,7 @@ async function run() {
     }, { timeout: 5000 });
     const aiOpen = await page.evaluate(() => document.querySelector(".layout").classList.contains("ai-open"));
     check("ai_drawer_open", aiOpen);
+    check("ai_drawer_preserves_panel_widths", JSON.stringify(await panelWidths()) === JSON.stringify(closedWidths));
 
     // close via same button or close control if present
     const closedVia = await page.evaluate(() => {
@@ -175,7 +178,7 @@ async function run() {
     }
     const afterAi = await cssVar(page, "--ai-w");
     const aiChanged = parseInt(afterAi, 10) !== parseInt(beforeAi, 10);
-    check("drag_splitter_ai_width", aiChanged || !!aiHandle, `${beforeAi} -> ${afterAi}`);
+    check("drag_splitter_ai_width", aiChanged, `${beforeAi} -> ${afterAi}`);
 
     // persist after reload
     const storedBeforeReload = await page.evaluate(() => ({
@@ -721,7 +724,8 @@ async function run() {
       };
       api.get_bootstrap = async () => {
         const payload = await bootstrap();
-        return { ...payload, tree: await api.get_tree(), prompts: [...payload.prompts, ...entries] };
+        const { prompts, ...shell } = payload;
+        return { ...shell, tree: await api.get_tree() };
       };
       api.get_prompt = async (id) => entries.find((p) => p.id === id) || get(id);
       api.list_prompts = async (query, ...args) =>
@@ -764,6 +768,11 @@ async function run() {
 
     await libraryPage.click("#editorPreviewTab");
     await libraryPage.waitForSelector("#mdLivePreview h1");
+    check("markdown_preview_is_left_aligned", await libraryPage.evaluate(() => {
+      const pane = document.querySelector("#mdPreviewPane").getBoundingClientRect();
+      const content = document.querySelector("#mdLivePreview").getBoundingClientRect();
+      return Math.abs(pane.left - content.left) < 1;
+    }));
     const zh = await libraryPage.$eval("#mdLivePreview h1", (h) => h.textContent);
     await libraryPage.click('#localeToggle [data-loc="en"]');
     await libraryPage.waitForFunction(() => document.querySelector("#mdLivePreview h1")?.textContent === "English body");
@@ -781,6 +790,85 @@ async function run() {
     check("collapse_tree_keeps_total", await libraryPage.evaluate(() =>
       !document.querySelector("#list .item") && document.querySelector("#listCount").textContent === "64"));
     await libraryPage.close();
+
+    const studio = await browser.newPage();
+    await studio.evaluateOnNewDocument(MOCK_API_SOURCE);
+    await studio.evaluateOnNewDocument(() => {
+      const api = window.pywebview.api;
+      if (!sessionStorage.getItem("retryStartup")) {
+        api.get_bootstrap = () => { throw new Error("test startup failure"); };
+        sessionStorage.setItem("retryStartup", "1");
+      }
+      api.list_ai_profiles = () => ({ ok: true, default_profile: "mock", profiles: [
+        { id: "mock", name: "Test provider", has_key: true, default_model: "test-model" },
+      ] });
+      api.ai_generate = async (input) => {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return { ok: true, text: "Generated " + input, latency_ms: 500 };
+      };
+      api.ai_rewrite = (body) => ({ ok: true, text: "Rewritten " + body });
+      let reviewAttempts = 0;
+      api.ai_review = () => ++reviewAttempts === 1
+        ? { ok: false, error: "test model error" } : { ok: true, text: "Review feedback" };
+      api.list_plugins = () => ({ ok: true, plugins: [{ id: "test-plugin", name: "Test plugin", installed: true }] });
+    });
+    await studio.setViewport({ width: 860, height: 720 });
+    await studio.goto(base + "/index.html", { waitUntil: "networkidle0" });
+    await studio.waitForSelector('#app[data-startup="error"] #startupRetry', { visible: true });
+    await Promise.all([studio.waitForNavigation(), studio.click("#startupRetry")]);
+    await studio.waitForSelector('#app[data-startup="ready"] #list [data-id]');
+    check("startup_failure_can_reload_library", await studio.$eval("#startupStatus",
+      (status) => getComputedStyle(status).display === "none"));
+
+    await studio.$eval("#aiBtn", (button) => button.click());
+    await studio.waitForSelector("#aiInput", { visible: true });
+    await studio.type("#aiInput", "test");
+    await studio.click("#aiRun");
+    await studio.waitForSelector('#aiResults[aria-busy="true"]');
+    await studio.click("#aiTabReview");
+    await studio.waitForFunction(() => !document.querySelector("#aiRun").disabled);
+    await studio.click("#aiRun");
+    await studio.waitForFunction(() => document.querySelector("#aiStatus.err")?.textContent === "test model error");
+    await studio.click("#aiRun");
+    await studio.waitForFunction(() => document.querySelector("#aiOut")?.textContent === "Review feedback");
+    check("ai_review_error_retry", await studio.$eval("#aiCopy", (button) => !button.disabled));
+    await studio.click("#aiTabGen");
+    check("ai_generated_result_stays_in_its_tab", await studio.evaluate(() =>
+      document.querySelector("#aiInput").value === "test" &&
+      document.querySelector("#aiOut").textContent === "Generated test"));
+    await studio.click("#aiTabRewrite");
+    await studio.click("#aiUseCurrent");
+    await studio.click("#aiRun");
+    await studio.waitForFunction(() => document.querySelector("#aiOut")?.textContent.startsWith("Rewritten "));
+    await studio.click("#aiApplyCur");
+    await studio.waitForSelector("#confirmOk", { visible: true });
+    await studio.click("#confirmOk");
+    await studio.waitForFunction(() => document.querySelector("#aiPanel").hidden &&
+      document.querySelector("#editor").value.startsWith("Rewritten "));
+    check("ai_rewrite_confirms_and_applies", true);
+
+    await studio.$eval("#pluginsBtn", (button) => button.click());
+    await studio.waitForSelector(".plugin-card", { visible: true });
+    const pluginTheme = () => studio.$eval(".plugin-card", (card) => {
+      const sample = document.createElement("span");
+      sample.style.backgroundColor = "var(--bg-2)";
+      card.append(sample);
+      const state = {
+        theme: document.documentElement.dataset.theme,
+        background: getComputedStyle(card).backgroundColor,
+        expected: getComputedStyle(sample).backgroundColor,
+      };
+      sample.remove();
+      return state;
+    });
+    const firstTheme = await pluginTheme();
+    for (let i = 0; i < 3 && (await pluginTheme()).theme === firstTheme.theme; i++) {
+      await studio.$eval("#themeBtn", (button) => button.click());
+    }
+    const nextTheme = await pluginTheme();
+    check("plugin_cards_follow_theme", firstTheme.theme !== nextTheme.theme &&
+      firstTheme.background !== nextTheme.background && [firstTheme, nextTheme].every((t) => t.background === t.expected));
+    await studio.close();
 
 
   } catch (err) {

@@ -155,7 +155,7 @@ if ($Verify) {
   # working directory (System32), and prove both pages render (2.6.0 shipped a URL WebView2
   # could not open). Runs beside an already-running PromptBuilder (separate mutex), no hook.
   Write-Host "==> Frozen UI load check (main window + popup, cwd=System32)"
-  $env:PROMPTBUILDER_DATA_DIR = $tmpData
+  $env:PROMPTBUILDER_DATA_DIR = Join-Path $tmpData "first-launch"
   $vout = Join-Path $tmpData "verify-ui.json"
   $exe = (Resolve-Path "dist\PromptBuilder\PromptBuilder.exe").Path
   $p = Start-Process -FilePath $exe -ArgumentList @("--verify-ui", "`"$vout`"") -WorkingDirectory "$env:SystemRoot\System32" -Wait -PassThru
@@ -166,6 +166,7 @@ if ($Verify) {
     $c = $vu.page_checks.$k
     Write-Host ("  {0,-26} {1}  {2}" -f "page_$k", $(if ($c.ok) { "OK" } else { "FAIL" }), $c.current_url)
   }
+  Write-Host ("  Main startup: {0}, {1} prompts in {2} ms" -f $vu.page_checks.main.startup, $vu.page_checks.main.library_count, $vu.page_checks.main.startup_ms)
   if (-not $vu.pages_ok) { throw "UI load check failed: a window did not show the real page" }
   Remove-Quiet @($tmpData)
 }
