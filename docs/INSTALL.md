@@ -1,7 +1,7 @@
 # 安装与卸载
 
 ## 安装
-1. 运行 `PromptBuilder-Setup-2.14.0.exe`（正在运行的 2.6 会自动保存并退出；更早的版本由安装程序提示关闭）
+1. 从 [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest) 下载并运行最新版的 `PromptBuilder-Setup-*.exe`
 2. 向导：欢迎 → 选择路径 → 勾选任务（桌面快捷方式 / 开机自启）→ 安装 → 完成
 3. 默认路径：`%LOCALAPPDATA%\Programs\PromptBuilder`（无需管理员权限）
 4. 覆盖安装 2.x 即可升级，AppId 不变

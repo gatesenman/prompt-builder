@@ -4,9 +4,15 @@
 
 A prompt building and management workbench: browse a large bilingual catalog, organize prompts as **Vendor › Group › Prompt**, and manage skill packs through an **in-app plugin marketplace**. Prompts are used inside PromptBuilder and read related files from the app’s internal plugin store — they are never installed into IDE global skill directories.
 
-Version **2.16.0** is recorded in `VERSION.txt`.
+Version **2.17.0** is recorded in `VERSION.txt`.
 
-## What’s new in 2.14
+## What’s new in 2.17
+
+- Save form inputs as test cases. Preview one or all cases locally, or explicitly run them against the default model configured in Settings.
+- Check model output for required text, forbidden text, or valid JSON. Review each result and separate provider errors from failed checks.
+- Edits keep saved inputs unless you choose to replace them with the current form values.
+
+## Catalog and marketplace
 
 - Built-in catalog is **Vendor › Group › Prompt** (~**3469** prompts, **9** vendors): [prompts.chat](https://github.com/f/prompts.chat) plus engineering skill packs (gstack, mattpocock/skills, BMAD-METHOD, addyosmani/agent-skills, superpowers, OpenSpec, 100x-engineer-skill, ponytail).
 - **Plugin marketplace** lifecycle: install / update / uninstall / delete / enable / disable.
@@ -40,7 +46,7 @@ Version **2.16.0** is recorded in `VERSION.txt`.
 
 ### Windows installer (recommended)
 
-Download **`PromptBuilder-Setup-2.14.0.exe`** from the [v2.14.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.14.0) (unsigned build; Windows may show a SmartScreen prompt).
+Download **`PromptBuilder-Setup-2.17.0.exe`** from [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest). Windows may show a SmartScreen prompt for the unsigned installer.
 
 ### Run from source
 
@@ -69,6 +75,7 @@ Python and the dependencies in `requirements.txt` (desktop shell uses pywebview;
 - [Install guide](docs/INSTALL.md)
 - [Build guide](docs/BUILD.md)
 - [Changelog](docs/CHANGELOG.md)
+- [Product roadmap (简体中文)](docs/ROADMAP.zh-CN.md)
 
 ## Contributing
 
@@ -84,7 +91,7 @@ This project is licensed under the MIT license. See the [LICENSE](LICENSE) file 
 
 ## Version check and updates
 
-- **Current version**: `VERSION.txt` / About dialog (**2.16.0**).
+- **Current version**: `VERSION.txt` / About dialog (**2.17.0**).
 - **Latest release**: [GitHub Releases](https://github.com/gatesenman/prompt-builder/releases/latest), or **检查应用更新** in Settings → About.
 - **Online update**: desktop builds can download the latest Release installer; for source runs use `git pull` and reinstall deps as needed.
 - **CLI check (optional)**:

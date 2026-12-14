@@ -1251,129 +1251,170 @@
     if (S.focusFormOnRender) { S.focusFormOnRender = false; focusFirstField(); }
   }
 
+
+  const CASE_CHECK_LABELS = { none: "人工核对", contains: "包含文字", not_contains: "不含文字", json: "合法 JSON" };
+  const CASE_MATCH_LABELS = { pass: "通过", fail: "未通过", error: "错误", "n/a": "待人工核对" };
   function renderCasesPanel() {
-    const cases = (S.cur && S.cur.cases) || [];
+    const prompt = S.cur;
+    const cases = prompt.cases || [];
+    const writable = !prompt.builtin && !prompt.system;
+    const busy = prompt.caseRun?.busy ? "disabled" : "";
     const rows = cases.length
       ? cases.map((c) => {
-          const nvars = Object.keys(c.values || {}).length;
-          const pass = c.last_run && (c.last_run.match === 'pass' || c.last_run.ok === true);
-          const badge = c.last_run
-            ? (pass ? `<span class="tag ok">通过</span>` : `<span class="tag warn">未匹配</span>`)
+          const count = Object.keys(c.values || {}).length;
+          const last = c.last_run || {};
+          const rule = CASE_CHECK_LABELS[c.check] || (c.expect ? CASE_CHECK_LABELS.contains : CASE_CHECK_LABELS.none);
+          const badge = last.model && CASE_MATCH_LABELS[last.match]
+            ? `<span class="tag ${last.match === "pass" ? "ok" : last.match === "n/a" ? "" : "warn"}" title="${esc([last.model, last.at, last.error].filter(Boolean).join(" · "))}">上次${CASE_MATCH_LABELS[last.match]}</span>`
             : "";
           return `<div class="case-row" data-case-id="${esc(c.id)}">
             <div class="case-main"><div class="case-name">${esc(c.name || "用例")}${badge}</div>
-              <div class="case-meta muted small">${nvars} 个变量${c.expect ? " · 有期望" : ""}${c.notes ? " · " + esc(c.notes) : ""}</div></div>
+              <div class="case-meta muted small">${count} 个变量 · ${rule}${c.notes ? " · " + esc(c.notes) : ""}</div></div>
             <div class="case-acts">
               <button type="button" class="btn ghost sm" data-case-act="fill" title="填入表单">填入</button>
-              <button type="button" class="btn ghost sm" data-case-act="run" title="跑测">跑测</button>
-              <button type="button" class="btn ghost sm" data-case-act="edit" title="编辑">编辑</button>
-              <button type="button" class="btn ghost sm" data-case-act="del" title="删除">${I("trash", 12)}</button>
+              <button type="button" class="btn ghost sm" data-case-act="preview" ${busy}>预览</button>
+              <button type="button" class="btn ghost sm" data-case-act="model" ${busy}>评测</button>
+              ${writable ? `<button type="button" class="btn ghost sm" data-case-act="edit" ${busy}>编辑</button>
+              <button type="button" class="btn ghost sm" data-case-act="del" aria-label="删除用例" ${busy}>${I("trash", 12)}</button>` : ""}
             </div></div>`;
         }).join("")
-      : `<div class="muted small">暂无用例。填好表单后点「保存为用例」。</div>`;
+      : `<div class="muted small">${writable ? "填好表单后可保存为用例，重复检查同一组输入。" : "复制此提示词后可保存评测用例。"}</div>`;
     return `<div class="cases-panel" id="casesPanel">
-      <div class="cases-head"><strong>用例 / 黄金样例</strong>
+      <div class="cases-head"><strong>提示词评测</strong>
         <span class="spacer"></span>
-        <button type="button" class="btn secondary sm" data-case-act="save-current" title="将当前表单值存为用例">保存为用例</button>
+        ${writable ? `<button type="button" class="btn secondary sm" data-case-act="save-current" ${busy}>保存为用例</button>` : ""}
       </div>
       <div class="cases-list">${rows}</div>
-      <div class="case-run-out hidden" id="caseRunOut"></div>
+      ${cases.length ? `<div class="case-suite-actions">
+        <button type="button" class="btn secondary sm" data-case-act="preview" ${busy}>全部预览</button>
+        <button type="button" class="btn primary sm" data-case-act="model" ${busy}>评测全部</button>
+      </div>` : ""}
+      <div id="caseRunOut" aria-live="polite">${renderCaseRun(prompt.caseRun)}</div>
     </div>`;
   }
+
+  function renderCaseRun(run) {
+    if (!run) return "";
+    if (run.busy) return `<div class="case-run-out">${run.mode === "model" ? "正在请求默认模型…" : "正在生成预览…"}</div>`;
+    if (run.error) return `<div class="case-run-out issue error">${esc(run.error)}</div>`;
+    const model = run.mode === "model";
+    const results = run.results || [];
+    const count = (match) => results.filter((result) => result.match === match).length;
+    const summary = model
+      ? `${count("pass")} 通过 · ${count("fail")} 未通过 · ${count("error")} 错误 · ${count("n/a")} 待人工核对`
+      : `${results.length - count("error")} 可预览 · ${count("error")} 个输入错误`;
+    const block = (label, value) => value ? `<div class="case-cmp"><div class="k">${label}</div><pre>${esc(value)}</pre></div>` : "";
+    return `<div class="case-run-out">
+      <strong>${model ? "模型评测" : "本地预览"}</strong>
+      <div class="muted small">${esc(results[0]?.model || "")} ${summary}</div>
+      ${model && !run.persisted ? `<p class="muted small">本次结果仅在此处显示。保存当前正文后重跑可更新用例记录。</p>` : ""}
+      ${results.map((r) => `<details class="case-result" ${results.length === 1 ? "open" : ""}>
+        <summary>${esc(r.name)} · ${model || r.error ? CASE_MATCH_LABELS[r.match] : "预览"}</summary>
+        ${r.error ? `<p class="issue error">${esc(r.error)}</p>` : ""}
+        ${block("渲染后的输入", r.final)}
+        ${model ? block("模型输出", r.output) : ""}
+        ${block(CASE_CHECK_LABELS[r.check] || "预期文字", r.expect)}
+      </details>`).join("")}
+    </div>`;
+  }
+
   function bindCasesPanel(root) {
     root.querySelectorAll("[data-case-act]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.preventDefault(); e.stopPropagation();
-        const act = btn.dataset.caseAct;
         const row = btn.closest("[data-case-id]");
-        const cid = row ? row.dataset.caseId : "";
-        handleCaseAct(act, cid);
+        handleCaseAct(btn.dataset.caseAct, row?.dataset.caseId || "");
       });
     });
   }
-  let _editCaseId = "";
+  let caseDraft = null;
+  function syncCaseCheck() {
+    const check = $("#caseCheck").value;
+    $("#caseExpectField").hidden = check !== "contains" && check !== "not_contains";
+  }
+  $("#caseCheck").addEventListener("change", syncCaseCheck);
   async function handleCaseAct(act, cid) {
-    if (!S.cur) return;
-    if (act === "save-current") {
-      if ((S.cur.cases || []).length >= 10) return toast("最多 10 个用例", { type: "warn" });
-      _editCaseId = "";
-      $("#caseTitle").textContent = "新建用例";
-      $("#caseName").value = `用例 ${(S.cur.cases || []).length + 1}`;
-      $("#caseExpect").value = "";
-      $("#caseNotes").value = "";
-      $("#caseValsHint").textContent = `将保存当前表单中 ${Object.keys(S.values).filter((k) => (S.values[k] || "").trim()).length} 个已填变量。`;
-      openModal("caseOverlay", "#caseSave");
-      return;
-    }
-    const c = ((S.cur.cases || []).find((x) => x.id === cid)) || null;
-    if (act === "fill") {
-      if (!c) return;
+    const prompt = S.cur;
+    if (!prompt) return;
+    const cases = prompt.cases || [];
+    const c = cases.find((x) => x.id === cid);
+    if (act === "fill" && c) {
       S.values = { ...(c.values || {}) };
       S.valuesDirty = true; S.fromLast = false; setValuesState();
       runAnalyze.flush();
       toast(`已填入「${c.name}」`);
       return;
     }
-    if (act === "edit") {
-      if (!c) return;
-      _editCaseId = c.id;
-      $("#caseTitle").textContent = "编辑用例";
-      $("#caseName").value = c.name || "";
-      $("#caseExpect").value = c.expect || "";
-      $("#caseNotes").value = c.notes || "";
-      $("#caseValsHint").textContent = "保存时用当前表单变量值覆盖本用例的 values。";
-      openModal("caseOverlay", "#caseSave");
+    if (prompt.caseRun?.busy) return;
+    if (act === "save-current" || act === "edit") {
+      if (act === "save-current" && cases.length >= 10) return toast("最多 10 个用例", { type: "warn" });
+      caseDraft = { prompt, caseId: c?.id, values: { ...S.values } };
+      $("#caseTitle").textContent = c ? "编辑用例" : "新建用例";
+      $("#caseName").value = c ? c.name : `用例 ${cases.length + 1}`;
+      $("#caseCheck").value = c?.check || (c?.expect ? "contains" : "none");
+      $("#caseExpect").value = c?.expect || "";
+      $("#caseNotes").value = c?.notes || "";
+      $("#caseReplaceValues").checked = false;
+      $("#caseReplaceField").hidden = !c;
+      $("#caseValsHint").textContent = c
+        ? `已保存 ${Object.keys(c.values || {}).length} 个变量。`
+        : `将保存当前表单中的 ${Object.values(caseDraft.values).filter((v) => String(v).trim()).length} 个已填变量。`;
+      syncCaseCheck();
+      openModal("caseOverlay", "#caseName");
       return;
     }
-    if (act === "del") {
-      if (!c) return;
+    if (act === "del" && c) {
       if (!(await confirmDialog({ title: "删除用例？", message: `删除「${c.name}」不可恢复。`, ok: "删除", danger: true }))) return;
-      const r = await call("delete_case", S.cur.id, cid);
-      if (r && r.ok) { S.cur.cases = r.cases || []; renderForm(); toast("已删除用例"); }
-      else toast((r && r.error) || "删除失败", { type: "error" });
+      const r = await call("delete_case", prompt.id, cid);
+      if (r?.ok) { prompt.cases = r.cases; prompt.caseRun = null; if (S.cur === prompt) renderForm(); toast("已删除用例"); }
+      else toast(r?.error || "删除失败", { type: "error" });
       return;
     }
-    if (act === "run") {
-      if (!c) return;
-      const out = $("#caseRunOut");
-      if (out) { out.classList.remove("hidden"); out.innerHTML = `<div class="muted small">跑测中…</div>`; }
-      const r = await call("run_case", S.cur.id, cid, applyRoleSysEnabled());
-      if (!r || !r.ok) {
-        if (out) out.innerHTML = `<div class="issue error">${esc((r && r.error) || "跑测失败")}</div>`;
-        return toast((r && r.error) || "跑测失败", { type: "error" });
+    if (act !== "preview" && act !== "model") return;
+    const body = editor.value;
+    const applySystem = applyRoleSysEnabled();
+    prompt.caseRun = { busy: true, mode: act };
+    renderForm();
+    if (act === "model") {
+      const confirmed = await confirmDialog({
+        title: "使用默认模型评测？",
+        message: `将把 ${c ? 1 : cases.length} 条渲染后的用例输入发送给设置中的默认模型。服务商可能计费。`,
+        ok: "开始评测",
+      });
+      if (!confirmed || S.cur !== prompt || body !== editor.value) {
+        prompt.caseRun = null;
+        if (S.cur === prompt) renderForm();
+        return;
       }
-      if (r.cases) S.cur.cases = r.cases;
-      const matchLabel = r.soft_match == null ? "（无期望，仅展示）" : (r.soft_match ? "✓ 软匹配通过" : "✗ 未匹配期望");
-      const aiBlock = r.used_ai
-        ? `<div class="case-cmp"><div class="k">AI 输出</div><pre>${esc(r.output || "")}</pre></div>`
-        : `<div class="muted small">${esc(r.ai_error || "未配置 AI：仅对比渲染结果与期望（可手动核对）")}</div>`;
-      if (out) out.innerHTML = `<div class="case-run-head"><strong>${esc(c.name)}</strong> · ${matchLabel}</div>
-        <div class="case-cmp"><div class="k">渲染预览</div><pre>${esc((r.rendered || "").slice(0, 2000))}</pre></div>
-        ${r.expect ? `<div class="case-cmp"><div class="k">期望</div><pre>${esc(r.expect)}</pre></div>` : ""}
-        ${aiBlock}`;
-      renderForm();
-      // restore run out after re-render
-      const out2 = $("#caseRunOut");
-      if (out2) { out2.classList.remove("hidden"); out2.innerHTML = out ? out.innerHTML : ""; }
-      toast(r.used_ai ? (r.soft_match ? "跑测通过" : "跑测完成（未匹配）") : "已渲染对比");
+      await flushSave();
     }
+    const r = await call("run_cases", prompt.id, cid ? [cid] : null, applySystem, act, body);
+    if (r?.ok && r.cases) prompt.cases = r.cases;
+    prompt.caseRun = r?.ok ? { ...r, mode: act } : { error: r?.error || "运行失败" };
+    if (S.cur === prompt) renderForm();
   }
-  $("#caseSave")?.addEventListener("click", async () => {
-    if (!S.cur) return;
+  $("#caseSave").addEventListener("click", async () => {
+    if (!caseDraft || S.cur !== caseDraft.prompt) return;
+    const { prompt, caseId, values } = caseDraft;
     const payload = {
-      id: _editCaseId || undefined,
-      name: ($("#caseName")?.value || "").trim() || "用例",
-      values: { ...S.values },
-      expect: ($("#caseExpect")?.value || ""),
-      notes: ($("#caseNotes")?.value || ""),
+      id: caseId,
+      name: $("#caseName").value.trim() || "用例",
+      check: $("#caseCheck").value,
+      expect: $("#caseExpect").value,
+      notes: $("#caseNotes").value,
     };
-    const r = await call("save_case", S.cur.id, payload);
-    if (r && r.ok) {
-      S.cur.cases = r.cases || [];
+    if (!caseId || $("#caseReplaceValues").checked) payload.values = values;
+    const button = $("#caseSave");
+    button.disabled = true;
+    const r = await call("save_case", prompt.id, payload);
+    button.disabled = false;
+    if (r?.ok) {
+      prompt.cases = r.cases;
+      prompt.caseRun = null;
       closeModal("caseOverlay");
-      renderForm();
-      toast(_editCaseId ? "用例已更新" : "用例已保存");
-    } else toast((r && r.error) || "保存失败", { type: "error" });
+      if (S.cur === prompt) renderForm();
+      toast(caseId ? "用例已更新" : "用例已保存");
+    } else toast(r?.error || "保存失败", { type: "error" });
   });
 
   function readFormValue(i) {

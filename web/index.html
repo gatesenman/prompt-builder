@@ -457,10 +457,19 @@
       <button class="btn primary sm" id="caseSave">保存</button>
       <button class="btn ghost icon" data-close aria-label="关闭"><i class="ic" data-icon="x"></i></button></div>
     <div class="modal-body" id="caseBody">
-      <div class="field"><label class="field-label">名称</label><input class="input" id="caseName" maxlength="60"></div>
-      <div class="field"><label class="field-label">期望输出（软匹配：包含即可）</label><textarea class="textarea" id="caseExpect" rows="4" spellcheck="false"></textarea></div>
-      <div class="field"><label class="field-label">备注</label><input class="input" id="caseNotes" maxlength="200"></div>
-      <div class="muted small" id="caseValsHint">变量值来自当前表单（保存时写入）。</div>
+      <div class="field"><label class="field-label" for="caseName">名称</label><input class="input" id="caseName" maxlength="60"></div>
+      <div class="field"><label class="field-label" for="caseCheck">输出规则</label>
+        <select class="input" id="caseCheck">
+          <option value="none">人工核对</option>
+          <option value="contains">输出包含文字（忽略大小写）</option>
+          <option value="not_contains">输出不含文字（忽略大小写）</option>
+          <option value="json">完整输出是合法 JSON</option>
+        </select>
+      </div>
+      <div class="field" id="caseExpectField" hidden><label class="field-label" for="caseExpect">检查文字</label><textarea class="textarea" id="caseExpect" rows="4" maxlength="8000" spellcheck="false"></textarea></div>
+      <div class="field"><label class="field-label" for="caseNotes">备注</label><input class="input" id="caseNotes" maxlength="500"></div>
+      <div class="muted small" id="caseValsHint"></div>
+      <div id="caseReplaceField" hidden><label><input type="checkbox" id="caseReplaceValues"> 使用当前表单值替换已保存的变量</label></div>
     </div>
   </div>
 </div>

@@ -10,13 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 class TestVersion2123(unittest.TestCase):
     def test_version_files(self):
         ver = (ROOT / "VERSION.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "2.16.0")
+        self.assertRegex(ver, r"^\d+\.\d+\.\d+$")
         api = (ROOT / "src" / "api.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.16.0"', api)
+        self.assertIn(f'APP_VERSION = "{ver}"', api)
         iss = (ROOT / "installer" / "PromptBuilder.iss").read_text(encoding="utf-8")
-        self.assertIn('#define MyAppVersion "2.16.0"', iss)
+        self.assertIn(f'#define MyAppVersion "{ver}"', iss)
         setup = (ROOT / "installer" / "setup_main.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "2.16.0"', setup)
+        self.assertIn(f'APP_VERSION = "{ver}"', setup)
 
 
 class TestNoCopyResultInSideHeader(unittest.TestCase):

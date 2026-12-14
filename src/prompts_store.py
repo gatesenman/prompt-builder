@@ -133,6 +133,7 @@ def _norm_tags(raw) -> list[str]:
 
 
 CASES_CAP = 10
+CASE_CHECKS = ("contains", "not_contains", "json", "none")
 
 
 def _clean_cases(raw) -> list[dict]:
@@ -151,6 +152,9 @@ def _clean_cases(raw) -> list[dict]:
         vals = it.get("values") if isinstance(it.get("values"), dict) else {}
         values = {str(k)[:80]: str(v if v is not None else "")[:4000] for k, v in vals.items()}
         expect = str(it.get("expect") or "")[:8000]
+        check = it.get("check")
+        if check not in CASE_CHECKS:
+            check = "contains" if expect.strip() else "none"
         notes = str(it.get("notes") or "")[:500]
         last_run = it.get("last_run") if isinstance(it.get("last_run"), dict) else {}
         lr = {}
@@ -161,8 +165,10 @@ def _clean_cases(raw) -> list[dict]:
                 "ok": bool(last_run.get("ok")),
                 "match": str(last_run.get("match") or "")[:40],
                 "error": str(last_run.get("error") or "")[:500],
+                "model": str(last_run.get("model") or "")[:160],
             }
-        out.append({"id": cid, "name": name, "values": values, "expect": expect, "notes": notes, "last_run": lr})
+        out.append({"id": cid, "name": name, "values": values, "expect": expect,
+                    "check": check, "notes": notes, "last_run": lr})
     return out
 
 
@@ -772,6 +778,17 @@ class PromptStore:
         return None
 
     # --- mutations ---------------------------------------------------
+    def update_cases(self, pid: str, expected: list[dict], cases: list[dict],
+                     body: str | None = None) -> dict | None:
+        """Save case changes only if their inputs still match the reader's snapshot."""
+        with self._lock:
+            prompt = self.get(pid)
+            if (not prompt or prompt.get("builtin") or prompt.get("system")
+                    or prompt.get("cases", []) != expected
+                    or (body is not None and prompt["body"] != body)):
+                return None
+            return self.update(pid, {"cases": cases})
+
     def _unique_name(self, base: str) -> str:
         names = {p["name"] for p in self._prompts}
         if base not in names:
