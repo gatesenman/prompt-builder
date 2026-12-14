@@ -11,7 +11,8 @@
   const S = {
     api: null, version: "", settings: {}, list: [], query: "",
     tree: { roles: [] },  // Role › Category › Prompt
-    expanded: {},         // roleId / catId -> bool (session)
+    expanded: Object.create(null),
+    pages: new Map(),
     activeRole: "", activeCat: "",  // where new prompts go
     flatMode: false,      // search / fav / tag / archive → flat list
     flatItems: [],        // flattened prompt rows for keyboard nav
@@ -150,53 +151,108 @@
   };
 
   // ---------------------------------------------------------------- list / tree
-  async function refreshList() {
-    S.flatMode = !!(S.query || S.tag || S.favOnly || S.archivedOnly);
-    if (S.flatMode) {
-      S.list = (await call("list_prompts", S.query, S.sort, S.tag, !!S.favOnly, !!S.archivedOnly)) || [];
-      S.flatItems = S.list.slice();
+  const LIB_PAGE_SIZE = 30;
+  let libraryRequest = 0;
+  let treeMenu = "";
+  async function refreshList({ revealId = "", reset = false } = {}) {
+    const request = ++libraryRequest;
+    const flatMode = !!(S.query || S.tag || S.favOnly || S.archivedOnly);
+    const result = flatMode
+      ? await call("list_prompts", S.query, S.sort, S.tag, !!S.favOnly, !!S.archivedOnly)
+      : await call("get_tree", "");
+    if (request !== libraryRequest) return false;
+    S.flatMode = flatMode;
+    if (flatMode) {
+      S.list = result || [];
     } else {
-      S.tree = (await call("get_tree", S.query || "")) || { roles: [] };
+      S.tree = result || { roles: [] };
       ensureExpandedDefaults();
-      // keep a flat list of all prompts for counts / empty editor
-      S.list = [];
-      S.flatItems = [];
-      (S.tree.roles || []).forEach((r) => {
-        (r.prompts || []).forEach((p) => { S.list.push(p); S.flatItems.push(p); });
-        // legacy fallback if an older payload still nests categories
-        (r.categories || []).forEach((c) => {
-          (c.prompts || []).forEach((p) => { S.list.push(p); S.flatItems.push(p); });
-        });
-      });
+      S.list = S.tree.roles.flatMap((role) => [
+        ...(role.prompts || []), ...(role.categories || []).flatMap((cat) => cat.prompts || []),
+      ]);
     }
+    if (reset) { S.pages.delete("results"); S.cursor = 0; $("#list").scrollTop = 0; }
+    const located = !flatMode && !!revealId && positionInTree(revealId);
     renderList();
     renderTagBar();
+    if (located) scrollToPrompt(revealId);
+    return located;
+  }
+  function positionInTree(id) {
+    for (const role of S.tree.roles) {
+      const groups = [{ id: "", prompts: role.prompts }, ...(role.categories || [])];
+      for (const group of groups) {
+        const index = (group.prompts || []).findIndex((p) => p.id === id);
+        if (index === -1) continue;
+        S.expanded[role.id] = true;
+        if (group.id) S.expanded[group.id] = true;
+        S.pages.set(group.id ? `cat:${group.id}` : `role:${role.id}`, Math.floor(index / LIB_PAGE_SIZE));
+        return true;
+      }
+    }
+    return false;
+  }
+  function scrollToPrompt(id) {
+    const index = S.flatItems.findIndex((p) => p.id === id);
+    if (index === -1) return;
+    setListCursor(index);
+    $(`#opt-${index}`)?.scrollIntoView({ block: "nearest" });
+  }
+  function setListCursor(index) {
+    S.cursor = index;
+    const list = $("#list");
+    $(".item.cursor", list)?.classList.remove("cursor");
+    if (!S.flatItems[index]) return list.removeAttribute("aria-activedescendant");
+    list.setAttribute("aria-activedescendant", `opt-${index}`);
+    $(`#opt-${index}`, list)?.classList.add("cursor");
+  }
+  function renderPromptPage(prompts, key, depth, nav, pathFor) {
+    const pageCount = Math.ceil(prompts.length / LIB_PAGE_SIZE);
+    const page = Math.max(0, Math.min(S.pages.get(key) || 0, pageCount - 1));
+    const start = page * LIB_PAGE_SIZE;
+    const end = Math.min(start + LIB_PAGE_SIZE, prompts.length);
+    const rows = prompts.slice(start, end).map((p) => {
+      const index = nav.length;
+      nav.push(p);
+      return promptRowHTML(p, index, depth, pathFor ? pathFor(p) : "");
+    }).join("");
+    if (pageCount <= 1) return rows;
+    return `<div class="tree-page-group" data-page-group="${esc(key)}">${rows}<div class="tree-pager">
+      <button type="button" data-page="${page - 1}" aria-label="上一页" title="上一页"${page === 0 ? " disabled" : ""}>${I("chevLeft", 14)}</button>
+      <span>${start + 1}–${end} / ${prompts.length}</span>
+      <button type="button" data-page="${page + 1}" aria-label="下一页" title="下一页"${page + 1 === pageCount ? " disabled" : ""}>${I("chevRight", 14)}</button>
+    </div></div>`;
   }
   function emptyState(icon, title, body, actions = "") {
     return `<div class="empty"><div class="empty-ico">${I(icon, 22)}</div><div class="empty-title">${title}</div>${body ? `<div>${body}</div>` : ""}${actions ? `<div class="empty-actions">${actions}</div>` : ""}</div>`;
   }
-  function promptRowHTML(p, i, depth) {
+  function promptRowHTML(p, i, depth, path = "") {
     const cls = (S.cur && p.id === S.cur.id ? " active" : "") + (i === S.cursor ? " cursor" : "");
     if (p.id === S.renamingId) {
       return `<div class="item tree-leaf depth-${depth}${cls}" data-id="${esc(p.id)}" role="treeitem"><input class="input rename" value="${esc(p.name)}" maxlength="80" aria-label="新名称"></div>`;
     }
-    const flags = (p.pinned ? I("pin", 11) : "") + (p.favorite ? I("star", 11) : "") + (p.builtin ? `<span class="sys-badge" title="内置">内置</span>` : "");
+    const flags = (p.pinned ? I("pin", 11) : "") + (p.favorite ? I("star", 11) : "");
     const acts = p.builtin
       ? `<button tabindex="-1" data-act="copybuiltin" title="复制后编辑">${I("copy", 13)}</button><button tabindex="-1" data-act="fav" title="${p.favorite ? "取消收藏" : "收藏"}">${I("star", 13)}</button>`
       : `<button tabindex="-1" data-act="fav" title="${p.favorite ? "取消收藏" : "收藏"}">${I("star", 13)}</button><button tabindex="-1" data-act="rename" title="重命名 (F2)">${I("edit", 13)}</button><button tabindex="-1" data-act="duplicate" title="复制">${I("copy", 13)}</button><button tabindex="-1" class="del" data-act="delete" title="删除">${I("trash", 13)}</button>`;
     const canDrag = !S.flatMode && !p.builtin && !p.system;
     const dragAttr = canDrag ? ` draggable="true" data-pb-drag="prompt"` : (p.builtin || p.system ? ` data-pb-drag="builtin"` : "");
-    return `<div class="item tree-leaf depth-${depth}${cls}" role="treeitem" aria-selected="${cls.includes("active")}" id="opt-${i}" data-id="${esc(p.id)}" data-role="${esc(p.role_id || "")}" data-cat="${esc(p.category_id || "")}" title="${esc(p.preview || "")}"${dragAttr}>
-      <div class="item-main"><div class="item-name">${highlight(p.name, S.query)}${flags ? `<span class="item-flags">${flags}</span>` : ""}</div></div>
+    return `<div class="item tree-leaf depth-${depth}${cls}" role="treeitem" aria-selected="${cls.includes("active")}" id="opt-${i}" data-id="${esc(p.id)}" data-role="${esc(p.role_id || "")}" data-cat="${esc(p.category_id || "")}" title="${esc(p.name)}"${dragAttr}>
+      <div class="item-main"><div class="item-name">${highlight(p.name, S.query)}${flags ? `<span class="item-flags">${flags}</span>` : ""}</div>
+      ${path ? `<div class="item-meta">${highlight(path, S.query)}</div>` : ""}</div>
       <div class="item-actions">${acts}</div></div>`;
   }
   function renderList() {
     const el = $("#list");
-    const total = S.flatItems.length;
+    const total = S.list.length;
     $("#listCount").textContent = total;
+    $("#collapseTree").disabled = S.flatMode || !S.tree.roles.some((role) => S.expanded[role.id]);
+    $("#locatePrompt").disabled = !S.cur || !!S.cur.archived;
     $("#searchClear").classList.toggle("hidden", !$("#search").value);
     $("#searchKbd").classList.toggle("hidden", !!$("#search").value);
     if (!total && S.flatMode) {
+      S.flatItems = [];
+      setListCursor(-1);
       if (S.archivedOnly) {
         el.innerHTML = emptyState("archive", "归档是空的", "归档的提示词会出现在这里，可随时恢复。");
       } else if (S.favOnly && !(S.query || S.tag)) {
@@ -213,87 +269,82 @@
       return;
     }
     if (S.flatMode) {
-      if (S.cursor < 0 || S.cursor >= S.flatItems.length) {
-        const curIdx = S.cur ? S.flatItems.findIndex((p) => p.id === S.cur.id) : -1;
-        S.cursor = Math.max(0, curIdx);
-      }
-      el.innerHTML = S.flatItems.map((p, i) => promptRowHTML(p, i, 0)).join("");
-      el.setAttribute("aria-activedescendant", `opt-${S.cursor}`);
+      const roles = new Map(S.tree.roles.map((r) => [r.id, r.name]));
+      const cats = new Map(S.tree.roles.flatMap((r) => (r.categories || []).map((c) => [c.id, c.name])));
+      const nav = [];
+      el.innerHTML = renderPromptPage(S.list, "results", 0, nav, (p) =>
+        [roles.get(p.role_id), cats.get(p.category_id)].filter(Boolean).join(" › "));
+      S.flatItems = nav;
+      setListCursor(nav[S.cursor] ? S.cursor : 0);
       const r = $(".rename", el); if (r) { r.focus(); r.select(); }
       return;
     }
     // Tree mode — 2.13: 厂商 › 分组 › 提示词
     let html = "";
-    let idx = 0;
     const nav = [];
     (S.tree.roles || []).forEach((role) => {
       const open = !!S.expanded[role.id];
       const rIcon = iconKey(role.icon);
       const cats = role.categories || [];
-      const flatPrompts = (role.prompts && role.prompts.length)
-        ? role.prompts
-        : cats.flatMap((c) => c.prompts || []);
+      const prompts = role.prompts || [];
       const canManageCat = !role.builtin;
       html += `<div class="tree-role${open ? " open" : ""}" role="treeitem" aria-expanded="${open}" data-role-id="${esc(role.id)}" id="role-${esc(role.id)}">
         <div class="tree-row role-row" data-toggle-role="${esc(role.id)}" data-role-id="${esc(role.id)}" draggable="true" data-pb-drag="role" tabindex="-1">
           <span class="twisty">${I(open ? "chevDown" : "chevRight", 14)}</span>
           <span class="tree-ico">${I(rIcon, 15)}</span>
-          <span class="tree-label">${esc(role.name)}</span>
-          <span class="badge">${role.count != null ? role.count : flatPrompts.length}</span>
-          ${role.builtin ? `<span class="sys-badge">系统</span>` : ""}
-          <span class="tree-acts"><button tabindex="-1" data-role-act="sysprompt" data-role-id="${esc(role.id)}" title="系统提示">${I("file", 12)}</button>${role.builtin ? "" : `<button tabindex="-1" data-role-act="rename" data-role-id="${esc(role.id)}" title="重命名">${I("edit", 12)}</button><button tabindex="-1" data-role-act="delete" data-role-id="${esc(role.id)}" title="删除厂商">${I("trash", 12)}</button>`}${canManageCat ? `<button tabindex="-1" data-role-act="addcat" data-role-id="${esc(role.id)}" title="新建分组">${I("folder", 12)}</button>` : ""}<button tabindex="-1" data-role-act="add" data-role-id="${esc(role.id)}" title="在此新建提示词">${I("plus", 12)}</button></span>
-        </div>`;
+          <span class="tree-label" title="${esc(role.name)}">${esc(role.name)}</span>
+          <span class="badge">${role.count ?? (prompts.length + cats.reduce((n, c) => n + (c.prompts || []).length, 0))}</span>
+          ${treeMenuButton(`role:${role.id}`, role.name)}
+        </div>
+        ${treeMenu === `role:${role.id}` ? `<div class="tree-acts"><button data-role-act="sysprompt" data-role-id="${esc(role.id)}" title="系统提示">${I("file", 12)}</button>${role.builtin ? "" : `<button data-role-act="rename" data-role-id="${esc(role.id)}" title="重命名">${I("edit", 12)}</button><button data-role-act="delete" data-role-id="${esc(role.id)}" title="删除厂商">${I("trash", 12)}</button>`}${canManageCat ? `<button data-role-act="addcat" data-role-id="${esc(role.id)}" title="新建分组">${I("folder", 12)}</button>` : ""}<button data-role-act="add" data-role-id="${esc(role.id)}" title="在此新建提示词">${I("plus", 12)}</button></div>` : ""}`;
       if (open) {
         if (cats.length) {
           cats.forEach((cat) => {
-            const cOpen = S.expanded[cat.id] !== false; // default open when role open
             const cPrompts = cat.prompts || [];
-            html += `<div class="tree-cat${cOpen ? " open" : ""}" data-cat-id="${esc(cat.id)}">
+            const cOpen = S.expanded[cat.id] ?? (cats.length === 1 && cPrompts.length <= LIB_PAGE_SIZE);
+            html += `<div class="tree-cat${cOpen ? " open" : ""}" role="treeitem" aria-expanded="${cOpen}" data-cat-id="${esc(cat.id)}">
               <div class="tree-row cat-row" data-toggle-cat="${esc(cat.id)}" data-cat-id="${esc(cat.id)}" data-role-id="${esc(role.id)}" tabindex="-1">
                 <span class="twisty">${I(cOpen ? "chevDown" : "chevRight", 12)}</span>
                 <span class="tree-ico">${I("folder", 13)}</span>
-                <span class="tree-label">${esc(cat.name)}</span>
+                <span class="tree-label" title="${esc(cat.name)}">${esc(cat.name)}</span>
                 <span class="badge">${cat.count != null ? cat.count : cPrompts.length}</span>
-                <span class="tree-acts">${(!cat.builtin && !cat.system) ? `<button tabindex="-1" data-cat-act="rename" data-cat-id="${esc(cat.id)}" title="重命名分组">${I("edit", 12)}</button><button tabindex="-1" data-cat-act="delete" data-cat-id="${esc(cat.id)}" title="删除分组">${I("trash", 12)}</button>` : ""}<button tabindex="-1" data-cat-act="add" data-cat-id="${esc(cat.id)}" data-role-id="${esc(role.id)}" title="在此分类新建">${I("plus", 12)}</button></span>
-              </div>`;
+                ${treeMenuButton(`cat:${cat.id}`, cat.name)}
+              </div>
+              ${treeMenu === `cat:${cat.id}` ? `<div class="tree-acts">${(!cat.builtin && !cat.system) ? `<button data-cat-act="rename" data-cat-id="${esc(cat.id)}" title="重命名分组">${I("edit", 12)}</button><button data-cat-act="delete" data-cat-id="${esc(cat.id)}" title="删除分组">${I("trash", 12)}</button>` : ""}<button data-cat-act="add" data-cat-id="${esc(cat.id)}" data-role-id="${esc(role.id)}" title="在此分类新建">${I("plus", 12)}</button></div>` : ""}`;
             if (cOpen) {
-              cPrompts.forEach((p) => {
-                nav.push(p);
-                html += promptRowHTML(p, idx++, 2);
-              });
+              html += renderPromptPage(cPrompts, `cat:${cat.id}`, 2, nav);
             }
             html += `</div>`;
           });
-        } else {
-          flatPrompts.forEach((p) => {
-            nav.push(p);
-            html += promptRowHTML(p, idx++, 1);
-          });
         }
+        html += renderPromptPage(prompts, `role:${role.id}`, 1, nav);
       }
       html += `</div>`;
     });
     S.flatItems = nav;
+    setListCursor(-1);
     if (!nav.length && !(S.tree.roles || []).length) {
       el.innerHTML = emptyState("folder", "厂商库为空", "创建自定义厂商，或检查内置插件库是否正确安装。", `<button class="btn primary sm" data-empty="newrole">新建厂商</button>`);
       return;
-    }
-    if (S.cursor < 0 || S.cursor >= nav.length) {
-      const curIdx = S.cur ? nav.findIndex((p) => p.id === S.cur.id) : -1;
-      S.cursor = Math.max(0, curIdx);
     }
     if (!html) {
       el.innerHTML = emptyState("folder", "展开厂商查看提示词", "点击厂商左侧箭头展开。内置开源厂商与 Skills 已就绪。");
     } else {
       el.innerHTML = html;
     }
-    if (nav.length) el.setAttribute("aria-activedescendant", `opt-${S.cursor}`);
+    const curIdx = S.cur ? nav.findIndex((p) => p.id === S.cur.id) : -1;
+    setListCursor(nav.length ? Math.max(0, curIdx) : -1);
     const r = $(".rename", el); if (r) { r.focus(); r.select(); }
+  }
+  function treeMenuButton(key, name) {
+    return `<button type="button" class="tree-more" data-tree-menu="${esc(key)}" aria-expanded="${treeMenu === key}" title="${esc(name)}的操作" aria-label="${esc(name)}的操作">${I("more", 14)}</button>`;
   }
   async function updateCrumb() {
     const box = $("#crumb");
     if (!S.cur) { box.hidden = true; return; }
-    const b = await call("breadcrumb", S.cur.id);
+    const id = S.cur.id;
+    const b = await call("breadcrumb", id);
+    if (S.cur?.id !== id) return;
     if (!b || !b.role) { box.hidden = true; return; }
     const roleName = (b.role && b.role.name) || "";
     S.activeRole = (b.role && b.role.id) || S.activeRole;
@@ -315,19 +366,54 @@
     }
     box.hidden = false;
   }
+  $("#locatePrompt").addEventListener("click", async () => {
+    if (!S.cur || S.cur.archived) return;
+    const id = S.cur.id;
+    searchInput.cancel();
+    $("#search").value = S.query = S.tag = "";
+    S.favOnly = S.archivedOnly = false;
+    syncLibScopeUI();
+    if (await refreshList({ revealId: id })) $("#list").focus({ preventScroll: true });
+  });
+  $("#collapseTree").addEventListener("click", () => {
+    for (const role of S.tree.roles) S.expanded[role.id] = false;
+    treeMenu = "";
+    renderList();
+    $("#list").scrollTop = 0;
+  });
   $("#list").addEventListener("click", async (e) => {
     const emp = e.target.closest("[data-empty]")?.dataset.empty;
-    if (emp === "clear") { clearSearch(); S.tag = ""; return refreshList(); } /* 2.12.6: keep 全部/收藏/归档 tab */
+    if (emp === "clear") { S.tag = ""; return clearSearch(); }
     if (emp === "goto-all") { setLibScope("all"); return; }
     if (emp === "new") return newPrompt();
     if (emp === "newrole") return newRole();
     if (emp === "import") return runIO("import-json");
 
+    const pager = e.target.closest("[data-page]");
+    if (pager) {
+      const key = pager.closest("[data-page-group]").dataset.pageGroup;
+      S.pages.set(key, Number(pager.dataset.page));
+      renderList();
+      const group = $$("[data-page-group]", $("#list")).find((node) => node.dataset.pageGroup === key);
+      const firstId = group?.querySelector(".item")?.dataset.id;
+      if (firstId) scrollToPrompt(firstId);
+      const next = group && ($(`[aria-label="${pager.getAttribute("aria-label")}"]:not(:disabled)`, group) || $("[data-page]:not(:disabled)", group));
+      next?.focus({ preventScroll: true });
+      return;
+    }
+    const menu = e.target.closest("[data-tree-menu]");
+    if (menu) {
+      const key = menu.dataset.treeMenu;
+      treeMenu = treeMenu === key ? "" : key;
+      renderList();
+      $$("[data-tree-menu]", $("#list")).find((entry) => entry.dataset.treeMenu === key)?.focus({ preventScroll: true });
+      return;
+    }
     const roleAct = e.target.closest("[data-role-act]");
     if (roleAct) {
       e.stopPropagation();
       const id = roleAct.dataset.roleId, act = roleAct.dataset.roleAct;
-      if (act === "add") { S.activeRole = id; return newPrompt(); }
+      if (act === "add") { S.activeRole = id; S.activeCat = ""; return newPrompt(); }
       if (act === "addcat") { return addCategory(id); }
       if (act === "rename") return renameRole(id);
       if (act === "delete") return deleteRole(id);
@@ -352,7 +438,7 @@
     const tc = e.target.closest("[data-toggle-cat]");
     if (tc && !e.target.closest(".tree-acts")) {
       const id = tc.dataset.toggleCat;
-      S.expanded[id] = !(S.expanded[id] !== false);
+      S.expanded[id] = !tc.closest(".tree-cat").classList.contains("open");
       if (tc.dataset.roleId) S.expanded[tc.dataset.roleId] = true;
       renderList(); return;
     }
@@ -367,6 +453,7 @@
     S.cursor = S.flatItems.findIndex((p) => p.id === item.dataset.id);
     if (item.dataset.role) S.activeRole = item.dataset.role;
     if (item.dataset.cat) S.activeCat = item.dataset.cat;
+    setListCursor(S.cursor);
     openPrompt(item.dataset.id);
   });
   $("#list").addEventListener("dblclick", (e) => {
@@ -389,7 +476,7 @@
     if (move) to = Math.max(0, Math.min(n - 1, S.cursor + move));
     else if (e.key === "Home") to = 0; else if (e.key === "End") to = n - 1;
     if (to != null) {
-      e.preventDefault(); S.cursor = to; renderList();
+      e.preventDefault(); setListCursor(to);
       $(`#opt-${to}`)?.scrollIntoView({ block: "nearest" });
       openPromptSoon(S.flatItems[to].id); return;
     }
@@ -405,7 +492,7 @@
       return;
     }
     const p = S.flatItems[S.cursor]; if (!p) return;
-    if (e.key === "Enter") { e.preventDefault(); openPrompt(p.id).then(() => editor.focus()); }
+    if (e.key === "Enter") { e.preventDefault(); openPrompt(p.id).then(focusEditorContent); }
     else if (e.key === "Delete" && !p.builtin) { e.preventDefault(); deletePrompt(p.id); }
     else if (e.key === "F2" && !p.builtin) { e.preventDefault(); e.stopPropagation(); startRename(p.id); }
   });
@@ -573,6 +660,7 @@
     await flushSave();
     const r = await call("copy_builtin", id);
     if (!r || !r.ok) return toast("复制失败", { type: "error" });
+    editorView = "edit";
     await refreshList(); await openPrompt(r.prompt.id);
     toast(`已复制「${r.prompt.name}」，可自由编辑`);
   }
@@ -583,6 +671,7 @@
     S.query = ""; $("#search").value = "";
     if (S.activeRole) S.expanded[S.activeRole] = true;
     if (S.activeCat) S.expanded[S.activeCat] = true;
+    editorView = "edit";
     await refreshList(); await openPrompt(p.id);
     title.focus(); title.select();
   }
@@ -645,16 +734,29 @@
     const r = await call("delete_category", id);
     if (r && r.ok) { await refreshList(); toast(`已删除，移动 ${r.moved || 0} 个提示词`); } else toast((r && r.error) || "无法删除", { type: "error" });
   }
-  function clearSearch() { $("#search").value = ""; S.query = ""; refreshList(); $("#search").focus(); }
+  function clearSearch() {
+    searchInput.cancel();
+    $("#search").value = S.query = "";
+    $("#search").focus();
+    return refreshList({ reset: true, revealId: S.cur?.id });
+  }
+  async function applySearch() {
+    S.query = $("#search").value.trim();
+    return refreshList({ reset: true, revealId: S.query ? "" : S.cur?.id });
+  }
+  const searchInput = debounce(applySearch, 100);
   $("#newBtn").onclick = newPrompt;
   $("#newRoleBtn") && ($("#newRoleBtn").onclick = newRole);
   $("#searchClear").onclick = clearSearch;
-  $("#search").addEventListener("input", debounce((e) => { S.query = e.target.value.trim(); S.cursor = 0; refreshList(); }, 100));
-  $("#search").addEventListener("keydown", (e) => {
+  $("#search").addEventListener("input", searchInput);
+  $("#search").addEventListener("keydown", async (e) => {
+    if (e.isComposing) return;
     if (e.key === "Escape" && e.target.value) { e.preventDefault(); e.stopPropagation(); clearSearch(); }
     else if (e.key === "ArrowDown" || e.key === "Enter") {
-      if (!S.flatItems.length) return; e.preventDefault();
-      S.cursor = 0; renderList(); $("#list").focus(); openPrompt(S.flatItems[0].id);
+      e.preventDefault();
+      if (e.target.value.trim() || S.query) await searchInput.flush();
+      if (!S.flatItems.length || S.query !== e.target.value.trim()) return;
+      setListCursor(0); $("#list").focus(); openPrompt(S.flatItems[0].id);
     }
   });
 
@@ -718,8 +820,9 @@
       cases: Array.isArray(p.cases) ? p.cases : [],
       source: p.source || "",
     };
-    if (p.role_id) { S.activeRole = p.role_id; S.expanded[p.role_id] = true; }
-    if (p.category_id) { S.activeCat = p.category_id; S.expanded[p.category_id] = true; }
+    S.activeRole = p.role_id || "";
+    S.activeCat = p.category_id || "";
+    if (!S.flatMode) positionInTree(id);
     const hasTest = Object.keys(S.cur.test_values).length > 0;
     S.values = { ...(hasTest ? S.cur.test_values : S.cur.last_values) }; S.valuesDirty = false; S.varSig = "";
     S.fromLast = !hasTest && Object.keys(S.cur.last_values).length > 0;
@@ -734,7 +837,7 @@
     S.mmResults = (p.last_ai_run && p.last_ai_run.results) ? p.last_ai_run.results.map((x) => ({ ...x })) : null;
     S.mmAt = (p.last_ai_run && p.last_ai_run.at) || "";
     S.mmRendered = (p.last_ai_run && p.last_ai_run.rendered_preview) || "";
-    renderList(); updateCrumb(); updateGutter(); updateEditorHL(); updateCursor(); runAnalyze.flush(); syncMdToolbar(); updateMdLive();
+    renderList(); updateCrumb(); updateGutter(); updateEditorHL(); updateCursor(); runAnalyze.flush();
     setValuesState();
   }
   function showEmptyEditor() {
@@ -742,9 +845,7 @@
     editor.readOnly = false; title.readOnly = false;
     const cbb = $("#copyBuiltinBtn"); if (cbb) cbb.classList.add("hidden");
     const crumb = $("#crumb"); if (crumb) crumb.hidden = true;
-    const mr = $("#metaRow"); if (mr) mr.hidden = true;
-    const tr = $("#tagsRow"); if (tr) tr.hidden = true;
-    S.analysis = null; S.varSig = ""; updateGutter(); updateEditorHL(); renderSide(); setSaveState(""); syncMdToolbar(); updateMdLive();
+    S.analysis = null; S.varSig = ""; updateGutter(); updateEditorHL(); renderSide(); setSaveState("");
     S.mmResults = null;
   }
   function renderEditorEmpty() {
@@ -762,12 +863,9 @@
   function setEditorEnabled(on) {
     editor.disabled = !on; title.disabled = !on;
     ["#copyBtn", "#copyResultMenuBtn", "#saveValuesBtn", "#resetValuesBtn", "#insertBtn", "#syntaxBtn", "#revBtn", "#archBtn", "#favBtn", "#pinBtn", "#tagsInput", "#editorMoreBtn"].forEach((s) => { const el = $(s); if (el) el.disabled = !on; });
-    const mr = $("#metaRow"); if (mr) mr.hidden = !on;
-    const tr = $("#tagsRow"); if (tr) tr.hidden = !on;
     $("#editorEmpty").classList.toggle("hidden", on);
     if (!on) renderEditorEmpty();
-    syncMdToolbar();
-    if (on) updateMdLive(); else { const pane = $("#mdLivePreview"); if (pane) pane.innerHTML = ""; }
+    syncEditorView(true);
   }
   function setSaveState(st) {
     const el = $("#saveState");
@@ -796,7 +894,7 @@
 
   editor.addEventListener("input", () => { markDirty(); scheduleGutter(); scheduleEditorHL(); runAnalyze(); scheduleMdLive(); });
   title.addEventListener("input", () => { markDirty(); syncTitleWidth(); });
-  title.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); editor.focus(); } });
+  title.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); focusEditorContent(); } });
   const editorHL = $("#editorHL");
   editor.addEventListener("scroll", () => {
     gutter.scrollTop = editor.scrollTop;
@@ -955,7 +1053,11 @@
     menu.style.bottom = ""; menu.style.maxHeight = "";
   }
   function openInsertMenu() {
-    if (editor.disabled) return;
+    if (!mdToolbarEnabled()) return;
+    if (editorView !== "edit") {
+      editorView = "edit";
+      syncEditorView();
+    }
     menuSel = [editor.selectionStart, editor.selectionEnd];
     renderInsertMenu();
     const menu = $("#insertMenu");
@@ -1003,23 +1105,42 @@
   $("#insertMenu").addEventListener("keydown", (e) => menuKeys($("#insertMenu"), e, () => closeInsertMenu(true)));
   $("#syntaxBtn").onclick = () => openHelp("syntax");
 
-  // ---------------------------------------------------------------- 2.12.7 Markdown toolbar + live source preview
-  const MD_SPLIT_KEY = "pb.editor.mdSplit";
-  const MD_PREVIEW_KEY = "pb.editor.mdPreview";
+  // ---------------------------------------------------------------- Markdown source and preview
+  let editorView = "edit";
   function mdToolbarEnabled() {
     return !!(S.cur && !editor.disabled && !editor.readOnly);
   }
-  function syncMdToolbar() {
-    const on = mdToolbarEnabled();
-    $$("#mdToolbar .md-tool, #mdPreviewToggle").forEach((b) => { b.disabled = !S.cur || editor.disabled || (b.id !== "mdPreviewToggle" && editor.readOnly); });
-    // preview toggle allowed for builtins (read-only source still previewable)
-    const tog = $("#mdPreviewToggle");
-    if (tog) tog.disabled = !S.cur || editor.disabled;
+  function syncEditorView(resetPreview = false) {
+    const hasPrompt = !!S.cur;
+    const preview = hasPrompt && editorView === "preview";
+    const editable = mdToolbarEnabled();
+    $("#editorViewTabs").hidden = !hasPrompt;
+    $("#editorLanguage").hidden = !(S.cur?.builtin && (S.cur.body_en || S.cur.body_zh || S.cur.name_en || S.cur.name_zh));
+    $("#metaRow").hidden = !hasPrompt || preview;
+    $("#mdToolbar").hidden = !editable || preview;
+    $$("#mdToolbar .md-tool").forEach((b) => { b.disabled = !editable; });
+    $("#insertBtn").disabled = !editable;
+    $("#editorWrap").hidden = preview;
+    $("#mdPreviewPane").hidden = !preview;
+    $("#sbCursor").hidden = preview || !hasPrompt;
+    $$("[data-editor-view]", $("#editorViewTabs")).forEach((tab) => {
+      const selected = tab.dataset.editorView === editorView;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    if (preview) {
+      updateMdLive();
+      if (resetPreview) $("#mdPreviewPane").scrollTop = 0;
+    } else if (hasPrompt) {
+      updateEditorHL();
+    }
+  }
+  function focusEditorContent() {
+    (editorView === "preview" ? $("#mdPreviewPane") : editor).focus();
   }
   function updateMdLive() {
     const pane = $("#mdLivePreview");
-    if (!pane) return;
-    if (!S.cur) { pane.innerHTML = ""; return; }
+    if ($("#mdPreviewPane").hidden) return;
     const src = editor.value || "";
     try {
       pane.innerHTML = (window.MiniMD && window.MiniMD.render) ? window.MiniMD.render(src) : esc(src).replace(/\n/g, "<br>");
@@ -1028,37 +1149,6 @@
     }
   }
   const scheduleMdLive = debounce(updateMdLive, 140);
-  function applyMdSplitHeight(pct) {
-    const stack = $("#editorStack");
-    if (!stack) return;
-    const n = Math.max(18, Math.min(65, Number(pct) || 38));
-    stack.style.setProperty("--md-preview-h", n + "%");
-    try { localStorage.setItem(MD_SPLIT_KEY, String(n)); } catch (_) {}
-  }
-  function loadMdSplit() {
-    let n = 38;
-    try { n = parseFloat(localStorage.getItem(MD_SPLIT_KEY)) || 38; } catch (_) {}
-    applyMdSplitHeight(n);
-  }
-  function setMdPreviewVisible(show) {
-    const stack = $("#editorStack");
-    const tog = $("#mdPreviewToggle");
-    if (!stack) return;
-    stack.classList.toggle("md-preview-collapsed", !show);
-    if (tog) {
-      tog.setAttribute("aria-pressed", show ? "true" : "false");
-      const ic = tog.querySelector(".ic") || tog.querySelector("i");
-      tog.innerHTML = `${I(show ? "eye" : "eyeOff", 14)}预览`;
-      if (window.PBIcons) window.PBIcons.fill(tog);
-    }
-    try { localStorage.setItem(MD_PREVIEW_KEY, show ? "1" : "0"); } catch (_) {}
-    if (show) updateMdLive();
-  }
-  function loadMdPreviewPref() {
-    let show = true;
-    try { show = localStorage.getItem(MD_PREVIEW_KEY) !== "0"; } catch (_) {}
-    setMdPreviewVisible(show);
-  }
   function mdReplaceSelection(text, selectInnerStart, selectInnerLen) {
     if (!S.cur || editor.disabled || editor.readOnly) return;
     const a = editor.selectionStart, b = editor.selectionEnd;
@@ -1135,42 +1225,20 @@
       if (btn && btn.dataset.md) applyMdAction(btn.dataset.md);
     });
   }
-  $("#mdPreviewToggle")?.addEventListener("click", () => {
-    const stack = $("#editorStack");
-    const show = stack && stack.classList.contains("md-preview-collapsed");
-    setMdPreviewVisible(!!show);
+  $("#editorViewTabs").addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-editor-view]");
+    if (!tab || editorView === tab.dataset.editorView) return;
+    editorView = tab.dataset.editorView;
+    syncEditorView();
   });
-  // prevent lower pane from stealing focus awkwardly
-  $("#mdLivePreview")?.addEventListener("mousedown", (e) => { e.preventDefault(); });
-  // horizontal splitter
-  (function wireMdSplit() {
-    const handle = $("#splitMd");
-    const stack = $("#editorStack");
-    if (!handle || !stack) return;
-    let dragging = false;
-    handle.addEventListener("mousedown", (e) => {
-      if (stack.classList.contains("md-preview-collapsed")) return;
-      dragging = true; handle.classList.add("dragging");
-      e.preventDefault();
-      const onMove = (ev) => {
-        if (!dragging) return;
-        const rect = stack.getBoundingClientRect();
-        const fromBottom = rect.bottom - ev.clientY;
-        const pct = (fromBottom / rect.height) * 100;
-        applyMdSplitHeight(pct);
-      };
-      const onUp = () => {
-        dragging = false; handle.classList.remove("dragging");
-        window.removeEventListener("mousemove", onMove);
-        window.removeEventListener("mouseup", onUp);
-      };
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("mouseup", onUp);
-    });
-    handle.addEventListener("dblclick", () => applyMdSplitHeight(38));
-  })();
-  loadMdSplit();
-  loadMdPreviewPref();
+  $("#editorViewTabs").addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const next = e.key === "Home" || (e.key !== "End" && editorView === "preview") ? "edit" : "preview";
+    const tab = $(`[data-editor-view="${next}"]`);
+    tab.click();
+    tab.focus();
+  });
 
 
   // ---------------------------------------------------------------- analysis
@@ -2535,8 +2603,6 @@
   }
 
   function renderTagsUI() {
-    const row = $("#tagsRow"); if (row && S.cur) row.hidden = false;
-    const mr = $("#metaRow"); if (mr && S.cur) mr.hidden = false;
     const chips = $("#tagsChips"); if (!chips || !S.cur) return;
     const tags = S.cur.tags || [];
     const ro = !!S.cur.builtin;
@@ -2600,7 +2666,7 @@
   $("#tagBar")?.addEventListener("click", (e) => {
     const t = e.target.closest("[data-tag]"); if (!t) return;
     S.tag = t.dataset.tag || "";
-    refreshList();
+    refreshList({ reset: true });
   });
   $("#sortSel")?.addEventListener("change", async (e) => {
     const ALLOWED_SORT = new Set(["recent", "updated", "name"]);
@@ -2608,7 +2674,7 @@
     if (!ALLOWED_SORT.has(v)) { v = "recent"; e.target.value = v; }
     S.sort = v;
     await saveSettings({ library_sort: S.sort });
-    refreshList();
+    refreshList({ reset: true });
   });
   function syncLibScopeUI() {
     const mode = S.archivedOnly ? "archived" : (S.favOnly ? "fav" : "all");
@@ -2626,7 +2692,7 @@
     S.favOnly = wantFav;
     S.archivedOnly = wantArch;
     syncLibScopeUI();
-    refreshList();
+    refreshList({ reset: true });
   }
   $("#libScope")?.addEventListener("click", (e) => {
     const tab = e.target.closest("[data-scope]"); if (!tab) return;
@@ -2712,7 +2778,7 @@
         S.mmResults = (r.prompt.last_ai_run && r.prompt.last_ai_run.results) ? r.prompt.last_ai_run.results.map((x) => ({ ...x })) : null;
         S.mmAt = (r.prompt.last_ai_run && r.prompt.last_ai_run.at) || "";
         S.mmRendered = (r.prompt.last_ai_run && r.prompt.last_ai_run.rendered_preview) || "";
-        runAnalyze.flush(); toast("已还原版本"); closeModal("revOverlay"); refreshList(); }
+        runAnalyze.flush(); updateMdLive(); toast("已还原版本"); closeModal("revOverlay"); refreshList(); }
     });
     $("#revDiff")?.addEventListener("click", () => openDiff(S.revSel, "current"));
     $("#revDel")?.addEventListener("click", async () => {
@@ -3261,7 +3327,7 @@
 
   /* ---- layout: column splitters + collapse + overflow menus (2.12.0) ---- */
   const LAYOUT = {
-    defaults: { list: 264, side: 400, ai: 420 },
+    defaults: { list: 300, side: 400, ai: 420 },
     min: { list: 180, side: 280, ai: 320, editor: 260 },
     max: { list: 420, side: 560, ai: 720 },
     keys: { list: "pb.layout.w.list", side: "pb.layout.w.side", ai: "pb.aiWidth",
@@ -3559,22 +3625,29 @@
   function syncLocaleToggle(loc) {
     const box = $("#localeToggle");
     if (!box) return;
-    $$("[data-loc]", box).forEach((btn) => btn.classList.toggle("active", btn.dataset.loc === loc));
+    $$("[data-loc]", box).forEach((btn) => {
+      const active = btn.dataset.loc === loc;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
   }
   async function applyPromptLocale(loc) {
+    if (loc === (S.settings.prompt_locale || "zh")) return;
     const r = await call("set_prompt_locale", loc);
     if (!r || !r.ok) return toast((r && r.error) || "无法切换语言", { type: "warn" });
     S.settings = r.settings || S.settings;
     syncLocaleToggle(loc);
     const spl = $("#setPromptLocale"); if (spl) spl.value = loc;
-    if (S.cur && S.cur.id) {
-      const locp = await call("prompt_localized", S.cur.id, loc);
-      if (locp && locp.ok && locp.prompt && S.cur.builtin) {
+    const current = S.cur;
+    if (current?.builtin) {
+      const locp = await call("prompt_localized", current.id, loc);
+      if (locp?.ok && locp.prompt && S.cur === current && S.settings.prompt_locale === loc) {
         const p = locp.prompt;
-        title.value = p.name || "";
-        editor.value = p.body || "";
-        updateGutter(); updateEditorHL(); runAnalyze.flush(); updateMdLive();
-        const st = $("#saveState"); if (st) { st.className = "save-state"; st.textContent = loc === "en" ? "内置 · EN" : "内置 · 中文"; }
+        title.value = current.name = p.name || "";
+        editor.value = current.body = p.body || "";
+        editor.scrollTop = 0;
+        syncTitleWidth();
+        updateGutter(); updateEditorHL(); updateCursor(); runAnalyze.flush(); syncEditorView(true);
       }
     }
     toast(loc === "en" ? "已切换为英文显示" : "已切换为中文显示");

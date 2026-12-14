@@ -60,7 +60,10 @@ class TestLibScopeTabs(unittest.TestCase):
         self.assertNotIn("#favFilter", js)
         self.assertIn('data-empty="goto-all"', js)
         # clear search must not wipe fav tab
-        self.assertIn("keep 全部/收藏/归档 tab", js)
+        clear_search = js.split("function clearSearch() {", 1)[1].split("async function applySearch()", 1)[0]
+        self.assertIn('$("#search").value = S.query = ""', clear_search)
+        self.assertNotIn("S.favOnly", clear_search)
+        self.assertNotIn("setLibScope", clear_search)
         self.assertIn("还没有收藏", js)
 
     def test_css_scope_tabs(self):

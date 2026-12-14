@@ -219,7 +219,7 @@ async function run() {
     });
     await new Promise((r) => setTimeout(r, 100));
     const afterDbl = await cssVar(page, "--list-w");
-    check("dblclick_reset_list", parseInt(afterDbl, 10) === 264, afterDbl);
+    check("dblclick_reset_list", parseInt(afterDbl, 10) === 300, afterDbl);
 
     await page.$eval("#splitSide", (el) => {
       el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
@@ -588,7 +588,8 @@ async function run() {
       const tb = document.querySelector("#mdToolbar");
       const stack = document.querySelector("#editorStack");
       const live = document.querySelector("#mdLivePreview");
-      const split = document.querySelector("#splitMd");
+      const editTab = document.querySelector("#editorEditTab");
+      const previewTab = document.querySelector("#editorPreviewTab");
       const tools = [...document.querySelectorAll("#mdToolbar .md-tool")].map((b) => b.dataset.md);
       // open first prompt if any
       const leaf = document.querySelector(".tree-leaf[data-id]");
@@ -605,9 +606,11 @@ async function run() {
       }
       const after = ed ? ed.value : "";
       const inserted = after.includes("**") && after !== before;
-      // live preview uses MiniMD
+      previewTab.click();
       const liveHtml = live ? live.innerHTML : "";
       const hasMini = !!(window.MiniMD && window.MiniMD.render);
+      const views = document.querySelector("#editorWrap").hidden && !document.querySelector("#mdPreviewPane").hidden && tb.hidden;
+      editTab.click();
       // DnD markers in tree
       const allBtn = document.querySelector("#libScopeAll");
       if (allBtn) allBtn.click();
@@ -626,9 +629,9 @@ async function run() {
         reorderOk = !!(r && r.ok);
       }
       return {
-        ok: !!(tb && stack && live && split && tools.includes("bold") && tools.includes("table")
-          && hasMini && inserted && dragRole && moveOk && reorderOk),
-        tb: !!tb, stack: !!stack, live: !!live, split: !!split, tools, inserted, hasMini,
+        ok: !!(tb && stack && live && views && liveHtml && tools.includes("bold") && tools.includes("table")
+          && hasMini && inserted && ed.value === after && dragRole && moveOk && reorderOk),
+        tb: !!tb, stack: !!stack, live: !!live, views, tools, inserted, hasMini,
         dragPrompt: !!dragPrompt, dragRole: !!dragRole, moveOk, reorderOk,
         liveLen: liveHtml.length,
       };
@@ -645,7 +648,10 @@ async function run() {
       const diffSeg = document.querySelector("#diffModeSeg");
       const caseOv = document.querySelector("#caseOverlay");
       // role row sysprompt button
+      const roleMore = document.querySelector("[data-tree-menu]");
+      roleMore?.click();
       const sysBtn = document.querySelector('[data-role-act="sysprompt"]');
+      document.querySelector("[data-tree-menu]")?.click();
       // open a prompt and check form cases panel + debug 体检
       const leaf = document.querySelector(".tree-leaf[data-id]");
       if (leaf) leaf.click();
@@ -693,6 +699,88 @@ async function run() {
     });
     check("v2128_role_lint_diff_cases", v2128.ok, JSON.stringify(v2128));
 
+    const libraryPage = await browser.newPage();
+    await libraryPage.evaluateOnNewDocument(MOCK_API_SOURCE);
+    await libraryPage.evaluateOnNewDocument(() => {
+      const api = window.pywebview.api;
+      const bootstrap = api.get_bootstrap;
+      const tree = api.get_tree;
+      const list = api.list_prompts;
+      const get = api.get_prompt;
+      const vendor = { id: "vendor", name: "A longer vendor library name that wraps", count: 62, builtin: true };
+      const group = { id: "group", name: "Examples", count: 62, builtin: true };
+      const entries = Array.from({ length: 62 }, (_, i) => ({
+        id: `library-${i}`, name: `Library item ${i}`, role_id: vendor.id, category_id: group.id, builtin: true,
+        name_zh: `示例 ${i}`, name_en: `Example ${i}`, body: "# 中文正文", body_zh: "# 中文正文", body_en: "# English body",
+      }));
+      vendor.categories = [{ ...group, prompts: entries }];
+      let locale = "zh";
+      api.get_tree = async () => {
+        const payload = await tree("");
+        return { roles: [...payload.roles, vendor] };
+      };
+      api.get_bootstrap = async () => {
+        const payload = await bootstrap();
+        return { ...payload, tree: await api.get_tree(), prompts: [...payload.prompts, ...entries] };
+      };
+      api.get_prompt = async (id) => entries.find((p) => p.id === id) || get(id);
+      api.list_prompts = async (query, ...args) =>
+        [...await list(query, ...args), ...entries.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))];
+      api.set_prompt_locale = async (loc) => {
+        locale = loc;
+        return { ok: true, settings: { ...await api.get_settings(), prompt_locale: locale } };
+      };
+      api.prompt_localized = async (id, loc) => {
+        const p = await api.get_prompt(id);
+        return { ok: true, prompt: { ...p, name: p[`name_${loc}`], body: p[`body_${loc}`] } };
+      };
+    });
+    await libraryPage.goto(base + "/index.html", { waitUntil: "networkidle0" });
+    await libraryPage.click('[data-toggle-role="vendor"] .tree-label');
+    await libraryPage.click('[data-toggle-cat="group"] .tree-label');
+    const firstPageCount = await libraryPage.$$eval('[data-page-group="cat:group"] .item', (rows) => rows.length);
+    await libraryPage.click('[data-page-group="cat:group"] [aria-label="下一页"]');
+    await libraryPage.waitForSelector('[data-id="library-30"]');
+    await libraryPage.$eval("#search", (input) => {
+      input.value = "Library item 61";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await libraryPage.waitForSelector('[data-id="library-61"] .item-meta');
+    const resultPath = await libraryPage.$eval('[data-id="library-61"] .item-meta', (el) => el.textContent);
+    await libraryPage.click('[data-id="library-61"]');
+    await libraryPage.waitForFunction(() => document.querySelector("#titleInput").value === "示例 61");
+    await libraryPage.click("#locatePrompt");
+    await libraryPage.waitForSelector('[data-page-group="cat:group"] [data-id="library-61"].active');
+    const totals = await libraryPage.evaluate(() => ({
+      prompts: document.querySelector("#listCount").textContent,
+      range: document.querySelector('[data-page-group="cat:group"] .tree-pager span').textContent,
+      cleared: document.querySelector("#search").value === "",
+      inCategory: !!document.querySelector('[data-id="library-61"].depth-2'),
+      pathHidden: !document.querySelector('[data-id="library-61"] .item-meta'),
+    }));
+    check("library_paging_and_locate", firstPageCount === 30 && resultPath.includes(" › Examples")
+      && totals.prompts === "64" && totals.range === "61–62 / 62" && totals.cleared
+      && totals.inCategory && totals.pathHidden, JSON.stringify(totals));
+
+    await libraryPage.click("#editorPreviewTab");
+    await libraryPage.waitForSelector("#mdLivePreview h1");
+    const zh = await libraryPage.$eval("#mdLivePreview h1", (h) => h.textContent);
+    await libraryPage.click('#localeToggle [data-loc="en"]');
+    await libraryPage.waitForFunction(() => document.querySelector("#mdLivePreview h1")?.textContent === "English body");
+    await libraryPage.click("#editorEditTab");
+    const views = await libraryPage.evaluate(() => ({
+      edit: !document.querySelector("#editorWrap").hidden,
+      previewHidden: document.querySelector("#mdPreviewPane").hidden,
+      toolbarHidden: document.querySelector("#mdToolbar").hidden,
+      body: document.querySelector("#editor").value,
+      readOnly: document.querySelector("#editor").readOnly,
+    }));
+    check("bilingual_editor_views", zh === "中文正文" && views.edit && views.previewHidden && views.toolbarHidden
+      && views.readOnly && views.body === "# English body", JSON.stringify(views));
+    await libraryPage.click("#collapseTree");
+    check("collapse_tree_keeps_total", await libraryPage.evaluate(() =>
+      !document.querySelector("#list .item") && document.querySelector("#listCount").textContent === "64"));
+    await libraryPage.close();
 
 
   } catch (err) {

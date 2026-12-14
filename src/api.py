@@ -14,7 +14,7 @@ from prompt_syntax import analyze, format_rendered_prompt, normalize_newlines, s
 from prompts_store import CASES_CAP, CASE_CHECKS, PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.20.0"
+APP_VERSION = "2.21.0"
 
 
 # Starter templates the user can dismiss (Markdown + variables only — not a wizard).

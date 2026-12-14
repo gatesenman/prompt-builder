@@ -104,6 +104,19 @@ class Library(TempData):
         self.assertTrue(s.quick_items()[0]["recent"])
         self.assertIn("C", order)
 
+    def test_search_ranks_titles_before_body_and_keeps_selected_sort_within_rank(self):
+        s = self.store()
+        body = s.create("AAAA", "极昼回归专用词")
+        title = s.create("极昼回归专用词", "check")
+        partial_z = s.create("Z 极昼回归专用词", "")
+        partial_a = s.create("A 极昼回归专用词", "")
+        s.touch_used(body["id"], {})
+        result = {row["id"]: i for i, row in enumerate(s.list("极昼回归专用词", sort="name"))}
+        self.assertLess(result[title["id"]], result[partial_a["id"]])
+        self.assertLess(result[partial_a["id"]], result[partial_z["id"]])
+        self.assertLess(result[partial_z["id"]], result[body["id"]])
+        self.assertEqual(s.list("极昼回归专用词", sort="recent")[0]["id"], title["id"])
+
     def test_corrupt_library_recovers_from_backup(self):
         s = self.store()
         p = s.create("重要", "{{a}}")

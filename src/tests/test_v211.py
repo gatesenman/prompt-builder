@@ -64,7 +64,8 @@ class TestIndentUI(unittest.TestCase):
         self.assertIn(".item.tree-leaf.depth-1", css)
         self.assertIn("border-left", css)
         js = (ROOT / "web" / "js" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("promptRowHTML(p, idx++, 1)", js)
+        self.assertIn('renderPromptPage(prompts, `role:${role.id}`, 1, nav)', js)
+        self.assertIn('renderPromptPage(cPrompts, `cat:${cat.id}`, 2, nav)', js)
 
     def test_quick_indent(self):
         css = (ROOT / "web" / "css" / "quick.css").read_text(encoding="utf-8")
