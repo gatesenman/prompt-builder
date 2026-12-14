@@ -4,7 +4,7 @@
 
 프롬프트 작성·관리 워크벤치. 카탈로그는 **벤더 › 그룹 › 프롬프트**. 스킬은 앱 내 **플러그인 마켓**에서 관리하며, 관련 파일은 내부 스토어에서만 읽습니다(IDE 전역 skills에 쓰지 않음).
 
-버전 **2.17.0** 은 `VERSION.txt` 에 기록됩니다.
+버전 **2.18.0** 은 `VERSION.txt` 에 기록됩니다.
 
 ## 2.14 요약
 
@@ -30,7 +30,7 @@
 
 ### Windows 설치 파일(권장)
 
-[v2.17.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.17.0) 에서 **`PromptBuilder-Setup-2.17.0.exe`** 다운로드.
+[v2.18.0 Release](https://github.com/gatesenman/prompt-builder/releases/tag/v2.18.0) 에서 **`PromptBuilder-Setup-2.18.0.exe`** 다운로드.
 
 ### 소스에서 실행
 
@@ -61,7 +61,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Version check and updates
 
-- **Current**: `VERSION.txt` / About (**2.17.0**).
+- **Current**: `VERSION.txt` / About (**2.18.0**).
 - **Releases**: https://github.com/gatesenman/prompt-builder/releases/latest
 - **CLI**:
 

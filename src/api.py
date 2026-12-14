@@ -1,17 +1,18 @@
-"""JavaScript bridge for the main window — PromptBuilder 2.17.0 (vendor›group›prompt · plugin marketplace · PromptBuilder-only store)."""
+"""JavaScript bridge for the PromptBuilder main window."""
 from __future__ import annotations
-import json, os, re, shutil, zipfile
+import json, os, re, shutil, uuid, zipfile
 from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
+import evaluation_store
 from paths import backups_dir, data_dir, history_path, prompts_path, revisions_path, settings_path
-from prompt_syntax import analyze, sample_values, variables_of
+from prompt_syntax import analyze, normalize_newlines, sample_values, variables_of
 from prompts_store import CASES_CAP, CASE_CHECKS, PromptStore
 from settings_store import load_settings, save_settings
 
-APP_VERSION = "2.17.0"
+APP_VERSION = "2.18.0"
 
 
 def _reject_json_constant(value: str) -> None:
@@ -287,7 +288,6 @@ class Api:
 
     def save_case(self, prompt_id: str, case: dict | None = None) -> dict:
         """Create or update one case. Pass id to update; omit for new."""
-        import uuid
         p = self._store.get(prompt_id)
         if not p:
             return {"ok": False, "error": "提示词不存在"}
@@ -373,10 +373,9 @@ class Api:
 
         target = None
         if mode == "model":
-            targets = self._resolve_targets({})
-            if not targets or not targets[0].get("model") or not targets[0].get("api_key"):
-                return {"ok": False, "error": "请在设置 → AI 模型中配置默认模型及 API Key"}
-            target = targets[0]
+            target = self._evaluation_target()
+            if target is None:
+                return self._evaluation_model_error()
 
         use_system = (self.get_settings().get("apply_role_system_prompt", True)
                       if apply_role_system is None else bool(apply_role_system))
@@ -391,7 +390,6 @@ class Api:
 
         updated = None
         if target and not (p.get("builtin") or p.get("system")):
-            from prompt_syntax import normalize_newlines
             updated = self._store.update_cases(prompt_id, previous, cases, body=normalize_newlines(template))
         return {"ok": True, "results": results, "cases": updated["cases"] if updated else None,
                 "persisted": bool(updated)}
@@ -437,6 +435,124 @@ class Api:
                 "expect": expect, "check": check, "match": match, "soft_match": soft,
                 "error": error[:500], "model": model, "applied_role_system": bool(system),
                 "last_run": last_run, "dry_run": target is None}
+
+    def _evaluation_target(self) -> dict | None:
+        targets = self._resolve_targets({})
+        if targets and targets[0].get("model") and targets[0].get("api_key"):
+            return targets[0]
+        return None
+
+    @staticmethod
+    def _evaluation_model_error() -> dict:
+        return {"ok": False, "error": "请在设置 → AI 模型中配置默认模型及 API Key"}
+
+    def run_comparison(self, prompt_id: str, baseline_id: str, body: str,
+                       apply_role_system: bool) -> dict:
+        prompt = self._store.get(prompt_id)
+        if not prompt or not prompt.get("cases"):
+            return {"ok": False, "error": "请先保存评测用例"}
+        baseline = self._revisions.get(prompt_id, baseline_id) if self._revisions else None
+        if not baseline:
+            return {"ok": False, "error": "基线版本不存在"}
+        if not isinstance(body, str):
+            return {"ok": False, "error": "当前稿正文格式无效"}
+        body = normalize_newlines(body)
+        if body == baseline["body"]:
+            return {"ok": False, "error": "当前稿与基线正文相同，请选择其他版本"}
+        fixture = {
+            "format": evaluation_store.FIXTURE_FORMAT, "version": 1,
+            "prompt_id": prompt_id, "prompt_name": prompt["name"],
+            "baseline": {"id": baseline_id, "saved_at": baseline["saved_at"],
+                         "label": baseline["note"] or baseline["name"], "body": baseline["body"]},
+            "current": {"body": body},
+            "system": self._role_system_prompt_for(role_id=prompt["role_id"]) if apply_role_system else "",
+            "cases": [{key: case[key] for key in ("id", "name", "values", "check", "expect")}
+                      for case in prompt["cases"]],
+        }
+        return self._run_comparison(fixture)
+
+    def list_comparisons(self, prompt_id: str) -> list[dict]:
+        return evaluation_store.list_runs(prompt_id)
+
+    def get_comparison(self, prompt_id: str, run_id: str) -> dict:
+        run = evaluation_store.get(prompt_id, run_id)
+        return {"ok": True, "run": run} if run else {"ok": False, "error": "找不到这次评测"}
+
+    def rerun_comparison(self, prompt_id: str, run_id: str) -> dict:
+        if not self._store.get(prompt_id):
+            return {"ok": False, "error": "提示词不存在"}
+        run = evaluation_store.get(prompt_id, run_id)
+        if not run:
+            return {"ok": False, "error": "找不到这次评测"}
+        return self._run_comparison(run["fixture"])
+
+    def load_comparison_fixture(self) -> dict:
+        from atomic_io import MAX_BACKUP_FILE_BYTES
+        path = self._open_dialog(("JSON (*.json)",))
+        if not path:
+            return {"ok": False, "cancelled": True}
+        try:
+            with Path(path).open("rb") as file:
+                content = file.read(MAX_BACKUP_FILE_BYTES + 1)
+            if len(content) > MAX_BACKUP_FILE_BYTES:
+                raise ValueError("用例 JSON 超过文件大小上限")
+            fixture = evaluation_store.validate_fixture(json.loads(content.decode("utf-8-sig")))
+        except (OSError, ValueError, RecursionError) as exc:
+            return {"ok": False, "error": f"无法读取用例 JSON：{exc}"}
+        return {"ok": True, "fixture": fixture}
+
+    def run_comparison_fixture(self, prompt_id: str, value: dict) -> dict:
+        if not self._store.get(prompt_id):
+            return {"ok": False, "error": "提示词不存在"}
+        try:
+            fixture = evaluation_store.validate_fixture(value)
+        except ValueError as exc:
+            return {"ok": False, "error": str(exc)}
+        fixture["prompt_id"] = prompt_id
+        return self._run_comparison(fixture)
+
+    def _run_comparison(self, fixture: dict) -> dict:
+        target = self._evaluation_target()
+        if target is None:
+            return self._evaluation_model_error()
+        fixture["model"] = {"name": target["model"], "provider": target.get("provider", ""),
+                            "temperature": 0}
+        summary = dict.fromkeys(evaluation_store.CHANGES, 0)
+        results = []
+        for case in fixture["cases"]:
+            baseline = self._evaluate_case(case, fixture["baseline"]["body"], fixture["system"], target)
+            current = self._evaluate_case(case, fixture["current"]["body"], fixture["system"], target)
+            change = evaluation_store.classify(baseline["match"], current["match"])
+            summary[change] += 1
+            results.append({"name": case["name"], "baseline": baseline, "current": current, "change": change})
+        run = {"id": "e-" + uuid.uuid4().hex, "at": datetime.now().astimezone().isoformat(timespec="seconds"),
+               "fixture": fixture, "summary": summary, "results": results}
+        try:
+            evaluation_store.save(run)
+        except (OSError, ValueError) as exc:
+            return {"ok": True, "run": run, "save_error": str(exc)}
+        return {"ok": True, "run": run}
+
+    def export_comparison(self, prompt_id: str, run_id: str, kind: str) -> dict:
+        run = evaluation_store.get(prompt_id, run_id)
+        if not run:
+            return {"ok": False, "error": "找不到这次评测"}
+        if kind not in ("markdown", "fixture"):
+            return {"ok": False, "error": "未知的导出格式"}
+        suffix, filter_name = ("md", "Markdown") if kind == "markdown" else ("json", "JSON")
+        filename = _safe_filename(run["fixture"]["prompt_name"]) + "-comparison." + suffix
+        path = self._save_dialog(filename, (f"{filter_name} (*.{suffix})",))
+        if not path:
+            return {"ok": False, "cancelled": True}
+        try:
+            if kind == "markdown":
+                Path(path).write_text(evaluation_store.markdown(run), encoding="utf-8")
+            else:
+                from atomic_io import write_json_atomic
+                write_json_atomic(Path(path), run["fixture"], backup=False)
+        except OSError as exc:
+            return {"ok": False, "error": str(exc)}
+        return {"ok": True, "path": path}
 
     # ------------------------------------------------------------ organize
     def set_favorite(self, prompt_id: str, on: bool) -> dict:

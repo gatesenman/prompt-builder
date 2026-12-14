@@ -1282,6 +1282,7 @@
     return `<div class="cases-panel" id="casesPanel">
       <div class="cases-head"><strong>提示词评测</strong>
         <span class="spacer"></span>
+        ${writable || cases.length ? `<button type="button" class="btn secondary sm" data-case-act="compare" ${busy}>版本对比</button>` : ""}
         ${writable ? `<button type="button" class="btn secondary sm" data-case-act="save-current" ${busy}>保存为用例</button>` : ""}
       </div>
       <div class="cases-list">${rows}</div>
@@ -1346,6 +1347,10 @@
       return;
     }
     if (prompt.caseRun?.busy) return;
+    if (act === "compare") {
+      await openEvaluationComparison(prompt);
+      return;
+    }
     if (act === "save-current" || act === "edit") {
       if (act === "save-current" && cases.length >= 10) return toast("最多 10 个用例", { type: "warn" });
       caseDraft = { prompt, caseId: c?.id, values: { ...S.values } };
@@ -1416,6 +1421,182 @@
       toast(caseId ? "用例已更新" : "用例已保存");
     } else toast(r?.error || "保存失败", { type: "error" });
   });
+
+  const EVALUATION_CHANGES = {
+    regression: "新增失败", fixed: "已修复", error: "运行错误", unchanged: "判定相同", manual: "待人工核对",
+  };
+  let comparison = null;
+  let comparisonRunning = false;
+  MODAL_CLOSE.evaluationOverlay = () => { comparison = null; };
+  const evaluationOption = (value, label) => new Option(label, value);
+  const evaluationTime = (value) => value ? new Date(value).toLocaleString() : "";
+
+  function updateEvaluationControls() {
+    const locked = !comparison || comparison.busy || comparisonRunning;
+    $("#evaluationBaseline").disabled = locked || !comparison.baselines.length;
+    $("#evaluationRun").disabled = locked || !$("#evaluationBaseline").value || !comparison.caseCount;
+    $("#evaluationHistory").disabled = locked;
+    $("#evaluationImport").disabled = locked;
+    $("#evaluationActions").hidden = !comparison?.run || Boolean(comparison.saveError);
+    for (const id of ["evaluationReplay", "evaluationMarkdown", "evaluationFixture"]) {
+      $("#" + id).disabled = locked;
+    }
+  }
+
+  function showEvaluationHistory(rows, selected = "") {
+    const options = [evaluationOption("", "选择一次评测")];
+    for (const row of rows || []) {
+      options.push(evaluationOption(row.id, `${evaluationTime(row.at)} · ${row.baseline} · ${row.model.name}`));
+    }
+    $("#evaluationHistory").replaceChildren(...options);
+    $("#evaluationHistory").value = selected;
+    $("#evaluationHistoryField").hidden = options.length === 1;
+  }
+
+  async function openEvaluationComparison(prompt) {
+    if (comparisonRunning) return toast("已有版本评测正在运行", { type: "warn" });
+    const state = { prompt, body: editor.value, applySystem: applyRoleSysEnabled(),
+      caseCount: (prompt.cases || []).length, baselines: [], busy: true, run: null };
+    comparison = state;
+    $("#evaluationResults").replaceChildren();
+    $("#evaluationStatus").textContent = "正在读取版本和评测记录…";
+    $("#evaluationHint").textContent = "";
+    showEvaluationHistory([]);
+    $("#evaluationBaseline").replaceChildren();
+    updateEvaluationControls();
+    openModal("evaluationOverlay");
+    const [revisions, history] = await Promise.all([
+      call("list_revisions", prompt.id), call("list_comparisons", prompt.id),
+    ]);
+    if (comparison !== state) return;
+    state.baselines = (revisions || []).filter((rev) => rev.body !== state.body);
+    $("#evaluationBaseline").replaceChildren(...state.baselines.map((rev) =>
+      evaluationOption(rev.id, `${evaluationTime(rev.saved_at)} · ${rev.note || rev.name}`)));
+    $("#evaluationHint").textContent = !state.caseCount ? "先保存用例，再对比两个版本。"
+      : !state.baselines.length ? "修改正文或保存一个不同的历史版本后即可对比。"
+        : `同一模型会评测两个版本的 ${state.caseCount} 个用例，请求最多 ${state.caseCount * 2} 次。`;
+    $("#evaluationStatus").textContent = "";
+    showEvaluationHistory(history);
+    state.busy = false;
+    updateEvaluationControls();
+  }
+
+  function paintEvaluation(run) {
+    const cell = (label, result) => `<section class="case-cmp">
+      <strong>${label} · ${CASE_MATCH_LABELS[result.match] || ""}</strong>
+      ${result.error ? `<p class="issue error">${esc(result.error)}</p>` : ""}
+      <div class="k">渲染输入</div><pre>${esc(result.final)}</pre>
+      ${result.output ? `<div class="k">模型输出</div><pre>${esc(result.output)}</pre>` : ""}
+    </section>`;
+    const badges = Object.entries(EVALUATION_CHANGES).map(([key, label]) =>
+      `${run.summary[key]} ${label}`).join(" · ");
+    $("#evaluationResults").innerHTML = `<div class="muted small">${esc(run.fixture.baseline.label)}
+      · ${esc(run.fixture.model.name)} · ${esc(evaluationTime(run.at))}</div>
+      <p><strong>${badges}</strong></p>
+      ${run.results.map((row) => `<details class="case-result"${row.change === "regression" ? " open" : ""}>
+        <summary>${esc(row.name)} · ${EVALUATION_CHANGES[row.change]}</summary>
+        <div class="muted small">${CASE_CHECK_LABELS[row.baseline.check]}${row.baseline.expect ? ` · ${esc(row.baseline.expect)}` : ""}</div>
+        <div class="evaluation-results-grid">${cell("基线", row.baseline)}${cell("当前稿", row.current)}</div>
+      </details>`).join("")}`;
+  }
+
+  async function runEvaluationComparison(replay = false, fixture = null) {
+    const state = comparison;
+    if (!state || state.busy || comparisonRunning || S.cur !== state.prompt) return;
+    const chosen = replay ? state.run?.id : $("#evaluationBaseline").value;
+    const count = fixture?.cases.length ?? (replay ? state.run?.fixture.cases.length : state.caseCount);
+    if ((!chosen && !fixture) || !count) return;
+    state.busy = true;
+    updateEvaluationControls();
+    const confirmed = await confirmDialog({
+      title: fixture ? "运行导入的用例？" : replay ? "重跑这次评测？" : "评测两个版本？",
+      message: `${fixture ? `会使用「${fixture.prompt_name}」文件中的正文、角色设定和用例。` :
+        replay ? "会使用记录中的正文、角色设定和用例。" : ""}将向设置中的默认模型发送最多 ${count * 2} 次请求，服务商可能计费。`,
+      ok: "开始评测",
+    });
+    if (comparison !== state) return;
+    if (!confirmed || S.cur !== state.prompt) {
+      state.busy = false;
+      updateEvaluationControls();
+      return;
+    }
+    comparisonRunning = true;
+    $("#evaluationStatus").textContent = "正在评测两个版本…";
+    const id = state.prompt.id;
+    const result = fixture ? await call("run_comparison_fixture", id, fixture)
+      : replay ? await call("rerun_comparison", id, chosen)
+        : await call("run_comparison", id, chosen, state.body, state.applySystem);
+    comparisonRunning = false;
+    if (comparison !== state) {
+      if (result?.ok) toast(result.save_error ? "对比已完成，但保存失败" : "对比已完成，可在评测记录中查看");
+      return;
+    }
+    if (result?.ok) {
+      state.run = result.run;
+      state.saveError = result.save_error;
+      paintEvaluation(state.run);
+      const history = await call("list_comparisons", id);
+      if (comparison !== state) return;
+      showEvaluationHistory(history, result.save_error ? "" : state.run.id);
+    }
+    state.busy = false;
+    $("#evaluationStatus").textContent = result?.ok
+      ? result.save_error ? `保存失败：${result.save_error}` : ""
+      : result?.error || "对比失败";
+    updateEvaluationControls();
+  }
+
+  $("#evaluationHistory").addEventListener("change", async (event) => {
+    const state = comparison;
+    if (!state || state.busy) return;
+    state.run = null;
+    state.saveError = null;
+    $("#evaluationResults").replaceChildren();
+    $("#evaluationStatus").textContent = "";
+    const runId = event.target.value;
+    if (runId) {
+      state.busy = true;
+      updateEvaluationControls();
+      const result = await call("get_comparison", state.prompt.id, runId);
+      if (comparison !== state) return;
+      state.busy = false;
+      if (result?.ok) {
+        state.run = result.run;
+        paintEvaluation(state.run);
+      } else {
+        $("#evaluationStatus").textContent = result?.error || "无法读取评测";
+      }
+    }
+    updateEvaluationControls();
+  });
+  async function exportEvaluation(kind) {
+    const state = comparison;
+    if (!state?.run || state.busy) return;
+    state.busy = true;
+    updateEvaluationControls();
+    const result = await call("export_comparison", state.prompt.id, state.run.id, kind);
+    state.busy = false;
+    if (comparison === state) updateEvaluationControls();
+    if (result?.ok) toast("已导出");
+    else if (result?.error) toast(result.error, { type: "error" });
+  }
+  $("#evaluationBaseline").addEventListener("change", updateEvaluationControls);
+  $("#evaluationRun").addEventListener("click", () => runEvaluationComparison());
+  $("#evaluationReplay").addEventListener("click", () => runEvaluationComparison(true));
+  $("#evaluationImport").addEventListener("click", async () => {
+    const state = comparison;
+    if (!state || state.busy) return;
+    state.busy = true;
+    updateEvaluationControls();
+    const result = await call("load_comparison_fixture");
+    if (comparison !== state) return;
+    state.busy = false;
+    updateEvaluationControls();
+    if (result?.ok) await runEvaluationComparison(false, result.fixture);
+    else if (result?.error) $("#evaluationStatus").textContent = result.error;
+  });
+  $("#evaluationMarkdown").addEventListener("click", () => exportEvaluation("markdown"));
+  $("#evaluationFixture").addEventListener("click", () => exportEvaluation("fixture"));
 
   function readFormValue(i) {
     const v = S.analysis?.variables?.[i]; if (!v) return "";

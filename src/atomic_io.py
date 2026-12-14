@@ -128,9 +128,9 @@ def read_json_safe(path: Path, default: Any = None, backups_dir: Path | None = N
 
 
 ALLOWED_BACKUP_FILES = {
-    "prompts.json", "settings.json", "revisions.json", "fill_history.json",
+    "prompts.json", "settings.json", "revisions.json", "fill_history.json", "evaluations.json",
     "prompts.json.bak", "settings.json.bak", "revisions.json.bak",
-    "fill_history.json.bak",
+    "fill_history.json.bak", "evaluations.json.bak",
 }
 MAX_BACKUP_FILE_BYTES = 8 * 1024 * 1024
 MAX_BACKUP_TOTAL_BYTES = 32 * 1024 * 1024
